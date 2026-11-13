@@ -462,7 +462,24 @@ class MatrixTool {
 }
 
 const tool = new MatrixTool();
+
+// Al salir de la app (una llamada, una notificación) la sesión se pausa sola.
+// El ensayo en curso se descarta sin contar como omisión ni como error.
+if (window.KinesisSession) {
+  KinesisSession.onAutoPause(() => {
+    if (tool.isPlaying) tool.togglePlay();
+  });
+}
 document.addEventListener('DOMContentLoaded', () => tool.buildGrid());
+
+// Recordar la última configuración de la herramienta. Va después de
+// buildGrid porque el nivel reconstruye la rejilla.
+if (window.KinesisConfig) {
+  KinesisConfig.bind('matrix', [
+    { key: 'cuadricula', selector: 'select[name="level"]' },
+    { key: 'tiempo', selector: 'select[name="speed"]' }
+  ]);
+}
 
 if (window.SessionStatsUI) {
   SessionStatsUI.init({

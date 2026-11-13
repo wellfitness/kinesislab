@@ -225,7 +225,9 @@ class TimersTool {
   // === Controls ===
 
   togglePause() {
-    if (this.phase !== 'running') return;
+    // La preparación también se puede pausar: si la app se oculta mientras
+    // prepara, la cuenta atrás no puede seguir corriendo sola.
+    if (this.phase !== 'running' && this.phase !== 'prep') return;
     if (this.isPaused) {
       if (this.pauseStartedAt !== null) {
         this.totalPausedMs += performance.now() - this.pauseStartedAt;
@@ -239,6 +241,9 @@ class TimersTool {
       if (window.KinesisSession) KinesisSession.set('paused');
     }
     this.updatePauseBtn();
+    // Durante la preparación los botones están ocultos, así que hay que
+    // repintarlos para que aparezca el de reanudar.
+    if (this.phase === 'prep') this.renderPrep();
   }
 
   stop() {
@@ -318,6 +323,13 @@ class TimersTool {
     this.$.toolbarRunning.querySelectorAll('button').forEach(b => {
       b.style.display = 'none';
     });
+
+    // Si la preparación está en pausa (por ejemplo, porque la app se ha
+    // ocultado), el botón de reanudar tiene que verse: si no, el
+    // temporizador quedaría congelado sin forma de volver.
+    if (this.isPaused && this.$.btnPause) {
+      this.$.btnPause.style.display = '';
+    }
   }
 
   renderRunning() {
@@ -451,4 +463,26 @@ class TimersTool {
 }
 
 const tool = new TimersTool();
+
+// Al salir de la app (una llamada, una notificación) el temporizador se pausa
+// solo y no pierde el tiempo ya transcurrido.
+if (window.KinesisSession) {
+  KinesisSession.onAutoPause(() => {
+    if (!tool.isPaused) tool.togglePause();
+  });
+}
 document.addEventListener('DOMContentLoaded', () => tool.init());
+
+// Recordar la última configuración de la herramienta. Va después de init
+// porque el botón de sonido se guarda con su propio estado.
+if (window.KinesisConfig) {
+  KinesisConfig.bind('timers', [
+    { key: 'preparacion', selector: '#cfgPrep' },
+    {
+      key: 'sonido',
+      selector: '#btnSound',
+      read: () => tool.config.soundEnabled,
+      apply: on => { if (on !== tool.config.soundEnabled) tool.toggleSound(); }
+    }
+  ]);
+}

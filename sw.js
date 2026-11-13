@@ -11,6 +11,8 @@ const PRECACHE_URLS = [
   './assets/js/session-stats.js',
   './assets/js/session-stats-ui.js',
   './assets/js/session-mode.js',
+  './assets/js/tap.js',
+  './assets/js/tool-config.js',
   './assets/css/design-tokens.css',
   './src/herramientas/vanilla/dashboard.html',
   './src/herramientas/vanilla/css/dashboard.css',

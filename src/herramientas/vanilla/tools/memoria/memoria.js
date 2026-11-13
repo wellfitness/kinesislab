@@ -250,6 +250,14 @@ class MemoriaTool {
 const tool = new MemoriaTool();
 document.addEventListener('DOMContentLoaded', () => tool.buildBoard());
 
+// Recordar la última configuración de la herramienta. Va después de
+// buildBoard porque el nivel reinicia el tablero.
+if (window.KinesisConfig) {
+  KinesisConfig.bind('memoria', [
+    { key: 'nivel', selector: 'select[name="level"]' }
+  ]);
+}
+
 if (window.SessionStatsUI) {
   SessionStatsUI.init({
     toolId: 'memoria',

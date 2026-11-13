@@ -123,6 +123,23 @@ class ArrowsTool {
 
 const tool = new ArrowsTool();
 
+// Recordar la última configuración de la herramienta.
+if (window.KinesisConfig) {
+  KinesisConfig.bind('arrows', [
+    { key: 'congelacion', selector: 'select[name="ratio"]' },
+    { key: 'tiempo', selector: 'select[name="speed"]' },
+    { key: 'cadencia', selector: '#btnJitter' }
+  ]);
+}
+
+// Al salir de la app (una llamada, una notificación) la sesión se pausa sola.
+// El ensayo en curso se descarta sin contar como omisión ni como error.
+if (window.KinesisSession) {
+  KinesisSession.onAutoPause(() => {
+    if (tool.isPlaying) tool.togglePlay();
+  });
+}
+
 if (window.SessionStatsUI) {
   SessionStatsUI.init({
     toolId: 'arrows',

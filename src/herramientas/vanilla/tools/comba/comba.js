@@ -365,6 +365,15 @@ class CombaTrainerVanilla {
 
 const tool = new CombaTrainerVanilla();
 
+// Recordar la última configuración de la herramienta.
+if (window.KinesisConfig) {
+  KinesisConfig.bind('comba', [
+    { key: 'ejercicios', selector: '#exerciseCount' },
+    { key: 'duracion', selector: '#exerciseDuration' },
+    { key: 'avanzados', selector: '#includeAdvanced' }
+  ]);
+}
+
 if (window.SessionStatsUI) {
   SessionStatsUI.init({
     toolId: 'comba',

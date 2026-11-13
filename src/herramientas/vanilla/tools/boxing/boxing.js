@@ -326,6 +326,15 @@ class BoxingGeneratorVanilla {
 
 const tool = new BoxingGeneratorVanilla();
 
+// Recordar la última configuración de la herramienta. La velocidad de la voz
+// no se guarda aquí: ya vive en el ajuste global kinesislab.tts.
+if (window.KinesisConfig) {
+  KinesisConfig.bind('boxing', [
+    { key: 'golpes', selector: '#punchCount' },
+    { key: 'defensivos', selector: '#includeDefensive' }
+  ]);
+}
+
 if (window.SessionStatsUI) {
   SessionStatsUI.init({
     toolId: 'boxing',

@@ -440,6 +440,31 @@ class GoNoGoTool {
 
 const tool = new GoNoGoTool();
 
+// Recordar la última configuración de la herramienta.
+if (window.KinesisConfig) {
+  KinesisConfig.bind('go-nogo', [
+    { key: 'modo', selector: '#modeSelect' },
+    { key: 'nivel', selector: '#levelSelect' },
+    { key: 'tiempo', selector: 'select[name="speed"]' },
+    { key: 'cadencia', selector: '#btnJitter' }
+  ]);
+}
+
+// Al salir de la app (una llamada, una notificación) la sesión se pausa sola.
+// El ensayo en curso se descarta sin contar como omisión ni como error.
+if (window.KinesisSession) {
+  KinesisSession.onAutoPause(() => {
+    if (tool.isPlaying) tool.togglePlay();
+  });
+}
+
+// La respuesta se registra al tocar (pointerdown), sin esperar a soltar el
+// dedo, para que el tiempo de reacción no incluya la duración de la pulsación.
+if (window.KinesisTap) {
+  const touchZone = document.getElementById('touchZone');
+  if (touchZone) KinesisTap.bind(touchZone, () => tool.handleTap());
+}
+
 // Inicializar capa de stats UI (badge + selector + panel post-sesión)
 if (window.SessionStatsUI) {
   SessionStatsUI.init({

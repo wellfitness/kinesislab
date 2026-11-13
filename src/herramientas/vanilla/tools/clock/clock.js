@@ -373,6 +373,30 @@ class ClockTool {
 
 const tool = new ClockTool();
 
+// Recordar la última configuración de la herramienta.
+if (window.KinesisConfig) {
+  KinesisConfig.bind('clock', [
+    { key: 'variante', selector: 'select[name="variant"]' },
+    { key: 'tiempo', selector: 'select[name="speed"]' }
+  ]);
+}
+
+// Al salir de la app (una llamada, una notificación) la sesión se pausa sola.
+// El ensayo en curso se descarta sin contar como omisión ni como error.
+if (window.KinesisSession) {
+  KinesisSession.onAutoPause(() => {
+    if (tool.isPlaying) tool.togglePlay();
+  });
+}
+
+// La respuesta se registra al tocar (pointerdown), sin esperar a soltar el
+// dedo, para que el tiempo de reacción no incluya la duración de la pulsación.
+if (window.KinesisTap) {
+  document.querySelectorAll('.clock-answer-btn').forEach(btn => {
+    KinesisTap.bind(btn, () => tool.handleAnswer(btn.dataset.answer));
+  });
+}
+
 if (window.SessionStatsUI) {
   SessionStatsUI.init({
     toolId: 'clock',

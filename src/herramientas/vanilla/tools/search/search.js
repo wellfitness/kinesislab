@@ -234,7 +234,6 @@ class SearchTool {
       } else {
         div.textContent = pair.distractor;
       }
-      div.addEventListener('click', () => this.handleItemTap(i));
       grid.appendChild(div);
     }
 
@@ -319,6 +318,38 @@ class SearchTool {
 }
 
 const tool = new SearchTool();
+
+// Recordar la última configuración de la herramienta.
+if (window.KinesisConfig) {
+  KinesisConfig.bind('search', [
+    { key: 'tiempo', selector: 'select[name="speed"]' },
+    { key: 'cadencia', selector: '#btnJitter' },
+    { key: 'pendiente', selector: '#btnSlope' }
+  ]);
+}
+
+// Al salir de la app (una llamada, una notificación) la sesión se pausa sola.
+// El ensayo en curso se descarta sin contar como omisión ni como error.
+if (window.KinesisSession) {
+  KinesisSession.onAutoPause(() => {
+    if (tool.isPlaying) tool.togglePlay();
+  });
+}
+
+// La respuesta se registra al tocar (pointerdown), sin esperar a soltar el
+// dedo, para que el tiempo de reacción no incluya la duración de la pulsación.
+// Se engancha la rejilla, no cada estímulo, porque los estímulos se regeneran
+// en cada ronda.
+if (window.KinesisTap) {
+  const grid = document.getElementById('searchGrid');
+  if (grid) {
+    KinesisTap.bind(grid, (ev) => {
+      const item = ev.target.closest ? ev.target.closest('.search-item') : null;
+      if (!item) return;
+      tool.handleItemTap(parseInt(item.dataset.index, 10));
+    });
+  }
+}
 
 if (window.SessionStatsUI) {
   SessionStatsUI.init({
