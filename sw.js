@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kinesislab-cache-v16';
+const CACHE_NAME = 'kinesislab-cache-v17';
 
 const PRECACHE_URLS = [
   './',

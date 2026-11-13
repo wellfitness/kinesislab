@@ -19,6 +19,7 @@
 //   KinesisTTS.getRate()                    -> velocidad global vigente
 //   KinesisTTS.setRate(rate)                -> fija y persiste la velocidad global
 //   KinesisTTS.spanishVoiceKnown()          -> true / false / null (null = aún no se sabe)
+//   KinesisTTS.getVoiceInfo()                -> { engine, name, lang, spanish }
 //   KinesisTTS.onSpanishVoiceChange(cb)     -> avisa cuando el estado de la voz es real
 //   KinesisTTS.hasSpanishVoice()            -> bool (optimista: unknown no se cuenta como "no hay")
 (function () {
@@ -78,19 +79,42 @@
   // inglesa leyendo texto en español es indistinguible de un fallo de audio.
   let webVoice = null;
 
+  // Voces "Eloquence" de Apple: ocho voces de sonido sintético antiguo que
+  // Safari en iOS lista junto a las normales y a veces antes que ellas. No son
+  // un fallo de audio, pero suenan como un robot y no sirven para una
+  // instrucción que la clienta tiene que entender en movimiento.
+  const NOVELTY_VOICE_NAMES = ['eddy', 'flo', 'grandma', 'grandpa', 'reed', 'rocko', 'sandy', 'shelley'];
+
+  // El idioma se escribe con guion bajo en algunos navegadores, de ahí la
+  // normalización a minúsculas y guion.
+  function normLang(lang) {
+    return String(lang || '').toLowerCase().replace(/_/g, '-');
+  }
+
+  function isNoveltyVoice(voice) {
+    if (!voice) return false;
+    const uri = String(voice.voiceURI || '').toLowerCase();
+    if (uri.indexOf('eloquence') !== -1) return true;
+    const firstWord = String(voice.name || '').trim().toLowerCase().split(/\s+/)[0];
+    return NOVELTY_VOICE_NAMES.indexOf(firstWord) !== -1;
+  }
+
   function spanishVoices(voices) {
     if (!voices || !voices.length) return [];
-    return voices.filter(v => v && v.lang && v.lang.toLowerCase().indexOf('es') === 0);
+    return voices.filter(v => v && v.lang && normLang(v.lang).indexOf('es') === 0);
   }
 
   function pickWebVoice() {
     if (!hasWebSpeech) return null;
     const voices = window.speechSynthesis.getVoices();
-    const es = spanishVoices(voices);
+    // Las Eloquence se descartan antes de ordenar: si no queda ninguna voz
+    // española normal, la locución sale sin voz fijada y el motor elige por
+    // idioma.
+    const es = spanishVoices(voices).filter(v => !isNoveltyVoice(v));
     if (!es.length) return null;
-    const preferred = config.lang.toLowerCase();
-    return es.find(v => v.lang.toLowerCase() === preferred)
-        || es.find(v => v.lang.toLowerCase() === 'es-es')
+    const preferred = normLang(config.lang);
+    return es.find(v => normLang(v.lang) === preferred)
+        || es.find(v => normLang(v.lang) === 'es-es')
         || es[0];
   }
 
@@ -146,7 +170,7 @@
     // listo para poder avisar con el dato real y no antes.
     let attempts = 0;
     const poll = () => {
-      if (!window.AndroidTTS) return;
+      if (typeof window === 'undefined' || !window.AndroidTTS) return;
       try {
         if (typeof window.AndroidTTS.isReady === 'function' && window.AndroidTTS.isReady()) {
           notifySpanishVoice();
@@ -280,6 +304,32 @@
     // es real, no antes.
     spanishVoiceKnown() { return spanishVoiceKnown(); },
 
+    // Qué voz se está usando y qué voces españolas hay en el dispositivo.
+    // En Android el puente nativo no expone el nombre de la voz, así que
+    // name es null y la interfaz dice «La del sistema».
+    getVoiceInfo() {
+      if (hasAndroidBridge) {
+        return { engine: 'android', name: null, lang: null, spanish: [] };
+      }
+      if (!hasWebSpeech) {
+        return { engine: 'none', name: null, lang: null, spanish: [] };
+      }
+      let voices = [];
+      try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { voices = []; }
+      const spanish = spanishVoices(voices).map(v => ({
+        name: v.name,
+        lang: v.lang,
+        novelty: isNoveltyVoice(v)
+      }));
+      const voice = getWebVoice();
+      return {
+        engine: 'web',
+        name: voice ? voice.name : null,
+        lang: voice ? voice.lang : null,
+        spanish
+      };
+    },
+
     // Se avisa cuando el estado de la voz en español pasa a ser conocido.
     onSpanishVoiceChange(cb) {
       if (typeof cb === 'function') spanishVoiceListeners.push(cb);
@@ -304,7 +354,11 @@
       }
       if (!hasWebSpeech) return;
       try {
-        window.speechSynthesis.cancel();
+        // Misma regla que en cancel(): el motor solo se corta si hay algo
+        // sonando o en cola. Cancelar en vacío es sospechoso de que Safari
+        // pierda o corte la locución siguiente (pendiente de probar en iOS).
+        const synth = window.speechSynthesis;
+        if (synth.speaking || synth.pending) synth.cancel();
         const u = new SpeechSynthesisUtterance('');
         u.volume = 0;
         u.lang = config.lang;
@@ -371,7 +425,13 @@
         try { window.AndroidTTS.cancel(); } catch (e) { /* noop */ }
       }
       if (hasWebSpeech) {
-        try { window.speechSynthesis.cancel(); } catch (e) { /* noop */ }
+        // El motor solo se cancela cuando hay algo sonando o en cola.
+        // Cancelar en vacío es sospechoso de que Safari pierda o corte la
+        // locución siguiente (pendiente de probar en iOS).
+        try {
+          const synth = window.speechSynthesis;
+          if (synth.speaking || synth.pending) synth.cancel();
+        } catch (e) { /* noop */ }
       }
       // speechSynthesis.cancel() no garantiza onend ni onerror en todos los
       // navegadores. Sin liberar aquí, la herramienta que espera la locución

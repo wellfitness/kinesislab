@@ -20,21 +20,43 @@ const VOICES = [
 
 const SOLO_INGLES = [{ name: 'Microsoft David', lang: 'en-US', default: true }];
 
+// Voces de iOS. Las dos primeras son Eloquence, de sonido robótico, y desde
+// iOS 16 pueden ir antes que las voces normales en la lista.
+const IOS = [
+  { name: 'Eddy (Español (España))', lang: 'es-ES', voiceURI: 'com.apple.eloquence.es-ES.Eddy' },
+  { name: 'Flo (Español (España))', lang: 'es-ES', voiceURI: 'com.apple.eloquence.es-ES.Flo' },
+  { name: 'Mónica', lang: 'es-ES', voiceURI: 'com.apple.voice.compact.es-ES.Monica' },
+  { name: 'Paulina', lang: 'es-MX', voiceURI: 'com.apple.voice.compact.es-MX.Paulina' },
+  { name: 'Samantha', lang: 'en-US', voiceURI: 'com.apple.voice.compact.en-US.Samantha' }
+];
+
 /**
  * Instala un speechSynthesis falso. autoEnd:false reproduce el caso real de
  * Chrome, que al cancelar una locución no dispara ni onend ni onerror.
+ * speaking y pending reflejan el estado real del motor: hay locución
+ * sonando mientras dura y no queda nada en cola.
  */
 function installSpeech(voices, { autoEnd = true } = {}) {
   const spoken = [];
   const fake = {
     spoken,
     cancelled: 0,
+    speaking: false,
+    pending: false,
     getVoices: () => voices,
     speak(u) {
       spoken.push(u);
-      if (autoEnd) setTimeout(() => { if (typeof u.onend === 'function') u.onend(); }, 0);
+      fake.speaking = true;
+      if (autoEnd) setTimeout(() => {
+        fake.speaking = false;
+        if (typeof u.onend === 'function') u.onend();
+      }, 0);
     },
-    cancel() { fake.cancelled++; }
+    cancel() {
+      fake.cancelled++;
+      fake.speaking = false;
+      fake.pending = false;
+    }
   };
   window.speechSynthesis = fake;
   window.SpeechSynthesisUtterance = class {
@@ -145,6 +167,59 @@ describe('KinesisTTS · selección de voz', () => {
     const tts = loadBridge();
     expect(tts.spanishVoiceKnown()).toBe(false);
   });
+
+  it('en iOS no elige una voz Eloquence aunque vaya antes que Mónica', () => {
+    const fake = installSpeech(IOS);
+    loadBridge().speak('rojo');
+    expect(fake.spoken[0].voice.name).toBe('Mónica');
+  });
+
+  it('prefiere una voz normal es-MX a una Eloquence es-ES', () => {
+    const fake = installSpeech(IOS.filter(v => v.name !== 'Mónica'));
+    loadBridge().speak('rojo');
+    expect(fake.spoken[0].voice.name).toBe('Paulina');
+  });
+
+  it('si en español solo hay Eloquence, no fija voz y habla por idioma', () => {
+    const fake = installSpeech(IOS.filter(v => /eloquence|en-US/.test(v.voiceURI)));
+    loadBridge().speak('rojo');
+    expect(fake.spoken[0].voice).toBeUndefined();
+    expect(fake.spoken[0].lang).toBe('es-ES');
+  });
+
+  it('reconoce el idioma escrito con guion bajo', () => {
+    const fake = installSpeech([
+      { name: 'Mex', lang: 'es_MX', voiceURI: 'x' },
+      { name: 'Esp', lang: 'es_ES', voiceURI: 'y' }
+    ]);
+    loadBridge().speak('rojo');
+    expect(fake.spoken[0].voice.name).toBe('Esp');
+  });
+
+  it('resuelve la voz en la primera locución si la lista llegó tarde y sin aviso', () => {
+    const voices = [];
+    const fake = installSpeech(voices);
+    const tts = loadBridge();
+    voices.push(...IOS);
+    tts.speak('rojo');
+    expect(fake.spoken[0].voice.name).toBe('Mónica');
+  });
+});
+
+describe('KinesisTTS · información de la voz en uso', () => {
+  it('informa de la voz en uso y de las voces españolas disponibles', () => {
+    installSpeech(IOS);
+    const info = loadBridge().getVoiceInfo();
+    expect(info.engine).toBe('web');
+    expect(info.name).toBe('Mónica');
+    expect(info.lang).toBe('es-ES');
+    expect(info.spanish.filter(v => v.novelty).map(v => v.name)).toHaveLength(2);
+  });
+
+  it('sin voz española informa de que no hay voz fijada', () => {
+    installSpeech(SOLO_INGLES);
+    expect(loadBridge().getVoiceInfo().name).toBeNull();
+  });
 });
 
 describe('KinesisTTS · velocidad', () => {
@@ -204,6 +279,36 @@ describe('KinesisTTS · locución encadenada', () => {
     const pending = tts.speakAndWait('Salto básico');
     tts.cancel();
     await expect(pending).resolves.toBeUndefined();
+  });
+});
+
+describe('KinesisTTS · cancelación del motor', () => {
+  it('no cancela el motor si no hay nada sonando ni en cola', () => {
+    const fake = installSpeech(VOICES);
+    fake.speaking = false; fake.pending = false;
+    loadBridge().cancel();
+    expect(fake.cancelled).toBe(0);
+  });
+
+  it('cancela el motor si hay una locución sonando', () => {
+    const fake = installSpeech(VOICES);
+    fake.speaking = true;
+    loadBridge().cancel();
+    expect(fake.cancelled).toBe(1);
+  });
+
+  it('el precalentamiento no cancela el motor si está en silencio', () => {
+    const fake = installSpeech(VOICES);
+    fake.speaking = false; fake.pending = false;
+    loadBridge().warmup();
+    expect(fake.cancelled).toBe(0);
+  });
+
+  it('el precalentamiento cancela el motor si hay una locución sonando', () => {
+    const fake = installSpeech(VOICES);
+    fake.speaking = true;
+    loadBridge().warmup();
+    expect(fake.cancelled).toBe(1);
   });
 });
 

@@ -1797,6 +1797,57 @@ html {
   text-align: right;
 }
 
+/* --- Voz en uso y botón de prueba --- */
+.voice-current {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 1 0 100%;
+  min-width: 0;
+}
+
+.voice-current__text {
+  margin: 0;
+  color: var(--gris-300);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.voice-current__test {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 190, 200, 0.35);
+  background: rgba(0, 190, 200, 0.12);
+  color: var(--turquesa-400);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.voice-current__test .material-symbols-sharp {
+  font-size: 20px;
+}
+
+.voice-current__test:focus-visible {
+  outline: 2px solid var(--turquesa-400);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .voice-current__test:hover {
+    background: rgba(0, 190, 200, 0.2);
+  }
+}
+
 /* Aviso: el dispositivo no tiene voz en español */
 .voice-warning {
   display: flex;
@@ -1867,6 +1918,15 @@ html {
   .voice-setting {
     width: 100%;
     justify-content: space-between;
+  }
+
+  .voice-current {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .voice-current__test {
+    width: 100%;
   }
 
   .filter-search {

@@ -12,7 +12,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <title>Dashboard — KinesisLab</title>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
-  <link rel="stylesheet" href="./css/dashboard.css?v=2.0.12">
+  <link rel="stylesheet" href="./css/dashboard.css?v=2.0.13">
   <script src="../../../assets/js/sw-updater.js" defer></script>
 </head>
 <body>
@@ -50,10 +50,17 @@
         <input type="range" id="voiceRate" min="0.6" max="1.3" step="0.1" value="0.9" aria-label="Velocidad de la voz">
         <output id="voiceRateLabel" for="voiceRate">0.9x</output>
       </div>
+      <div class="voice-current">
+        <p class="voice-current__text" id="voiceCurrent">Voz en uso. La del sistema</p>
+        <button type="button" class="voice-current__test" id="btnTestVoice">
+          <span class="material-symbols-sharp" aria-hidden="true">play_arrow</span>
+          Probar voz
+        </button>
+      </div>
     </div>
     <p class="voice-warning" id="voiceWarning" hidden>
       <span class="material-symbols-sharp" aria-hidden="true">warning</span>
-      <span>Este dispositivo no tiene voz en espa&ntilde;ol. Ve a <strong>Ajustes &rarr; Accesibilidad &rarr; Texto a voz</strong> e instala o activa un motor en espa&ntilde;ol (recomendado: &laquo;Motor de texto a voz de Google&raquo;).</span>
+      <span id="voiceWarningText">Este dispositivo no tiene voz en espa&ntilde;ol. Ve a <strong>Ajustes &rarr; Accesibilidad &rarr; Texto a voz</strong> e instala o activa un motor en espa&ntilde;ol (recomendado: &laquo;Motor de texto a voz de Google&raquo;).</span>
     </p>
 
     <!-- ══════════════════════════════════════════════════ -->
@@ -246,7 +253,7 @@
     </p>
   </footer>
 
-  <script src="../../../assets/js/tts-bridge.js?v=2.0.12"></script>
+  <script src="../../../assets/js/tts-bridge.js?v=2.0.13"></script>
   <script>
     document.querySelectorAll('.tool-card[onclick]').forEach(card => {
       card.setAttribute('role', 'link');
@@ -310,6 +317,17 @@
     const voiceRate = document.getElementById('voiceRate');
     const voiceRateLabel = document.getElementById('voiceRateLabel');
     const voiceWarning = document.getElementById('voiceWarning');
+    const voiceCurrent = document.getElementById('voiceCurrent');
+    const btnTestVoice = document.getElementById('btnTestVoice');
+
+    // El aviso de voz cambia según la plataforma: en iOS la ruta de Ajustes
+    // es otra y las instrucciones de Android no sirven de nada.
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const voiceWarningText = document.getElementById('voiceWarningText');
+    if (isIOS && voiceWarningText) {
+      voiceWarningText.innerHTML = 'Este dispositivo no tiene voz en espa&ntilde;ol. Ve a <strong>Ajustes &rarr; Accesibilidad &rarr; Contenido le&iacute;do &rarr; Voces &rarr; Espa&ntilde;ol</strong> y descarga una voz.';
+    }
 
     if (voiceRate && window.KinesisTTS) {
       const current = window.KinesisTTS.getRate();
@@ -330,6 +348,27 @@
       window.KinesisTTS.onSpanishVoiceChange(showVoiceWarning);
       const known = window.KinesisTTS.spanishVoiceKnown();
       if (known !== null) showVoiceWarning(known);
+
+      // Voz en uso. En Android el puente no expone el nombre de la voz, así
+      // que se dice «La del sistema».
+      const refreshVoiceInfo = () => {
+        if (!voiceCurrent) return;
+        const info = window.KinesisTTS.getVoiceInfo();
+        voiceCurrent.textContent = info.name
+          ? 'Voz en uso. ' + info.name + ' (' + info.lang + ')'
+          : 'Voz en uso. La del sistema';
+      };
+      refreshVoiceInfo();
+      window.KinesisTTS.onSpanishVoiceChange(refreshVoiceInfo);
+
+      if (btnTestVoice) {
+        btnTestVoice.addEventListener('click', () => {
+          window.KinesisTTS.speak('Izquierda. Derecha. Rojo. Verde.');
+          // Safari no siempre avisa del cambio de voces, así que la línea se
+          // refresca también con el toque.
+          refreshVoiceInfo();
+        });
+      }
     }
   </script>
 
