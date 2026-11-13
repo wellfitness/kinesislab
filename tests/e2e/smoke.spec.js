@@ -202,3 +202,63 @@ test.fixme('sin conexión, los iconos de Material se ven como iconos y no como t
 
   await context.close();
 });
+
+// ── Con red manda la red, no el respaldo de la precaché ──────────────────
+// Las páginas piden los archivos compartidos con una búsqueda de versión
+// (?v=) que la precaché no lleva, así que la copia exacta no aparece y
+// entraba el respaldo. Si el respaldo se sirve antes de esperar a la red,
+// justo después de actualizar se puede quedar con un archivo viejo aunque
+// haya red. Con red, tiene que servir la copia de la red.
+const PUERTO_CON_RED = 4183;
+
+test('con red se sirve la versión de la red y no la del respaldo de la precaché', async ({ browser }) => {
+  const servidor = spawn('python', ['scripts/serve.py', String(PUERTO_CON_RED)], { stdio: 'ignore' });
+  const base = `http://127.0.0.1:${PUERTO_CON_RED}`;
+  const context = await browser.newContext();
+
+  try {
+    expect(await esperarServidor(`${base}/index.html`), 'el servidor de la prueba no arranca').toBe(true);
+
+    const pagina = await context.newPage();
+    await pagina.goto(`${base}/index.html`, { waitUntil: 'load' });
+    await pagina.evaluate(() => navigator.serviceWorker.ready);
+    await pagina.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 20000 });
+
+    let precacheCompleta = false;
+    for (let intento = 0; intento < 100 && !precacheCompleta; intento++) {
+      precacheCompleta = await pagina.evaluate(async () => {
+        const nombres = await caches.keys();
+        if (!nombres.length) return false;
+        const claves = await (await caches.open(nombres[0])).keys();
+        return claves.some(r => r.url.includes('tool-config.js'));
+      });
+      if (!precacheCompleta) await new Promise(r => setTimeout(r, 200));
+    }
+    expect(precacheCompleta, 'la precaché del service worker no se ha completado').toBe(true);
+
+    // Se planta en la precaché una copia vieja del archivo, marcada, para
+    // poder distinguirla de la que sirve la red.
+    const plantado = await pagina.evaluate(async () => {
+      const nombres = await caches.keys();
+      const cache = await caches.open(nombres[0]);
+      const url = new URL('/assets/js/tool-config.js', location.href).href;
+      await cache.put(url, new Response('/* COPIA VIEJA DE LA PRECACHE */'));
+      return url;
+    });
+
+    const cuerpo = await pagina.evaluate(async (plantada) => {
+      const url = plantada + '?v=2.1.0&prueba=red';
+      const respuesta = await fetch(url);
+      return { status: respuesta.status, texto: await respuesta.text() };
+    }, plantado);
+
+    expect(cuerpo.status, 'la petición con red no devuelve respuesta').toBeLessThan(400);
+    expect(cuerpo.texto, 'se ha servido el respaldo de la precaché en vez de la red')
+      .not.toContain('COPIA VIEJA DE LA PRECACHE');
+    expect(cuerpo.texto, 'no se ha servido el archivo real de la red')
+      .toContain('KinesisConfig');
+  } finally {
+    servidor.kill('SIGTERM');
+    await context.close();
+  }
+});

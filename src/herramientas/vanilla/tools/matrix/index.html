@@ -147,7 +147,7 @@
       <p class="stimulus-instruction" id="matrixInstruction">Memoriza el patr&oacute;n</p>
       <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 0;">
         <div class="matrix-grid" id="matrixGrid"></div>
-        <div class="ordered-toggle">
+        <div class="ordered-toggle" data-session-hide>
           <input type="checkbox" id="orderedCheck" onchange="tool.toggleOrdered(this.checked)">
           <label for="orderedCheck">Modo orden</label>
           <select id="directionSelect" class="speed-select" onchange="tool.changeDirection(this.value)" style="margin-left:12px;" disabled>
@@ -228,6 +228,6 @@
   <script src="../../../../../assets/js/session-stats-ui.js?v=2.1.0"></script>
   <script src="../../../../../assets/js/session-mode.js?v=2.1.0"></script>
   <script src="../../../../../assets/js/tool-config.js?v=2.1.0"></script>
-  <script src="matrix.js?v=2.0.7"></script>
+  <script src="matrix.js?v=2.1.0"></script>
 </body>
 </html>

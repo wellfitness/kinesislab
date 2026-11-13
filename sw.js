@@ -65,7 +65,12 @@ const PRECACHE_URLS = [
 
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(PRECACHE_URLS))
+    caches.open(CACHE_NAME).then(cache =>
+      // La precaché se baja sin la versión de la caché HTTP. Con cache
+      // 'reload' el service worker pide los archivos al servidor aunque
+      // estén en la caché del navegador, para no guardar una copia vieja.
+      cache.addAll(PRECACHE_URLS.map(url => new Request(url, { cache: 'reload' })))
+    )
   );
 });
 
@@ -113,14 +118,19 @@ self.addEventListener('fetch', event => {
 
     if (cached) return cached;
 
+    // Sin copia exacta, la red manda. El respaldo de la precaché solo entra
+    // cuando la red falla, porque servirlo antes puede devolver un archivo
+    // viejo justo después de actualizar, con red disponible.
+    const response = await networkFetch;
+    if (response) return response;
+
     // Respaldo para la precaché. Las páginas piden los archivos con una
     // búsqueda de versión (?v=) que la precaché no lleva, así que la búsqueda
-    // exacta no los encuentra. Solo se usa este camino cuando la búsqueda
-    // exacta no ha dado nada.
+    // exacta no los encuentra. Solo se usa este camino cuando la red no ha
+    // dado nada.
     const fallback = await cache.match(event.request, { ignoreSearch: true });
     if (fallback) return fallback;
 
-    const response = await networkFetch;
-    return response || new Response('', { status: 504, statusText: 'Sin conexión' });
+    return new Response('', { status: 504, statusText: 'Sin conexión' });
   })());
 });

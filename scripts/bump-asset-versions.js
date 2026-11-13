@@ -26,6 +26,7 @@ const TARGETS = [
   'dashboard.css'
 ];
 const SOURCE_DIRS = ['src/herramientas/vanilla'];
+const TOOLS_DIR = path.join(ROOT, 'src/herramientas/vanilla/tools');
 
 function walk(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -40,14 +41,45 @@ const files = [];
 for (const dir of SOURCE_DIRS) files.push(...walk(path.join(ROOT, dir)));
 files.push(path.join(ROOT, 'index.html'));
 
+// El JavaScript propio de cada herramienta (tools/<x>/<x>.js) se deduce de la
+// estructura de carpetas, no de una lista de nombres escrita a mano. Así, una
+// herramienta nueva queda cubierta desde el primer día.
+function ownScriptsByTool() {
+  const map = new Map();
+  if (!fs.existsSync(TOOLS_DIR)) return map;
+  for (const entry of fs.readdirSync(TOOLS_DIR, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const own = `${entry.name}.js`;
+    if (fs.existsSync(path.join(TOOLS_DIR, entry.name, own))) map.set(entry.name, own);
+  }
+  return map;
+}
+
+function escapeRegExp(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+const OWN_SCRIPTS = ownScriptsByTool();
+
 let changed = 0;
 for (const file of files) {
   const html = fs.readFileSync(file, 'utf8');
   let out = html;
   for (const target of TARGETS) {
-    const re = new RegExp(`(${target.replace('.', '\\.')}\\?v=)([0-9.]+)`, 'g');
+    const re = new RegExp(`(${escapeRegExp(target)}\\?v=)([0-9.]+)`, 'g');
     out = out.replace(re, `$1${version}`);
   }
+
+  // Solo se toca el JavaScript propio dentro de la carpeta de su herramienta,
+  // para no subir el número de un archivo con el mismo nombre en otro sitio.
+  const toolDir = path.basename(path.dirname(file));
+  const parentDir = path.basename(path.dirname(path.dirname(file)));
+  const own = OWN_SCRIPTS.get(toolDir);
+  if (own && parentDir === 'tools') {
+    const re = new RegExp(`(${escapeRegExp(own)}\\?v=)([0-9.]+)`, 'g');
+    out = out.replace(re, `$1${version}`);
+  }
+
   if (out !== html) {
     fs.writeFileSync(file, out, 'utf8');
     changed++;
