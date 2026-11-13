@@ -16,7 +16,15 @@ if (!version) {
 }
 
 const ROOT = path.resolve(process.cwd());
-const TARGETS = ['tts-bridge.js', 'session-stats-ui.js', 'tool-base.css', 'dashboard.css'];
+const TARGETS = [
+  'tts-bridge.js',
+  'session-stats-ui.js',
+  'session-mode.js',
+  'tap.js',
+  'tool-config.js',
+  'tool-base.css',
+  'dashboard.css'
+];
 const SOURCE_DIRS = ['src/herramientas/vanilla'];
 
 function walk(dir, out = []) {

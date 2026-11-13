@@ -598,7 +598,9 @@ body[data-session="running"] [data-session-hide] {
 @media (min-width: 768px) {
   .search-grid { grid-template-columns: repeat(8, 1fr); }
   .simon-grid { max-width: 420px; gap: 20px; }
-  .matrix-grid { max-width: 420px; gap: 12px; }
+  /* La rejilla crece con la pantalla en tablet, sin llegar a comerse el
+     área de estímulo. En móvil sigue con su ancho fijo. */
+  .matrix-grid { max-width: min(560px, 62vmin); gap: 12px; }
 }
 .search-item {
   display: flex;
@@ -1497,6 +1499,28 @@ body[data-session="running"] [data-session-hide] {
 }
 
 /* Reglas mobile de btn-finalize consolidadas en el bloque "MOBILE" al final */
+
+/* ============================================================
+   TABLET — cabecera compacta
+   En tablet la cabecera ocupaba 113 px porque el logo (80 px)
+   mandaba sobre el alto. Aquí se reduce el logo, el relleno
+   vertical y el tamaño del título. No se quita ni se esconde
+   ningún botón ni el logo: la alumna los necesita a mano.
+   ============================================================ */
+@media (min-width: 768px) {
+  .exec-header {
+    padding: var(--space-1) var(--space-3);
+    gap: var(--space-2);
+  }
+  .exec-header-logo {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+  }
+  .exec-header h2 {
+    font-size: 1.25rem !important;
+  }
+}
 
 /* ============================================================
    MOBILE — header + toolbar ultra-compactos (~90px total)

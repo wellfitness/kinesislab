@@ -1,9 +1,9 @@
 class MemoriaTool {
   constructor() {
     this.levels = {
-      easy:   { pairs: 3, cols: 3, rows: 2, iconSize: '3.5rem' },
-      medium: { pairs: 6, cols: 4, rows: 3, iconSize: '2.8rem' },
-      hard:   { pairs: 10, cols: 5, rows: 4, iconSize: '2.2rem' }
+      easy:   { pairs: 3, cols: 3, rows: 2 },
+      medium: { pairs: 6, cols: 4, rows: 3 },
+      hard:   { pairs: 10, cols: 5, rows: 4 }
     };
     this.allIcons = [
       { icon: 'favorite', color: '#e11d48' },
@@ -146,10 +146,10 @@ class MemoriaTool {
       el.innerHTML =
         '<div class="card-inner">' +
           '<div class="card-front">' +
-            '<span class="material-symbols-sharp" style="font-size: 2rem; color: var(--gris-500);">help_outline</span>' +
+            '<span class="material-symbols-sharp memoria-icon memoria-icon--hint">help_outline</span>' +
           '</div>' +
           '<div class="card-back">' +
-            '<span class="material-symbols-sharp" style="font-size: ' + config.iconSize + '; color: ' + card.color + ';">' + card.icon + '</span>' +
+            '<span class="material-symbols-sharp memoria-icon memoria-icon--' + this.currentLevel + '" style="color: ' + card.color + ';">' + card.icon + '</span>' +
           '</div>' +
         '</div>';
       grid.appendChild(el);

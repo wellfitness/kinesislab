@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { spawn } from 'node:child_process';
 
 const TOOLS = [
   'arrows', 'boxing', 'clock', 'colores', 'comba', 'd50',
@@ -74,3 +75,130 @@ for (const tool of ['comba', 'boxing']) {
     await expect(page.locator('#playText')).toHaveText('EMPEZAR');
   });
 }
+
+// ── Sin conexión (F5) ─────────────────────────────────────────────────────
+// El service worker guarda el sitio para que siga funcionando sin red. Las
+// páginas piden los archivos compartidos con una búsqueda de versión (?v=)
+// que la precaché no lleva, así que sin ese respaldo la herramienta se
+// abre sin estilos.
+//
+// La prueba levanta su propio servidor y lo apaga antes de abrir la
+// herramienta. Si no se apaga, el service worker puede descargar los
+// archivos de la red y la comprobación valdría igual con el fallo y sin él.
+const PUERTO_SIN_RED = 4182;
+
+async function esperarServidor(url) {
+  for (let intento = 0; intento < 40; intento++) {
+    try {
+      const respuesta = await fetch(url);
+      if (respuesta.ok) return true;
+    } catch (error) {
+      // Todavía no está levantado.
+    }
+    await new Promise(r => setTimeout(r, 150));
+  }
+  return false;
+}
+
+test('sin conexión, una herramienta que no se ha abierto carga sus estilos y su logo', async ({ browser }) => {
+  const servidor = spawn('python', ['scripts/serve.py', String(PUERTO_SIN_RED)], { stdio: 'ignore' });
+  const base = `http://127.0.0.1:${PUERTO_SIN_RED}`;
+  const context = await browser.newContext();
+
+  try {
+    expect(await esperarServidor(`${base}/index.html`), 'el servidor de la prueba no arranca').toBe(true);
+
+    const inicial = await context.newPage();
+    // El registro se hace desde la landing porque no pide el logo de la
+    // cabecera. Así, que el logo esté en la caché solo puede deberse a la
+    // precaché del service worker, y no a una descarga suelta.
+    await inicial.goto(`${base}/index.html`, { waitUntil: 'load' });
+    await inicial.evaluate(() => navigator.serviceWorker.ready);
+    await inicial.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 20000 });
+
+    // La precaché tiene que estar completa antes de cortar la red, si no la
+    // prueba dependería de en qué momento se corta. La espera es explícita,
+    // con su propio bucle, porque no se puede comprobar dentro de una
+    // espera de página.
+    let precacheCompleta = false;
+    for (let intento = 0; intento < 100 && !precacheCompleta; intento++) {
+      precacheCompleta = await inicial.evaluate(async () => {
+        const nombres = await caches.keys();
+        if (!nombres.length) return false;
+        const claves = await (await caches.open(nombres[0])).keys();
+        return claves.some(r => r.url.includes('tool-base.css')) &&
+               claves.some(r => r.url.includes('logo-negro.webp'));
+      });
+      if (!precacheCompleta) await new Promise(r => setTimeout(r, 200));
+    }
+    expect(precacheCompleta, 'la precaché del service worker no se ha completado').toBe(true);
+
+    // Se corta la red de verdad: se apaga el servidor y además se pone el
+    // contexto en modo sin conexión.
+    servidor.kill('SIGTERM');
+    await new Promise(r => setTimeout(r, 800));
+    await context.setOffline(true);
+
+    const tool = await context.newPage();
+    await tool.goto(`${base}/src/herramientas/vanilla/tools/go-nogo/index.html`, { waitUntil: 'load' });
+
+    const estilos = await tool.evaluate(() => {
+      const cabecera = document.querySelector('.exec-header');
+      const hojas = Array.from(document.styleSheets).filter(s => (s.href || '').includes('tool-base.css'));
+      let reglas = 0;
+      hojas.forEach(s => { try { reglas += s.cssRules.length; } catch (e) { /* hoja no disponible */ } });
+      const logo = document.querySelector('.exec-header-logo');
+      return {
+        displayCabecera: cabecera ? getComputedStyle(cabecera).display : null,
+        reglasToolBase: reglas,
+        anchoLogo: logo ? logo.naturalWidth : 0
+      };
+    });
+
+    expect(estilos.displayCabecera, 'la cabecera no tiene los estilos de tool-base.css').toBe('flex');
+    expect(estilos.reglasToolBase, 'tool-base.css no está cargado').toBeGreaterThan(0);
+    expect(estilos.anchoLogo, 'el logo no se ha cargado').toBeGreaterThan(0);
+  } finally {
+    servidor.kill('SIGTERM');
+    await context.close();
+  }
+});
+
+// Los iconos de Material vienen de Google Fonts, que es otro dominio, y el
+// service worker solo guarda lo del propio dominio. Sin red, los iconos
+// salen como texto. Servir las fuentes desde el dominio propio añade unos
+// 917 kB al sitio, así que la decisión es de Elena (F5, pendiente) y esta
+// comprobación espera su respuesta.
+test.fixme('sin conexión, los iconos de Material se ven como iconos y no como texto', async ({ browser }) => {
+  const context = await browser.newContext();
+  const dashboard = await context.newPage();
+
+  await dashboard.goto('/src/herramientas/vanilla/dashboard.html', { waitUntil: 'load' });
+  await dashboard.evaluate(() => navigator.serviceWorker.ready);
+  await dashboard.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 20000 });
+
+  await context.setOffline(true);
+
+  const tool = await context.newPage();
+  await tool.goto('/src/herramientas/vanilla/tools/go-nogo/index.html', { waitUntil: 'load' });
+
+  const icono = await tool.evaluate(async () => {
+    const el = document.querySelector('.exec-header .material-symbols-sharp');
+    if (!el) return null;
+    const cs = getComputedStyle(el);
+    await document.fonts.ready;
+    return {
+      ancho: el.getBoundingClientRect().width,
+      tamano: parseFloat(cs.fontSize),
+      fuenteDisponible: document.fonts.check('24px "Material Symbols Sharp"')
+    };
+  });
+
+  expect(icono, 'no hay ningún icono Material en la cabecera').not.toBeNull();
+  expect(icono.fuenteDisponible, 'la fuente de iconos no está disponible sin conexión').toBe(true);
+  // Un icono ocupa lo que su tamaño de letra. Si la fuente no está, sale el
+  // texto de la ligadura y ocupa varias veces ese ancho.
+  expect(icono.ancho, 'el icono se está mostrando como texto').toBeLessThanOrEqual(icono.tamano * 1.6);
+
+  await context.close();
+});

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kinesislab-cache-v18';
+const CACHE_NAME = 'kinesislab-cache-v19';
 
 const PRECACHE_URLS = [
   './',
@@ -14,6 +14,7 @@ const PRECACHE_URLS = [
   './assets/js/tap.js',
   './assets/js/tool-config.js',
   './assets/css/design-tokens.css',
+  './assets/logo-negro.webp',
   './src/herramientas/vanilla/dashboard.html',
   './src/herramientas/vanilla/css/dashboard.css',
   './src/herramientas/vanilla/css/tool-base.css',
@@ -90,20 +91,36 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
 
   if (url.origin !== location.origin) return;
+  if (event.request.method !== 'GET') return;
 
-  event.respondWith(
-    caches.match(event.request).then(cached => {
-      const networkFetch = fetch(event.request).then(response => {
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(event.request);
+
+    // La petición a la red se lanza siempre, como hasta ahora, para que la
+    // copia guardada se refresque sola. El fallo se captura aquí para que no
+    // quede una promesa rechazada sin atender.
+    const networkFetch = fetch(event.request)
+      .then(response => {
         if (response && response.status === 200 && response.type === 'basic') {
-          const responseToCache = response.clone();
-          caches.open(CACHE_NAME).then(cache => {
-            cache.put(event.request, responseToCache);
-          });
+          // Si la escritura en la caché falla (cuota llena, por ejemplo), la
+          // respuesta buena se sirve igual y no se pierde.
+          cache.put(event.request, response.clone()).catch(() => null);
         }
         return response;
-      }).catch(() => cached);
+      })
+      .catch(() => null);
 
-      return cached || networkFetch;
-    })
-  );
+    if (cached) return cached;
+
+    // Respaldo para la precaché. Las páginas piden los archivos con una
+    // búsqueda de versión (?v=) que la precaché no lleva, así que la búsqueda
+    // exacta no los encuentra. Solo se usa este camino cuando la búsqueda
+    // exacta no ha dado nada.
+    const fallback = await cache.match(event.request, { ignoreSearch: true });
+    if (fallback) return fallback;
+
+    const response = await networkFetch;
+    return response || new Response('', { status: 504, statusText: 'Sin conexión' });
+  })());
 });
