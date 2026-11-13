@@ -328,6 +328,18 @@ h1 {
   z-index: 10;
 }
 
+/* ============================================================
+   MODO SESIÓN — ocultar la configuración mientras se entrena
+   El estado lo escribe KinesisSession (assets/js/session-mode.js)
+   en document.body.dataset.session. Con la sesión en marcha se
+   ocultan los controles de configuración marcados con
+   data-session-hide. Pausa y final no se ocultan, y en reposo
+   la configuración vuelve a verse.
+   ============================================================ */
+body[data-session="running"] [data-session-hide] {
+  display: none;
+}
+
 .control-group {
   display: flex;
   align-items: center;
@@ -461,6 +473,55 @@ h1 {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+}
+
+/* ============================================================
+   BARRA DE ESTADÍSTICAS — regla común
+   Patrón canónico (sort y list-sorting): una sola fila, anclada
+   al fondo de la herramienta y con posición estática, para que el
+   estímulo nunca quede tapado. Las etiquetas nunca bajan de
+   11,2 px (0,7 rem) para que se lean a corta distancia.
+   ============================================================ */
+.stats-bar {
+  display: flex;
+  gap: var(--space-3);
+  justify-content: center;
+  flex-wrap: nowrap;
+  padding: var(--space-1) var(--space-2);
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  margin-top: auto;
+  flex-shrink: 0;
+  width: 100%;
+  position: static;
+}
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+}
+.stat-value {
+  font-size: 1.5rem;
+  font-weight: bold;
+  font-family: var(--font-display);
+}
+.stat-label {
+  font-size: 0.7rem;
+  color: var(--gris-400);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .stats-bar {
+    gap: 6px;
+    padding: var(--space-1) 6px;
+  }
+  .stat-value { font-size: 1.2rem; }
+  .stat-label { letter-spacing: 0.3px; }
 }
 
 .text-giant {
@@ -908,9 +969,9 @@ h1 {
   .exec-toolbar { padding: var(--space-1); gap: var(--space-2); }
   .stimulus-area { padding: var(--space-2); }
   .stimulus-instruction { margin-bottom: var(--space-2); font-size: 1rem; }
-  .stats-bar { margin-top: var(--space-1); padding: 4px var(--space-1); }
+  .stats-bar { margin-top: auto; padding: 4px var(--space-1); }
   .stat-value { font-size: 1.2rem; }
-  .stat-label { font-size: 0.6rem; }
+  .stat-label { font-size: 0.7rem; }
   .config-panel { padding: 0.25rem 0.75rem; gap: 0.5rem; }
   .config-panel__slider-group { flex: 1 1 100px; }
   .config-panel__slider-group input[type=range] { width: 60px; min-width: 50px; }

@@ -10,7 +10,7 @@
   <title>Colores — KinesisLab</title>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Righteous&family=ABeeZee&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../css/tool-base.css?v=2.0.12">
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.0.14">
   <style>
     .color-action {
       font-family: var(--font-display);
@@ -69,22 +69,11 @@
       text-transform: uppercase;
     }
     .legend-action:focus { border-color: var(--turquesa-400); outline: none; }
-    .stats-bar {
-      display: flex; flex-direction: column; gap: var(--space-2); align-items: center;
-      padding: var(--space-2); background: rgba(0,0,0,0.3); border-radius: 8px;
-      position: absolute; bottom: var(--space-2); right: var(--space-2); z-index: 2;
-    }
-    .stat-item { display: flex; flex-direction: column; align-items: center; min-width: 64px; }
-    .stat-value { font-size: 1.5rem; font-weight: bold; font-family: var(--font-display); }
-    .stat-label { font-size: 0.7rem; color: var(--gris-400); text-transform: uppercase; letter-spacing: 1px; }
     @media (max-width: 480px) {
       .color-action { font-size: clamp(1.75rem, 11vw, 3.5rem); letter-spacing: 0.03em; }
       .legend-panel { max-width: 260px; padding: var(--space-2); gap: 6px; }
       .legend-action { width: 132px; font-size: 1rem; min-height: 44px; padding: 6px 8px; }
       .legend-signal { font-size: 0.8rem; min-width: 60px; }
-      .stats-bar { max-width: 80px; text-align: center; }
-      .stat-value { font-size: 1rem; }
-      .stat-label { font-size: 0.6rem; }
     }
 
     @media (min-width: 1280px) {
@@ -93,9 +82,6 @@
       .legend-signal { font-size: 1.1rem; min-width: 110px; }
       .legend-action { font-size: 1.05rem; width: 170px; padding: 8px 12px; }
       .legend-arrow { font-size: 1.4rem; }
-      .stat-value { font-size: 2.2rem; }
-      .stat-label { font-size: 0.95rem; }
-      .stats-bar { padding: var(--space-3); }
       .stimulus-instruction { font-size: 1.6rem; }
     }
 </style>
@@ -112,13 +98,13 @@
       </div>
     </header>
     <div class="exec-toolbar">
-      <div class="control-group" data-prefix="Modo">
+      <div class="control-group" data-session-hide data-prefix="Modo">
         <select aria-label="Modo" id="modeSelect" class="speed-select" onchange="tool.changeMode(this.value)">
           <option value="visual" selected>Visual</option>
           <option value="voice">Visual + Voz</option>
         </select>
       </div>
-      <div class="control-group" data-prefix="Nivel">
+      <div class="control-group" data-session-hide data-prefix="Nivel">
         <select aria-label="Nivel" name="level" class="speed-select" onchange="tool.changeLevel(this.value)">
           <option value="1">Stroop</option>
           <option value="2" selected>Color + Acci&oacute;n</option>
@@ -127,14 +113,14 @@
           <option value="5">Stroop inverso</option>
         </select>
       </div>
-      <div id="cadenceGroup" class="control-group" data-prefix="Tiempo">
+      <div id="cadenceGroup" class="control-group" data-session-hide data-prefix="Tiempo">
         <select aria-label="Tiempo" name="speed" class="speed-select" onchange="tool.changeSpeed(this.value)">
           <option value="4000">4s</option>
           <option value="3000" selected>3s</option>
           <option value="2000">2s</option>
         </select>
       </div>
-      <button id="btnJitter" class="btn-jitter" onclick="tool.toggleJitter()" aria-label="Cadencia variable" title="Cadencia variable (intervalos impredecibles)">
+      <button id="btnJitter" data-session-hide class="btn-jitter" onclick="tool.toggleJitter()" aria-label="Cadencia variable" title="Cadencia variable (intervalos impredecibles)">
         <span class="material-symbols-sharp">shuffle</span><span>Variable</span>
       </button>
       <button id="btnPlayPause" class="btn-primary" onclick="tool.togglePlay()">
@@ -158,9 +144,9 @@
         <div class="legend-item"><span class="legend-signal" style="color:#10b981;">VERDE</span><span class="legend-arrow">&rarr;</span><input name="action-verde" class="legend-action" value="DERECHA" onchange="tool.updateAction(2, this.value)" maxlength="20"></div>
         <div class="legend-item"><span class="legend-signal" style="color:#eab308;">AMARILLO</span><span class="legend-arrow">&rarr;</span><input name="action-amarillo" class="legend-action" value="IZQUIERDA" onchange="tool.updateAction(3, this.value)" maxlength="20"></div>
       </div>
-      <div class="stats-bar" aria-live="polite" role="status">
-        <div class="stat-item"><span id="statRounds" class="stat-value" style="color: white;">0</span><span class="stat-label">Rondas</span></div>
-      </div>
+    </div>
+    <div class="stats-bar" aria-live="polite" role="status">
+      <div class="stat-item"><span id="statRounds" class="stat-value" style="color: white;">0</span><span class="stat-label">Rondas</span></div>
     </div>
   </section>
   <div class="info-modal-overlay" id="infoModal" onclick="if(event.target===this)this.classList.remove('active')">
@@ -238,6 +224,7 @@
   <script src="../../../../../assets/js/cadence-scheduler.js?v=2.0.5"></script>
   <script src="../../../../../assets/js/session-stats.js?v=2.0.10"></script>
   <script src="../../../../../assets/js/session-stats-ui.js?v=2.0.12"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=1"></script>
   <script src="colores.js?v=2.0.7"></script>
 </body>
 </html>

@@ -27,15 +27,18 @@ class ArrowsTool {
         SessionStats.session.start('arrows', { cadence: this.currentSpeed, mode: 'voice', jitter: this.jitter });
       }
       this.isPlaying = true;
+      if (window.KinesisSession) KinesisSession.set('running');
       this.setPlayButton('pause', 'PAUSA');
       if (window.KinesisTTS) KinesisTTS.warmup();
       this.startEngine();
     } else if (this.isPlaying) {
       this.isPlaying = false;
+      if (window.KinesisSession) KinesisSession.set('paused');
       this.setPlayButton('play_arrow', 'REANUDAR');
       this.stopEngine();
     } else {
       this.isPlaying = true;
+      if (window.KinesisSession) KinesisSession.set('running');
       this.setPlayButton('pause', 'PAUSA');
       this.startEngine();
     }
@@ -45,6 +48,7 @@ class ArrowsTool {
     if (!this.sessionActive) return;
     this.isPlaying = false;
     this.sessionActive = false;
+    if (window.KinesisSession) KinesisSession.set('idle');
     this.stopEngine();
     let result = null;
     if (window.SessionStats) result = SessionStats.session.end();

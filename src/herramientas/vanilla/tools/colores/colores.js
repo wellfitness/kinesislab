@@ -73,18 +73,21 @@ class ColoresTool {
       }
       if (this.currentMode === 'voice' && window.KinesisTTS) KinesisTTS.warmup();
       this.isPlaying = true;
+      if (window.KinesisSession) KinesisSession.set('running');
       btn.classList.add('active');
       this.setPlayButton('pause', 'PAUSA');
       this.updateIntro();
       this.startEngine();
     } else if (this.isPlaying) {
       this.isPlaying = false;
+      if (window.KinesisSession) KinesisSession.set('paused');
       btn.classList.remove('active');
       this.setPlayButton('play_arrow', 'REANUDAR');
       this.stopEngine();
       this.updateIntro();
     } else {
       this.isPlaying = true;
+      if (window.KinesisSession) KinesisSession.set('running');
       btn.classList.add('active');
       this.setPlayButton('pause', 'PAUSA');
       this.updateIntro();
@@ -97,6 +100,7 @@ class ColoresTool {
     const btn = document.getElementById('btnPlayPause');
     this.isPlaying = false;
     this.sessionActive = false;
+    if (window.KinesisSession) KinesisSession.set('idle');
     this.stopEngine();
     btn.classList.remove('active');
     let result = null;
@@ -151,6 +155,7 @@ class ColoresTool {
       if (window.SessionStats) SessionStats.session.abort();
       this.isPlaying = false;
       this.sessionActive = false;
+      if (window.KinesisSession) KinesisSession.set('idle');
       this.setFinalizeVisible(false);
       this.setPlayButton('play_arrow', 'INICIAR');
       document.getElementById('btnPlayPause').classList.remove('active');

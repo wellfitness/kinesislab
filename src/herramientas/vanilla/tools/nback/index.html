@@ -10,7 +10,7 @@
   <title>N-Back — KinesisLab</title>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Righteous&family=ABeeZee&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../css/tool-base.css?v=2.0.12">
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.0.14">
   <style>
     .nback-stimulus {
       width: clamp(160px, 35vmin, 280px);
@@ -79,37 +79,6 @@
       opacity: 0.3;
       cursor: default;
     }
-    .stats-bar {
-      display: flex;
-      gap: var(--space-3);
-      justify-content: center;
-      flex-wrap: nowrap;
-      padding: var(--space-1) var(--space-2);
-      background: rgba(0,0,0,0.3);
-      border-radius: 8px;
-      margin-top: auto;
-      flex-shrink: 0;
-      width: 100%;
-    }
-    .stat-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-width: 0;
-      flex: 1;
-    }
-    .stat-value {
-      font-size: 1.5rem;
-      font-weight: bold;
-      font-family: var(--font-display);
-    }
-    .stat-label {
-      font-size: 0.7rem;
-      color: var(--gris-400);
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      white-space: nowrap;
-    }
     .n-indicator {
       background: var(--gris-800);
       border: 1px solid var(--gris-600);
@@ -130,21 +99,6 @@
       transition: opacity 200ms;
     }
     .feedback-flash.show { opacity: 1; }
-
-    @media (max-width: 600px) {
-      .stats-bar {
-        gap: 4px;
-        padding: var(--space-1) 6px;
-        max-width: 100%;
-      }
-      .stat-value {
-        font-size: 1.1rem;
-      }
-      .stat-label {
-        font-size: 0.55rem;
-        letter-spacing: 0.3px;
-      }
-    }
 </style>
 </head>
 <body>
@@ -159,7 +113,7 @@
       </div>
     </header>
     <div class="exec-toolbar">
-      <div class="control-group" data-prefix="Nivel">
+      <div class="control-group" data-session-hide data-prefix="Nivel">
         <select aria-label="Nivel" id="nbackLevel" class="speed-select" onchange="tool.changeLevel(this.value)">
           <option value="easy" selected>F&aacute;cil</option>
           <option value="medium">Medio</option>
@@ -167,14 +121,14 @@
           <option value="adaptive">Adaptativo</option>
         </select>
       </div>
-      <div class="control-group" data-prefix="Tiempo">
+      <div class="control-group" data-session-hide data-prefix="Tiempo">
         <select aria-label="Tiempo" name="speed" class="speed-select" onchange="tool.changeSpeed(this.value)">
           <option value="4000">4s</option>
           <option value="3000" selected>3s</option>
           <option value="2000">2s</option>
         </select>
       </div>
-      <button id="btnJitter" class="btn-jitter" onclick="tool.toggleJitter()" aria-label="Cadencia variable" title="Cadencia variable (intervalos impredecibles)">
+      <button id="btnJitter" data-session-hide class="btn-jitter" onclick="tool.toggleJitter()" aria-label="Cadencia variable" title="Cadencia variable (intervalos impredecibles)">
         <span class="material-symbols-sharp">shuffle</span><span>Variable</span>
       </button>
       <button id="btnPlayPause" class="btn-primary" onclick="tool.togglePlay()">
@@ -196,12 +150,12 @@
         </button>
         <div id="feedbackFlash" class="feedback-flash"></div>
       </div>
-      <div class="stats-bar" aria-live="polite" role="status">
-        <div class="stat-item"><span id="statHits" class="stat-value" style="color: var(--turquesa-400);">0</span><span class="stat-label">Aciertos</span></div>
-        <div class="stat-item"><span id="statMisses" class="stat-value" style="color: var(--tulip-tree-400);">0</span><span class="stat-label">Omisiones</span></div>
-        <div class="stat-item"><span id="statFalse" class="stat-value" style="color: var(--rosa-400);">0</span><span class="stat-label">Falsos</span></div>
-        <div class="stat-item"><span id="statTotal" class="stat-value" style="color: white;">0</span><span class="stat-label">Ronda</span></div>
-      </div>
+    </div>
+    <div class="stats-bar" aria-live="polite" role="status">
+      <div class="stat-item"><span id="statHits" class="stat-value" style="color: var(--turquesa-400);">0</span><span class="stat-label">Aciertos</span></div>
+      <div class="stat-item"><span id="statMisses" class="stat-value" style="color: var(--tulip-tree-400);">0</span><span class="stat-label">Omisiones</span></div>
+      <div class="stat-item"><span id="statFalse" class="stat-value" style="color: var(--rosa-400);">0</span><span class="stat-label">Falsos</span></div>
+      <div class="stat-item"><span id="statTotal" class="stat-value" style="color: white;">0</span><span class="stat-label">Ronda</span></div>
     </div>
   </section>
   <div class="info-modal-overlay" id="infoModal" onclick="if(event.target===this)this.classList.remove('active')">
@@ -270,6 +224,7 @@
   <script src="../../../../../assets/js/cadence-scheduler.js?v=2.0.7"></script>
   <script src="../../../../../assets/js/session-stats.js?v=2.0.10"></script>
   <script src="../../../../../assets/js/session-stats-ui.js?v=2.0.12"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=1"></script>
   <script src="nback.js?v=2.0.7"></script>
 </body>
 </html>

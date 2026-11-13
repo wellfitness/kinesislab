@@ -10,7 +10,7 @@
   <title>Seguimiento Continuo — KinesisLab</title>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Righteous&family=ABeeZee&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../css/tool-base.css?v=2.0.12">
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.0.14">
   <style>
     #tracking-dot {
       position: absolute; width: 60px; height: 60px;
@@ -18,26 +18,9 @@
       box-shadow: 0 0 30px var(--rosa-400);
       transition: all 1s ease-in-out;
     }
-    .stats-bar {
-      display: flex; gap: var(--space-3); justify-content: center; flex-wrap: nowrap;
-      padding: var(--space-1) var(--space-2); background: rgba(0,0,0,0.3); border-radius: 8px;
-      position: absolute; bottom: 0; left: 0; right: 0; width: 100%;
-      flex-shrink: 0;
-    }
-    .stat-item { display: flex; flex-direction: column; align-items: center; min-width: 0; flex: 1; }
-    .stat-value { font-size: 1.5rem; font-weight: bold; font-family: var(--font-display); }
-    .stat-label { font-size: 0.7rem; color: var(--gris-400); text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; }
-    @media (max-width: 600px) {
-      .stats-bar { gap: 4px; padding: var(--space-1) 6px; }
-      .stat-value { font-size: 1.1rem; }
-      .stat-label { font-size: 0.55rem; letter-spacing: 0.3px; }
-    }
 
     @media (min-width: 1280px) {
       #tracking-dot { width: 100px; height: 100px; box-shadow: 0 0 60px var(--rosa-400); }
-      .stat-value { font-size: 2.2rem; }
-      .stat-label { font-size: 0.95rem; }
-      .stats-bar { padding: var(--space-2) var(--space-4); }
       .stimulus-instruction { font-size: 1.8rem !important; }
     }
 </style>
@@ -54,13 +37,13 @@
       </div>
     </header>
     <div class="exec-toolbar">
-      <div class="control-group" data-prefix="Modo">
+      <div class="control-group" data-session-hide data-prefix="Modo">
         <select aria-label="Modo" id="modeSelect" class="speed-select" onchange="tool.changeMode(this.value)">
           <option value="standard" selected>Ocular</option>
           <option value="headshake">Cabeza</option>
         </select>
       </div>
-      <div class="control-group" data-prefix="Tiempo">
+      <div class="control-group" data-session-hide data-prefix="Tiempo">
         <select aria-label="Tiempo" name="speed" class="speed-select" onchange="tool.changeSpeed(this.value)">
           <option value="1500">1.5s</option>
           <option value="1000" selected>1s</option>
@@ -77,9 +60,9 @@
     <div id="stimulusContainer" class="stimulus-area" style="position: relative;">
         <p id="trackingInstruction" class="stimulus-instruction" style="position: absolute; top: 20px; left: 0; right: 0; z-index: 5; margin: 0; pointer-events: none;">Sigue el punto con la vista</p>
         <div id="tracking-dot" style="left: 50%; top: 50%;"></div>
-        <div class="stats-bar" aria-live="polite" role="status">
-          <div class="stat-item"><span id="statRounds" class="stat-value" style="color: white;">0</span><span class="stat-label">Movimientos</span></div>
-        </div>
+    </div>
+    <div class="stats-bar" aria-live="polite" role="status">
+      <div class="stat-item"><span id="statRounds" class="stat-value" style="color: white;">0</span><span class="stat-label">Movimientos</span></div>
     </div>
   </section>
   <div class="info-modal-overlay" id="infoModal" onclick="if(event.target===this)this.classList.remove('active')">
@@ -139,6 +122,7 @@
   <script src="../../../../../assets/js/cadence-scheduler.js?v=2.0.5"></script>
   <script src="../../../../../assets/js/session-stats.js?v=2.0.10"></script>
   <script src="../../../../../assets/js/session-stats-ui.js?v=2.0.12"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=1"></script>
   <script src="tracking.js?v=2.0.7"></script>
 </body>
 </html>

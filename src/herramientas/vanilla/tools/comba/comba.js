@@ -128,12 +128,12 @@ class CombaTrainerVanilla {
   startEngine() {
     this.isRunning = true;
     this.sessionActive = true;
-    this.setFinalizeVisible(true);
     ScreenWakeLock.request();
     this.sequenceCount = 0;
     this.totalExercises = 0;
     if (window.KinesisTTS) KinesisTTS.warmup();
     this.ensureAudioCtx();
+    if (window.KinesisSession) KinesisSession.set('running');
 
     if (window.SessionStats) {
       SessionStats.session.start('comba', {
@@ -145,7 +145,7 @@ class CombaTrainerVanilla {
 
     // UI Button Update
     const btn = document.getElementById('btnPlayPause');
-    btn.style.backgroundColor = 'var(--gris-700)';
+    btn.classList.add('is-stopping');
     document.getElementById('playIcon').textContent = 'stop';
     document.getElementById('playText').textContent = 'DETENER';
 
@@ -155,20 +155,21 @@ class CombaTrainerVanilla {
     this.runSequenceLoop();
   }
 
-  stopEngine() {
+  // Parada del motor sin cerrar la sesión. La usan stopEngine y finalize,
+  // para que finalizar siempre deje el motor parado.
+  haltEngine() {
     this.isRunning = false;
     ScreenWakeLock.release();
     this.updateUIState('idle');
-    if(this.activeTimer) clearInterval(this.activeTimer);
-    KinesisTTS.cancel();
-
-    // Si había sesión activa, finalizarla y mostrar resultados
-    if (this.sessionActive) {
-      this.finalize();
+    if (this.activeTimer) {
+      clearInterval(this.activeTimer);
+      this.activeTimer = null;
     }
+    if (window.KinesisTTS) KinesisTTS.cancel();
+    if (window.KinesisSession) KinesisSession.set('idle');
 
     const btn = document.getElementById('btnPlayPause');
-    btn.style.backgroundColor = 'var(--turquesa-600)';
+    btn.classList.remove('is-stopping');
     document.getElementById('playIcon').textContent = 'play_arrow';
     document.getElementById('playText').textContent = 'EMPEZAR';
 
@@ -176,10 +177,19 @@ class CombaTrainerVanilla {
     ['exerciseCount', 'exerciseDuration', 'includeAdvanced'].forEach(id => document.getElementById(id).disabled = false);
   }
 
+  stopEngine() {
+    this.haltEngine();
+
+    // Si había sesión activa, finalizarla y mostrar resultados
+    if (this.sessionActive) {
+      this.finalize();
+    }
+  }
+
   finalize() {
+    if (this.isRunning) this.haltEngine();
     if (!this.sessionActive) return;
     this.sessionActive = false;
-    this.setFinalizeVisible(false);
 
     let result = null;
     let customFeedback = null;
@@ -196,11 +206,6 @@ class CombaTrainerVanilla {
     if (result && result.summary && result.summary.total >= 3 && window.SessionStatsUI) {
       SessionStatsUI.showResults(result.summary, result.comparison, customFeedback ? { customFeedback } : {});
     }
-  }
-
-  setFinalizeVisible(visible) {
-    const btn = document.getElementById('btnFinalize');
-    if (btn) btn.classList.toggle('visible', visible);
   }
 
   sleep(ms) {

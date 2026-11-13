@@ -10,7 +10,7 @@
   <title>Memoria Visual — KinesisLab</title>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Righteous&family=ABeeZee&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../css/tool-base.css?v=2.0.12">
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.0.14">
   <style>
     .memoria-grid {
       display: grid;
@@ -62,24 +62,9 @@
       border-color: var(--turquesa-400);
       background: rgba(0, 190, 200, 0.1);
     }
-    .stats-bar {
-      display: flex; gap: var(--space-3); justify-content: center; flex-wrap: nowrap;
-      padding: var(--space-1) var(--space-2); background: rgba(0,0,0,0.3); border-radius: 8px;
-      margin-top: auto; flex-shrink: 0; width: 100%;
-    }
-    .stat-item { display: flex; flex-direction: column; align-items: center; min-width: 0; flex: 1; }
-    .stat-value { font-size: 1.5rem; font-weight: bold; font-family: var(--font-display); }
-    .stat-label { font-size: 0.7rem; color: var(--gris-400); text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; }
-    @media (max-width: 600px) {
-      .stats-bar { gap: 4px; padding: var(--space-1) 6px; }
-      .stat-value { font-size: 1.1rem; }
-      .stat-label { font-size: 0.55rem; letter-spacing: 0.3px; }
-    }
 
     @media (min-width: 1280px) {
       .memoria-grid { max-width: min(700px, 60vh); }
-      .stat-value { font-size: 2rem; }
-      .stat-label { font-size: 0.9rem; }
       .stimulus-instruction { font-size: 1.6rem; }
     }
     .modal-overlay {
@@ -146,7 +131,7 @@
       </div>
     </header>
     <div class="exec-toolbar">
-      <div class="control-group" data-prefix="Nivel">
+      <div class="control-group" data-session-hide data-prefix="Nivel">
         <select aria-label="Nivel" name="level" class="speed-select" onchange="tool.changeLevel(this.value)">
           <option value="easy" selected>F&aacute;cil (3 parejas)</option>
           <option value="medium">Medio (6 parejas)</option>
@@ -168,11 +153,11 @@
       <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 0;">
         <div class="memoria-grid" id="memoriaGrid"></div>
       </div>
-      <div class="stats-bar" aria-live="polite" role="status">
-        <div class="stat-item"><span id="statTime" class="stat-value" style="color: var(--tulip-tree-400);">00:00</span><span class="stat-label">Tiempo</span></div>
-        <div class="stat-item"><span id="statAttempts" class="stat-value" style="color: white;">0</span><span class="stat-label">Intentos</span></div>
-        <div class="stat-item"><span id="statPairs" class="stat-value" style="color: var(--turquesa-400);">0/3</span><span class="stat-label">Parejas</span></div>
-      </div>
+    </div>
+    <div class="stats-bar" aria-live="polite" role="status">
+      <div class="stat-item"><span id="statTime" class="stat-value" style="color: var(--tulip-tree-400);">00:00</span><span class="stat-label">Tiempo</span></div>
+      <div class="stat-item"><span id="statAttempts" class="stat-value" style="color: white;">0</span><span class="stat-label">Intentos</span></div>
+      <div class="stat-item"><span id="statPairs" class="stat-value" style="color: var(--turquesa-400);">0/3</span><span class="stat-label">Parejas</span></div>
     </div>
   </section>
 
@@ -231,6 +216,7 @@
   <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
   <script src="../../../../../assets/js/session-stats.js?v=2.0.10"></script>
   <script src="../../../../../assets/js/session-stats-ui.js?v=2.0.12"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=1"></script>
   <script src="memoria.js?v=2.0.7"></script>
 </body>
 </html>

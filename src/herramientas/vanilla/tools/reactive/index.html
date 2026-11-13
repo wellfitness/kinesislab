@@ -10,7 +10,7 @@
   <title>Se&ntilde;ales Reactivas — KinesisLab</title>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Righteous&family=ABeeZee&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../css/tool-base.css?v=2.0.12">
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.0.14">
   <style>
     .reactive-action {
       font-family: var(--font-display);
@@ -75,16 +75,6 @@
         font-size: 0.75rem;
         min-width: 65px;
       }
-      .stats-bar {
-        max-width: 100px;
-        text-align: center;
-      }
-      .stats-bar .stat-value {
-        font-size: 1rem;
-      }
-      .stats-bar .stat-label {
-        font-size: 0.6rem;
-      }
       .legend-panel {
         max-width: 220px;
       }
@@ -122,15 +112,6 @@
       border-color: var(--turquesa-400);
       outline: none;
     }
-    .stats-bar {
-      display: flex; flex-direction: column; gap: var(--space-2); align-items: center;
-      padding: var(--space-2); background: rgba(0,0,0,0.3); border-radius: 8px;
-      position: absolute; bottom: var(--space-2); right: var(--space-2);
-      z-index: 2;
-    }
-    .stat-item { display: flex; flex-direction: column; align-items: center; min-width: 64px; }
-    .stat-value { font-size: 1.5rem; font-weight: bold; font-family: var(--font-display); }
-    .stat-label { font-size: 0.7rem; color: var(--gris-400); text-transform: uppercase; letter-spacing: 1px; }
 
     @media (min-width: 1280px) {
       .reactive-action { font-size: clamp(5rem, 9vw, 7rem); letter-spacing: 8px; }
@@ -138,9 +119,6 @@
       .legend-signal { font-size: 1.1rem; min-width: 110px; }
       .legend-action { font-size: 1.05rem; width: 180px; padding: 8px 12px; }
       .legend-arrow { font-size: 1.4rem; }
-      .stat-value { font-size: 2.2rem; }
-      .stat-label { font-size: 0.95rem; }
-      .stats-bar { padding: var(--space-3); }
       .stimulus-instruction { font-size: 1.6rem; }
     }
 </style>
@@ -157,14 +135,14 @@
       </div>
     </header>
     <div class="exec-toolbar">
-      <div class="control-group" data-prefix="Tiempo">
+      <div class="control-group" data-session-hide data-prefix="Tiempo">
         <select aria-label="Tiempo" name="speed" class="speed-select" onchange="tool.changeSpeed(this.value)">
           <option value="4000">4s</option>
           <option value="3000" selected>3s</option>
           <option value="2000">2s</option>
         </select>
       </div>
-      <button id="btnJitter" class="btn-jitter" onclick="tool.toggleJitter()" aria-label="Cadencia variable" title="Cadencia variable (intervalos impredecibles)">
+      <button id="btnJitter" data-session-hide class="btn-jitter" onclick="tool.toggleJitter()" aria-label="Cadencia variable" title="Cadencia variable (intervalos impredecibles)">
         <span class="material-symbols-sharp">shuffle</span><span>Variable</span>
       </button>
       <button id="btnPlayPause" class="btn-primary" onclick="tool.togglePlay()">
@@ -185,10 +163,10 @@
         <div class="legend-item"><span class="legend-signal" style="color:#18f8f6;">AZUL</span><span class="legend-arrow">&rarr;</span><input name="action-azul" class="legend-action" value="DERECHA" onchange="tool.updateAction(2, this.value)" maxlength="20"></div>
         <div class="legend-item"><span class="legend-signal" style="color:#e11d48;">ROJO</span><span class="legend-arrow">&rarr;</span><input name="action-rojo" class="legend-action" value="IZQUIERDA" onchange="tool.updateAction(3, this.value)" maxlength="20"></div>
       </div>
-      <div class="stats-bar" aria-live="polite" role="status">
-        <div class="stat-item"><span id="statRounds" class="stat-value" style="color: white;">0</span><span class="stat-label">Rondas</span></div>
-        <div class="stat-item"><span id="statPhase" class="stat-value" style="color: var(--tulip-tree-400); font-size: 0.9rem;">---</span><span class="stat-label">Fase</span></div>
-      </div>
+    </div>
+    <div class="stats-bar" aria-live="polite" role="status">
+      <div class="stat-item"><span id="statRounds" class="stat-value" style="color: white;">0</span><span class="stat-label">Rondas</span></div>
+      <div class="stat-item"><span id="statPhase" class="stat-value" style="color: var(--tulip-tree-400); font-size: 0.9rem;">---</span><span class="stat-label">Fase</span></div>
     </div>
   </section>
   <div class="info-modal-overlay" id="infoModal" onclick="if(event.target===this)this.classList.remove('active')">
@@ -247,6 +225,7 @@
   <script src="../../../../../assets/js/cadence-scheduler.js?v=2.0.5"></script>
   <script src="../../../../../assets/js/session-stats.js?v=2.0.10"></script>
   <script src="../../../../../assets/js/session-stats-ui.js?v=2.0.12"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=1"></script>
   <script src="reactive.js?v=2.0.7"></script>
 </body>
 </html>

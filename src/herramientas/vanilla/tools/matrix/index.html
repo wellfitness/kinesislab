@@ -10,7 +10,7 @@
   <title>Matriz Visoespacial — KinesisLab</title>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Righteous&family=ABeeZee&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../css/tool-base.css?v=2.0.12">
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.0.14">
   <style>
     .matrix-grid {
       display: grid;
@@ -90,19 +90,6 @@
       accent-color: var(--turquesa-400);
       cursor: pointer;
     }
-    .stats-bar {
-      display: flex; gap: var(--space-3); justify-content: center; flex-wrap: nowrap;
-      padding: var(--space-1) var(--space-2); background: rgba(0,0,0,0.3); border-radius: 8px;
-      margin-top: auto; flex-shrink: 0; width: 100%;
-    }
-    .stat-item { display: flex; flex-direction: column; align-items: center; min-width: 0; flex: 1; }
-    .stat-value { font-size: 1.5rem; font-weight: bold; font-family: var(--font-display); }
-    .stat-label { font-size: 0.7rem; color: var(--gris-400); text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; }
-    @media (max-width: 600px) {
-      .stats-bar { gap: 4px; padding: var(--space-1) 6px; }
-      .stat-value { font-size: 1.1rem; }
-      .stat-label { font-size: 0.55rem; letter-spacing: 0.3px; }
-    }
 </style>
 </head>
 <body>
@@ -117,14 +104,14 @@
       </div>
     </header>
     <div class="exec-toolbar">
-      <div class="control-group" data-prefix="Cuadr&iacute;cula">
+      <div class="control-group" data-session-hide data-prefix="Cuadr&iacute;cula">
         <select aria-label="Nivel" name="level" class="speed-select" onchange="tool.changeLevel(this.value)">
           <option value="3" selected>3&times;3</option>
           <option value="4">4&times;4</option>
           <option value="5">5&times;5</option>
         </select>
       </div>
-      <div class="control-group" data-prefix="Tiempo">
+      <div class="control-group" data-session-hide data-prefix="Tiempo">
         <select aria-label="Tiempo" name="speed" class="speed-select" onchange="tool.changeSpeed(this.value)">
           <option value="8000">8s</option>
           <option value="6000" selected>6s</option>
@@ -153,11 +140,11 @@
           <label for="suppressCheck" title="Una celda roja aparece como trampa: memorízala pero NO la pulses">Trampa</label>
         </div>
       </div>
-      <div class="stats-bar" aria-live="polite" role="status">
-        <div class="stat-item"><span id="statHits" class="stat-value" style="color: var(--turquesa-400);">0</span><span class="stat-label">Aciertos</span></div>
-        <div class="stat-item"><span id="statMisses" class="stat-value" style="color: var(--rosa-400);">0</span><span class="stat-label">Errores</span></div>
-        <div class="stat-item"><span id="statTotal" class="stat-value" style="color: white;">0</span><span class="stat-label">Rondas</span></div>
-      </div>
+    </div>
+    <div class="stats-bar" aria-live="polite" role="status">
+      <div class="stat-item"><span id="statHits" class="stat-value" style="color: var(--turquesa-400);">0</span><span class="stat-label">Aciertos</span></div>
+      <div class="stat-item"><span id="statMisses" class="stat-value" style="color: var(--rosa-400);">0</span><span class="stat-label">Errores</span></div>
+      <div class="stat-item"><span id="statTotal" class="stat-value" style="color: white;">0</span><span class="stat-label">Rondas</span></div>
     </div>
   </section>
   <div class="info-modal-overlay" id="infoModal" onclick="if(event.target===this)this.classList.remove('active')">
@@ -221,6 +208,7 @@
   <script src="../../../../../assets/js/cadence-scheduler.js?v=2.0.5"></script>
   <script src="../../../../../assets/js/session-stats.js?v=2.0.10"></script>
   <script src="../../../../../assets/js/session-stats-ui.js?v=2.0.12"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=1"></script>
   <script src="matrix.js?v=2.0.7"></script>
 </body>
 </html>

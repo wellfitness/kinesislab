@@ -145,18 +145,21 @@ class ClockTool {
       }
       if (window.KinesisTTS) KinesisTTS.warmup();
       this.isPlaying = true;
+      if (window.KinesisSession) KinesisSession.set('running');
       document.getElementById('playIcon').textContent = 'pause';
       document.getElementById('playText').textContent = 'PAUSA';
       this.startEngine();
       this.setButtonsEnabled(true);
     } else if (this.isPlaying) {
       this.isPlaying = false;
+      if (window.KinesisSession) KinesisSession.set('paused');
       document.getElementById('playIcon').textContent = 'play_arrow';
       document.getElementById('playText').textContent = 'REANUDAR';
       this.stopEngine();
       this.setButtonsEnabled(false);
     } else {
       this.isPlaying = true;
+      if (window.KinesisSession) KinesisSession.set('running');
       document.getElementById('playIcon').textContent = 'pause';
       document.getElementById('playText').textContent = 'PAUSA';
       this.startEngine();
@@ -168,6 +171,7 @@ class ClockTool {
     if (!this.sessionActive) return;
     this.isPlaying = false;
     this.sessionActive = false;
+    if (window.KinesisSession) KinesisSession.set('idle');
     this.stopEngine();
     this.setButtonsEnabled(false);
 
@@ -205,6 +209,7 @@ class ClockTool {
       if (window.SessionStats) SessionStats.session.abort();
       this.isPlaying = false;
       this.sessionActive = false;
+      if (window.KinesisSession) KinesisSession.set('idle');
       this.setFinalizeVisible(false);
       document.getElementById('playIcon').textContent = 'play_arrow';
       document.getElementById('playText').textContent = 'INICIAR';

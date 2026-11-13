@@ -44,6 +44,7 @@ class SimonTool {
       this.sessionActive = true;
       this.setFinalizeVisible(true);
       this.isPlaying = true;
+      if (window.KinesisSession) KinesisSession.set('running');
       ScreenWakeLock.request();
       this.resetStats();
       if (window.SessionStats) {
@@ -53,6 +54,7 @@ class SimonTool {
       this.nextRound();
     } else if (this.isPlaying) {
       this.isPlaying = false;
+      if (window.KinesisSession) KinesisSession.set('paused');
       this.setPlayButton('play_arrow', 'REANUDAR');
       ScreenWakeLock.release();
       this.phase = 'idle';
@@ -60,6 +62,7 @@ class SimonTool {
       this.setButtonsClickable(false);
     } else {
       this.isPlaying = true;
+      if (window.KinesisSession) KinesisSession.set('running');
       ScreenWakeLock.request();
       this.setPlayButton('pause', 'PAUSA');
       // Si estaba esperando input, continúa; si no, sigue con la siguiente ronda
@@ -75,6 +78,7 @@ class SimonTool {
     if (!this.sessionActive) return;
     this.isPlaying = false;
     this.sessionActive = false;
+    if (window.KinesisSession) KinesisSession.set('idle');
     this.phase = 'idle';
     ScreenWakeLock.release();
     this.setButtonsClickable(false);
@@ -115,6 +119,7 @@ class SimonTool {
     if (this.isPlaying || this.sessionActive) {
       this.isPlaying = false;
       this.sessionActive = false;
+      if (window.KinesisSession) KinesisSession.set('idle');
       this.phase = 'idle';
       ScreenWakeLock.release();
       this.setButtonsClickable(false);

@@ -60,6 +60,7 @@ class MemoriaTool {
       SessionStats.session.abort();
     }
     this.sessionActive = false;
+    if (window.KinesisSession) KinesisSession.set('idle');
     this.setFinalizeVisible(false);
     ScreenWakeLock.release();
     this.updateStats();
@@ -70,6 +71,7 @@ class MemoriaTool {
     this.reset();
     this.gameStarted = true;
     this.sessionActive = true;
+    if (window.KinesisSession) KinesisSession.set('running');
     this.setFinalizeVisible(true);
     if (window.SessionStats) {
       SessionStats.session.start('memoria', {
@@ -91,6 +93,7 @@ class MemoriaTool {
     this.timer = null;
     this.gameStarted = false;
     this.sessionActive = false;
+    if (window.KinesisSession) KinesisSession.set('idle');
     ScreenWakeLock.release();
     this.setFinalizeVisible(false);
 

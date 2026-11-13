@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kinesislab-cache-v17';
+const CACHE_NAME = 'kinesislab-cache-v18';
 
 const PRECACHE_URLS = [
   './',
@@ -10,6 +10,7 @@ const PRECACHE_URLS = [
   './assets/js/cadence-scheduler.js',
   './assets/js/session-stats.js',
   './assets/js/session-stats-ui.js',
+  './assets/js/session-mode.js',
   './assets/css/design-tokens.css',
   './src/herramientas/vanilla/dashboard.html',
   './src/herramientas/vanilla/css/dashboard.css',

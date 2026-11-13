@@ -51,3 +51,26 @@ for (const p of PAGES) {
     expect(consoleErrors, `${p.name} console errors: ${consoleErrors.join(' | ')}`).toEqual([]);
   });
 }
+
+// Finalizar tiene que parar el motor de la sesión, no solo guardar el
+// resultado. Antes, en comba y boxing el botón rojo de finalizar dejaba el
+// motor corriendo (F7).
+for (const tool of ['comba', 'boxing']) {
+  test(`${tool}: finalizar detiene el motor`, async ({ page }) => {
+    await page.goto(`/src/herramientas/vanilla/tools/${tool}/index.html`);
+    await page.click('#btnPlayPause');
+    await page.waitForTimeout(2500);
+    await page.evaluate(() => tool.finalize());
+    expect(await page.evaluate(() => tool.isRunning)).toBe(false);
+    await expect(page.locator('#playText')).toHaveText('EMPEZAR');
+  });
+
+  test(`${tool}: el botón de parada deja el motor parado y muestra resultados`, async ({ page }) => {
+    await page.goto(`/src/herramientas/vanilla/tools/${tool}/index.html`);
+    await page.click('#btnPlayPause');
+    await page.waitForTimeout(2500);
+    await page.click('#btnPlayPause');
+    expect(await page.evaluate(() => tool.isRunning)).toBe(false);
+    await expect(page.locator('#playText')).toHaveText('EMPEZAR');
+  });
+}

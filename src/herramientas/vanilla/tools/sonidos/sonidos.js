@@ -54,16 +54,19 @@ class SonidosTool {
         });
       }
       this.isPlaying = true;
+      if (window.KinesisSession) KinesisSession.set('running');
       this.setPlayButton('pause', 'PAUSA');
       this.startEngine();
       ScreenWakeLock.request();
     } else if (this.isPlaying) {
       this.isPlaying = false;
+      if (window.KinesisSession) KinesisSession.set('paused');
       this.setPlayButton('play_arrow', 'REANUDAR');
       this.stopEngine();
       ScreenWakeLock.release();
     } else {
       this.isPlaying = true;
+      if (window.KinesisSession) KinesisSession.set('running');
       this.setPlayButton('pause', 'PAUSA');
       this.startEngine();
       ScreenWakeLock.request();
@@ -74,6 +77,7 @@ class SonidosTool {
     if (!this.sessionActive) return;
     this.isPlaying = false;
     this.sessionActive = false;
+    if (window.KinesisSession) KinesisSession.set('idle');
     this.stopEngine();
     ScreenWakeLock.release();
     let result = null;

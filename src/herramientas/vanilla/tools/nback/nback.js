@@ -88,16 +88,19 @@ class NBackTool {
         });
       }
       this.isPlaying = true;
+      if (window.KinesisSession) KinesisSession.set('running');
       this.setPlayButton('pause', 'PAUSA');
       this.applyInstructionText();
       this.startEngine();
     } else if (this.isPlaying) {
       this.isPlaying = false;
+      if (window.KinesisSession) KinesisSession.set('paused');
       this.setPlayButton('play_arrow', 'REANUDAR');
       this.stopEngine();
       document.getElementById('matchBtn').disabled = true;
     } else {
       this.isPlaying = true;
+      if (window.KinesisSession) KinesisSession.set('running');
       this.setPlayButton('pause', 'PAUSA');
       this.startEngine();
     }
@@ -107,6 +110,7 @@ class NBackTool {
     if (!this.sessionActive) return;
     this.isPlaying = false;
     this.sessionActive = false;
+    if (window.KinesisSession) KinesisSession.set('idle');
     this.stopEngine();
     document.getElementById('matchBtn').disabled = true;
 
@@ -174,6 +178,7 @@ class NBackTool {
       if (window.SessionStats) SessionStats.session.abort();
       this.isPlaying = false;
       this.sessionActive = false;
+      if (window.KinesisSession) KinesisSession.set('idle');
       this.setFinalizeVisible(false);
       this.setPlayButton('play_arrow', 'INICIAR');
       document.getElementById('matchBtn').disabled = true;

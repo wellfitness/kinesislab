@@ -96,12 +96,12 @@ class BoxingGeneratorVanilla {
   startEngine() {
     this.isRunning = true;
     this.sessionActive = true;
-    this.setFinalizeVisible(true);
     ScreenWakeLock.request();
     this.comboCount = 0;
     this.totalPunches = 0;
     if (window.KinesisTTS) KinesisTTS.warmup();
     this.ensureAudioCtx();
+    if (window.KinesisSession) KinesisSession.set('running');
 
     if (window.SessionStats) {
       SessionStats.session.start('boxing', {
@@ -113,7 +113,7 @@ class BoxingGeneratorVanilla {
 
     // UI Button Update
     const btn = document.getElementById('btnPlayPause');
-    btn.style.backgroundColor = 'var(--gris-700)';
+    btn.classList.add('is-stopping');
     document.getElementById('playIcon').textContent = 'stop';
     document.getElementById('playText').textContent = 'DETENER';
 
@@ -125,7 +125,9 @@ class BoxingGeneratorVanilla {
     this.runCombosLoop();
   }
 
-  stopEngine() {
+  // Parada del motor sin cerrar la sesión. La usan stopEngine y finalize,
+  // para que finalizar siempre deje el motor parado.
+  haltEngine() {
     this.isRunning = false;
     ScreenWakeLock.release();
 
@@ -134,13 +136,10 @@ class BoxingGeneratorVanilla {
     document.getElementById('statePreparing').style.display = 'none';
 
     if (window.KinesisTTS) KinesisTTS.cancel();
-
-    if (this.sessionActive) {
-      this.finalize();
-    }
+    if (window.KinesisSession) KinesisSession.set('idle');
 
     const btn = document.getElementById('btnPlayPause');
-    btn.style.backgroundColor = 'var(--rosa-600)';
+    btn.classList.remove('is-stopping');
     document.getElementById('playIcon').textContent = 'play_arrow';
     document.getElementById('playText').textContent = 'EMPEZAR';
 
@@ -148,10 +147,18 @@ class BoxingGeneratorVanilla {
     ['punchCount', 'speechRate', 'includeDefensive'].forEach(id => document.getElementById(id).disabled = false);
   }
 
+  stopEngine() {
+    this.haltEngine();
+
+    if (this.sessionActive) {
+      this.finalize();
+    }
+  }
+
   finalize() {
+    if (this.isRunning) this.haltEngine();
     if (!this.sessionActive) return;
     this.sessionActive = false;
-    this.setFinalizeVisible(false);
 
     let result = null;
     let customFeedback = null;
@@ -168,11 +175,6 @@ class BoxingGeneratorVanilla {
     if (result && result.summary && result.summary.total >= 3 && window.SessionStatsUI) {
       SessionStatsUI.showResults(result.summary, result.comparison, customFeedback ? { customFeedback } : {});
     }
-  }
-
-  setFinalizeVisible(visible) {
-    const btn = document.getElementById('btnFinalize');
-    if (btn) btn.classList.toggle('visible', visible);
   }
 
   sleep(ms) {

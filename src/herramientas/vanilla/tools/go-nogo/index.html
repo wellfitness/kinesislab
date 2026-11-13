@@ -10,7 +10,7 @@
   <title>Go / No-Go — KinesisLab</title>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Righteous&family=ABeeZee&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../css/tool-base.css?v=2.0.12">
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.0.14">
   <style>
     .stimulus-area {
       display: flex;
@@ -73,42 +73,6 @@
       margin-top: var(--space-2);
     }
 
-    .stats-bar {
-      display: flex;
-      gap: var(--space-3);
-      justify-content: center;
-      flex-wrap: nowrap;
-      padding: var(--space-1) var(--space-2);
-      background: rgba(0,0,0,0.3);
-      border-radius: 8px;
-      width: 100%;
-      flex-shrink: 0;
-    }
-    .stat-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-width: 0;
-      flex: 1;
-    }
-    .stat-value {
-      font-size: 1.5rem;
-      font-weight: bold;
-      font-family: var(--font-display);
-    }
-    .stat-label {
-      font-size: 0.7rem;
-      color: var(--gris-400);
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      white-space: nowrap;
-    }
-    @media (max-width: 600px) {
-      .stats-bar { gap: 4px; padding: var(--space-1) 6px; }
-      .stat-value { font-size: 1.1rem; }
-      .stat-label { font-size: 0.55rem; letter-spacing: 0.3px; }
-    }
-
     .feedback-hit .go-circle {
       box-shadow: 0 0 80px rgba(16, 185, 129, 0.9);
     }
@@ -131,8 +95,6 @@
         font-size: 2.4rem;
         letter-spacing: 6px;
       }
-      .stat-value { font-size: 2rem; }
-      .stat-label { font-size: 0.9rem; }
     }
 </style>
 </head>
@@ -148,13 +110,13 @@
       </div>
     </header>
     <div class="exec-toolbar">
-      <div class="control-group" data-prefix="Modo">
+      <div class="control-group" data-session-hide data-prefix="Modo">
         <select aria-label="Modo" id="modeSelect" class="speed-select" onchange="tool.changeMode(this.value)">
           <option value="touch" selected>T&aacute;ctil</option>
           <option value="voice">Voz</option>
         </select>
       </div>
-      <div class="control-group" data-prefix="Nivel">
+      <div class="control-group" data-session-hide data-prefix="Nivel">
         <select aria-label="Nivel" id="levelSelect" class="speed-select" onchange="tool.changeLevel(this.value)">
           <option value="basic" selected>B&aacute;sico</option>
           <option value="distractors">Distractores</option>
@@ -162,14 +124,14 @@
           <option value="sart">Sostenida 80/20</option>
         </select>
       </div>
-      <div class="control-group" data-prefix="Tiempo">
+      <div class="control-group" data-session-hide data-prefix="Tiempo">
         <select aria-label="Tiempo" name="speed" class="speed-select" onchange="tool.changeSpeed(this.value)">
           <option value="3000">3s</option>
           <option value="2000" selected>2s</option>
           <option value="1200">1.2s</option>
         </select>
       </div>
-      <button id="btnJitter" class="btn-jitter" onclick="tool.toggleJitter()" aria-label="Cadencia variable" title="Cadencia variable (intervalos impredecibles)">
+      <button id="btnJitter" data-session-hide class="btn-jitter" onclick="tool.toggleJitter()" aria-label="Cadencia variable" title="Cadencia variable (intervalos impredecibles)">
         <span class="material-symbols-sharp">shuffle</span><span>Variable</span>
       </button>
       <button id="btnPlayPause" class="btn-primary" onclick="tool.togglePlay()">
@@ -274,6 +236,7 @@
   <script src="../../../../../assets/js/cadence-scheduler.js?v=2.0.5"></script>
   <script src="../../../../../assets/js/session-stats.js?v=2.0.10"></script>
   <script src="../../../../../assets/js/session-stats-ui.js?v=2.0.12"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=1"></script>
   <script src="go-nogo.js?v=2.0.7"></script>
 </body>
 </html>

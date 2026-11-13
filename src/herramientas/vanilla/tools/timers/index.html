@@ -10,7 +10,7 @@
   <title>Temporizadores — KinesisLab</title>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Righteous&family=ABeeZee&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../css/tool-base.css?v=2.0.12">
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.0.14">
   <style>
     /* === CONFIG VIEW === */
     .timer-config-view {
@@ -672,10 +672,10 @@
       <div class="timer-global-settings">
         <div class="setting-group">
           <label for="cfgPrep">Preparaci&oacute;n:</label>
-          <input type="number" id="cfgPrep" class="setting-input" value="5" min="3" max="20">
+          <input type="number" id="cfgPrep" data-session-hide class="setting-input" value="5" min="3" max="20">
           <span class="setting-unit">seg</span>
         </div>
-        <button id="btnSound" class="btn-sound btn-sound--on" onclick="tool.toggleSound()">
+        <button id="btnSound" data-session-hide class="btn-sound btn-sound--on" onclick="tool.toggleSound()">
           <span class="material-symbols-sharp">volume_up</span>
           <span>Sonido</span>
         </button>
@@ -872,6 +872,7 @@
   </div>
 
   <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=1"></script>
   <script src="timers.js?v=2.0.5"></script>
 </body>
 </html>

@@ -10,7 +10,7 @@
   <title>Sonidos — KinesisLab</title>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Righteous&family=ABeeZee&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../css/tool-base.css?v=2.0.12">
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.0.14">
   <style>
     .sonidos-action {
       font-family: var(--font-display);
@@ -87,19 +87,6 @@
       border-color: var(--turquesa-400);
       outline: none;
     }
-    .stats-bar {
-      display: flex; gap: var(--space-3); justify-content: center; flex-wrap: nowrap;
-      padding: var(--space-1) var(--space-2); background: rgba(0,0,0,0.3); border-radius: 8px;
-      margin-top: var(--space-1); flex-shrink: 0; width: 100%;
-    }
-    .stat-item { display: flex; flex-direction: column; align-items: center; min-width: 0; flex: 1; }
-    .stat-value { font-size: 1.5rem; font-weight: bold; font-family: var(--font-display); }
-    .stat-label { font-size: 0.7rem; color: var(--gris-400); text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; }
-    @media (max-width: 600px) {
-      .stats-bar { gap: 4px; padding: var(--space-1) 6px; }
-      .stat-value { font-size: 1.1rem; }
-      .stat-label { font-size: 0.55rem; letter-spacing: 0.3px; }
-    }
     @media (max-width: 480px) {
       .sonidos-action { font-size: clamp(1.75rem, 11vw, 3.5rem); letter-spacing: 0.03em; }
     }
@@ -111,8 +98,6 @@
       .legend-sound { font-size: 1.1rem; min-width: 100px; }
       .legend-action { font-size: 1.05rem; width: 170px; padding: 8px 12px; }
       .legend-arrow { font-size: 1.4rem; }
-      .stat-value { font-size: 2rem; }
-      .stat-label { font-size: 0.9rem; }
     }
 </style>
 </head>
@@ -128,14 +113,14 @@
       </div>
     </header>
     <div class="exec-toolbar">
-      <div class="control-group" data-prefix="Tiempo">
+      <div class="control-group" data-session-hide data-prefix="Tiempo">
         <select aria-label="Tiempo" name="speed" class="speed-select" onchange="tool.changeSpeed(this.value)">
           <option value="4000">4s</option>
           <option value="3000" selected>3s</option>
           <option value="2000">2s</option>
         </select>
       </div>
-      <button id="btnJitter" class="btn-jitter" onclick="tool.toggleJitter()" aria-label="Cadencia variable" title="Cadencia variable (intervalos impredecibles)">
+      <button id="btnJitter" data-session-hide class="btn-jitter" onclick="tool.toggleJitter()" aria-label="Cadencia variable" title="Cadencia variable (intervalos impredecibles)">
         <span class="material-symbols-sharp">shuffle</span><span>Variable</span>
       </button>
       <button id="btnPlayPause" class="btn-primary" onclick="tool.togglePlay()">
@@ -156,10 +141,10 @@
          <div class="legend-item"><span class="legend-sound">AGUDO</span><span class="legend-arrow">&rarr;</span><input name="action-agudo" class="legend-action" value="SALTO" onchange="tool.updateAction(1, this.value)" maxlength="20"></div>
          <div class="legend-item"><span class="legend-sound">MEDIO</span><span class="legend-arrow">&rarr;</span><input name="action-medio" class="legend-action" value="GIRO" onchange="tool.updateAction(2, this.value)" maxlength="20"></div>
       </div>
-      <div class="stats-bar" aria-live="polite" role="status">
-         <div class="stat-item"><span id="statRounds" class="stat-value" style="color: white;">0</span><span class="stat-label">Rondas</span></div>
-         <div class="stat-item"><span id="statPhase" class="stat-value" style="color: var(--tulip-tree-400); font-size: 0.9rem;">---</span><span class="stat-label">Fase</span></div>
-      </div>
+    </div>
+    <div class="stats-bar" aria-live="polite" role="status">
+       <div class="stat-item"><span id="statRounds" class="stat-value" style="color: white;">0</span><span class="stat-label">Rondas</span></div>
+       <div class="stat-item"><span id="statPhase" class="stat-value" style="color: var(--tulip-tree-400); font-size: 0.9rem;">---</span><span class="stat-label">Fase</span></div>
     </div>
   </section>
   <div class="info-modal-overlay" id="infoModal" onclick="if(event.target===this)this.classList.remove('active')">
@@ -219,6 +204,7 @@
   <script src="../../../../../assets/js/cadence-scheduler.js?v=2.0.5"></script>
   <script src="../../../../../assets/js/session-stats.js?v=2.0.10"></script>
   <script src="../../../../../assets/js/session-stats-ui.js?v=2.0.12"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=1"></script>
   <script src="sonidos.js?v=2.0.7"></script>
 </body>
 </html>

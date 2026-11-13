@@ -73,14 +73,17 @@ class FlechasTool {
       }
       if (this.currentMode === 'voice' && window.KinesisTTS) KinesisTTS.warmup();
       this.isPlaying = true;
+      if (window.KinesisSession) KinesisSession.set('running');
       this.setPlayButton('stop', 'DETENER');
       this.startEngine();
     } else if (this.isPlaying) {
       this.isPlaying = false;
+      if (window.KinesisSession) KinesisSession.set('paused');
       this.setPlayButton('play_arrow', 'REANUDAR');
       this.stopEngine();
     } else {
       this.isPlaying = true;
+      if (window.KinesisSession) KinesisSession.set('running');
       this.setPlayButton('stop', 'DETENER');
       this.startEngine();
     }
@@ -90,6 +93,7 @@ class FlechasTool {
     if (!this.sessionActive) return;
     this.isPlaying = false;
     this.sessionActive = false;
+    if (window.KinesisSession) KinesisSession.set('idle');
     this.stopEngine();
     let result = null;
     let customFeedback = null;
@@ -199,6 +203,7 @@ class FlechasTool {
       if (window.SessionStats) SessionStats.session.abort();
       this.isPlaying = false;
       this.sessionActive = false;
+      if (window.KinesisSession) KinesisSession.set('idle');
       this.setFinalizeVisible(false);
       this.setPlayButton('play_arrow', 'INICIAR');
       document.getElementById('arrowIcon').textContent = 'directions';

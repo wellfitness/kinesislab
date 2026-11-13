@@ -10,7 +10,7 @@
   <title>Simon — KinesisLab</title>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Righteous&family=ABeeZee&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../css/tool-base.css?v=2.0.12">
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.0.14">
   <style>
     .simon-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 90vw; max-width: 400px; }
     @media (min-width: 600px) { .simon-grid { width: 80vw; max-width: 700px; gap: 24px; } }
@@ -21,24 +21,9 @@
     }
     .simon-btn.lit { opacity: 1; transform: scale(1.08); box-shadow: 0 0 40px currentColor; }
     .simon-btn.error { opacity: 1; background-color: #e11d48 !important; box-shadow: 0 0 40px #e11d48; transform: scale(1.08); }
-    .stats-bar {
-      display: flex; gap: var(--space-3); justify-content: center; flex-wrap: nowrap;
-      padding: var(--space-1) var(--space-2); background: rgba(0,0,0,0.3); border-radius: 8px;
-      margin-top: auto; flex-shrink: 0; width: 100%;
-    }
-    .stat-item { display: flex; flex-direction: column; align-items: center; min-width: 0; flex: 1; }
-    .stat-value { font-size: 1.5rem; font-weight: bold; font-family: var(--font-display); }
-    .stat-label { font-size: 0.7rem; color: var(--gris-400); text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; }
-    @media (max-width: 600px) {
-      .stats-bar { gap: 4px; padding: var(--space-1) 6px; }
-      .stat-value { font-size: 1.1rem; }
-      .stat-label { font-size: 0.55rem; letter-spacing: 0.3px; }
-    }
 
     @media (min-width: 1280px) {
       .simon-grid { width: 70vw; max-width: min(460px, 48vmin); gap: 24px; margin: 0 auto; }
-      .stat-value { font-size: 2.2rem; }
-      .stat-label { font-size: 0.95rem; }
       .stimulus-instruction { font-size: 1.6rem; }
     }
 </style>
@@ -55,7 +40,7 @@
       </div>
     </header>
     <div class="exec-toolbar">
-      <div class="control-group" data-prefix="Sentido">
+      <div class="control-group" data-session-hide data-prefix="Sentido">
         <select aria-label="Sentido" id="directionSelect" class="speed-select" onchange="tool.changeDirection(this.value)">
           <option value="forward" selected>Adelante</option>
           <option value="reverse">Atr&aacute;s</option>
@@ -78,12 +63,12 @@
           <button id="simon-3" class="simon-btn" style="background-color: #3b82f6; color: #3b82f6;" onclick="tool.handleTap(3)" aria-label="Azul"></button>
         </div>
       </div>
-      <div class="stats-bar" aria-live="polite" role="status">
-        <div class="stat-item"><span id="statRound" class="stat-value" style="color: white;">0</span><span class="stat-label">Ronda</span></div>
-        <div class="stat-item"><span id="statHits" class="stat-value" style="color: var(--turquesa-400);">0</span><span class="stat-label">Aciertos</span></div>
-        <div class="stat-item"><span id="statMisses" class="stat-value" style="color: var(--rosa-400);">0</span><span class="stat-label">Errores</span></div>
-        <div class="stat-item"><span id="statBest" class="stat-value" style="color: var(--tulip-tree-400);">0</span><span class="stat-label">Record</span></div>
-      </div>
+    </div>
+    <div class="stats-bar" aria-live="polite" role="status">
+      <div class="stat-item"><span id="statRound" class="stat-value" style="color: white;">0</span><span class="stat-label">Ronda</span></div>
+      <div class="stat-item"><span id="statHits" class="stat-value" style="color: var(--turquesa-400);">0</span><span class="stat-label">Aciertos</span></div>
+      <div class="stat-item"><span id="statMisses" class="stat-value" style="color: var(--rosa-400);">0</span><span class="stat-label">Errores</span></div>
+      <div class="stat-item"><span id="statBest" class="stat-value" style="color: var(--tulip-tree-400);">0</span><span class="stat-label">Record</span></div>
     </div>
   </section>
   <div class="info-modal-overlay" id="infoModal" onclick="if(event.target===this)this.classList.remove('active')">
@@ -145,6 +130,7 @@
   <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
   <script src="../../../../../assets/js/session-stats.js?v=2.0.10"></script>
   <script src="../../../../../assets/js/session-stats-ui.js?v=2.0.12"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=1"></script>
   <script src="simon.js?v=2.0.7"></script>
 </body>
 </html>

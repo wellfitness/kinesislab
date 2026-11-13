@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" href="../../../../../assets/apple-touch-icon.png?v=5">
   <title>Comba Reactiva — KinesisLab</title>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
-  <link rel="stylesheet" href="../../css/tool-base.css?v=2.0.12">
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.0.14">
   <style>
     .status-panel {
       display: flex;
@@ -99,6 +99,13 @@
       display: inline !important;
       font-size: inherit !important;
     }
+    /* Estado de parada: el mismo aspecto que el botón Finalizar del resto de
+       herramientas (rosa con texto blanco). */
+    .btn-primary--full.is-stopping {
+      background: var(--rosa-600);
+      border-color: var(--rosa-700);
+      color: white;
+    }
     @media (max-width: 600px) {
       .config-panel__row { gap: var(--space-2); }
       .config-panel__row .config-panel__slider-group { flex: 1 1 110px; }
@@ -124,7 +131,7 @@
 
     <div class="exec-toolbar config-panel" id="configPanel">
       <div class="config-panel__controls config-panel__controls--stacked">
-        <div class="config-panel__row">
+        <div class="config-panel__row" data-session-hide>
           <div class="config-panel__slider-group">
             <label for="exerciseCount">Ejercicios: <span id="lblExCount">4</span></label>
             <input type="range" id="exerciseCount" min="2" max="10" value="4">
@@ -141,9 +148,6 @@
 
         <button id="btnPlayPause" class="btn-primary btn-primary--full" onclick="tool.handleStartStop()">
           <span id="playIcon" class="material-symbols-sharp">play_arrow</span><span id="playText">EMPEZAR</span>
-        </button>
-        <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar sesión" style="align-self: center;">
-          <span class="material-symbols-sharp">stop</span><span>FINALIZAR</span>
         </button>
       </div>
     </div>
@@ -259,6 +263,7 @@
   <script src="../../../../../assets/js/tts-bridge.js?v=2.0.13"></script>
   <script src="../../../../../assets/js/session-stats.js?v=2.0.10"></script>
   <script src="../../../../../assets/js/session-stats-ui.js?v=2.0.12"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=1"></script>
   <script src="comba.js?v=2.0.7"></script>
 </body>
 </html>

@@ -98,6 +98,7 @@ class TimersTool {
     this.afapTime = 0;
 
     this.phase = 'prep';
+    if (window.KinesisSession) KinesisSession.set('running');
     this.beginPhase(this.config.prepSeconds);
 
     this.showTimerView();
@@ -231,9 +232,11 @@ class TimersTool {
         this.pauseStartedAt = null;
       }
       this.isPaused = false;
+      if (window.KinesisSession) KinesisSession.set('running');
     } else {
       this.pauseStartedAt = performance.now();
       this.isPaused = true;
+      if (window.KinesisSession) KinesisSession.set('paused');
     }
     this.updatePauseBtn();
   }
@@ -242,6 +245,7 @@ class TimersTool {
     this.clearTick();
     this.phase = 'config';
     this.isPaused = false;
+    if (window.KinesisSession) KinesisSession.set('idle');
     this.showConfigView();
     ScreenWakeLock.release();
   }
@@ -260,6 +264,7 @@ class TimersTool {
     this.clearTick();
     this.phase = 'config';
     this.isPaused = false;
+    if (window.KinesisSession) KinesisSession.set('idle');
     this.showConfigView();
     ScreenWakeLock.release();
   }

@@ -19,18 +19,21 @@ class TraceTool {
         SessionStats.session.start('trace', { mode: this.mode, cadence: this.currentSpeed });
       }
       this.isPlaying = true;
+      if (window.KinesisSession) KinesisSession.set('running');
       this.setPlayButton('pause', 'PAUSA');
       const btn = document.getElementById('btnPlayPause');
       if (btn) btn.classList.add('active');
       this.startEngine();
     } else if (this.isPlaying) {
       this.isPlaying = false;
+      if (window.KinesisSession) KinesisSession.set('paused');
       this.setPlayButton('play_arrow', 'REANUDAR');
       const btn = document.getElementById('btnPlayPause');
       if (btn) btn.classList.remove('active');
       this.stopEngine();
     } else {
       this.isPlaying = true;
+      if (window.KinesisSession) KinesisSession.set('running');
       this.setPlayButton('pause', 'PAUSA');
       const btn = document.getElementById('btnPlayPause');
       if (btn) btn.classList.add('active');
@@ -42,6 +45,7 @@ class TraceTool {
     if (!this.sessionActive) return;
     this.isPlaying = false;
     this.sessionActive = false;
+    if (window.KinesisSession) KinesisSession.set('idle');
     this.stopEngine();
     const btn = document.getElementById('btnPlayPause');
     if (btn) btn.classList.remove('active');
@@ -83,6 +87,7 @@ class TraceTool {
       if (window.SessionStats) SessionStats.session.abort();
       this.isPlaying = false;
       this.sessionActive = false;
+      if (window.KinesisSession) KinesisSession.set('idle');
       this.setFinalizeVisible(false);
       this.setPlayButton('play_arrow', 'INICIAR');
       const btn = document.getElementById('btnPlayPause');
