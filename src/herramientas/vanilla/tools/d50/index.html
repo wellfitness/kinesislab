@@ -45,6 +45,22 @@
         margin-top: var(--space-3);
       }
     }
+    /* Móvil en horizontal: la cifra y los dos botones de respuesta tienen que
+       caber enteros en 360px de alto. */
+    @media (orientation: landscape) and (max-height: 500px) {
+      #d50Text {
+        font-size: min(15vw, 22vh) !important;
+      }
+      .d50-answer-btn {
+        padding: 8px 20px;
+        min-height: 52px;
+        font-size: 1.1rem;
+      }
+      .d50-answers {
+        gap: 12px;
+        margin-top: var(--space-2);
+      }
+    }
 </style>
 </head>
 <body>

@@ -75,8 +75,27 @@
       .config-panel__row .config-panel__slider-group { flex: 1 1 110px; }
     }
 
+    /* Móvil en horizontal: la configuración y el botón van en una sola fila
+       para que la barra no se coma el área de estímulo. */
+    @media (orientation: landscape) and (max-height: 500px) {
+      .config-panel__controls--stacked {
+        flex-direction: row;
+        align-items: center;
+        gap: var(--space-3);
+      }
+      .config-panel__row {
+        flex: 1 1 auto;
+        width: auto;
+      }
+      .btn-critical--full {
+        width: auto;
+        min-width: 170px;
+      }
+    }
+
     .progress-indicator {
-      color: var(--gris-500);
+      /* Gris 400 sobre gris 900: 6,99:1 (WCAG AA). */
+      color: var(--gris-400);
       font-family: var(--font-display);
       font-size: clamp(1rem, 2.8vw, 1.3rem);
       letter-spacing: 1px;
@@ -119,7 +138,8 @@
     .next-punch .next-label {
       font-family: var(--font-display);
       letter-spacing: 1px;
-      color: var(--gris-500);
+      /* Gris 400 sobre gris 900: 6,99:1 (WCAG AA). */
+      color: var(--gris-400);
       font-size: 0.9em;
     }
     .next-punch .next-value {

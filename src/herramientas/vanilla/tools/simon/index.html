@@ -14,6 +14,13 @@
   <style>
     .simon-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 90vw; max-width: 400px; }
     @media (min-width: 600px) { .simon-grid { width: 80vw; max-width: 700px; gap: 24px; } }
+    /* Móvil en horizontal: la rejilla se mide por la altura disponible, que
+       es lo que falta. Se mantiene la rejilla de 2×2 porque la posición de
+       cada luz es parte del estímulo. */
+    @media (orientation: landscape) and (max-height: 500px) {
+      .simon-grid { width: min(80vw, 46vmin); max-width: 46vmin; gap: 12px; }
+      .simon-btn { border-radius: 12px; }
+    }
     .simon-btn {
       aspect-ratio: 1/1; border-radius: 20px; opacity: 0.45;
       transition: all 0.15s; box-shadow: 0 4px 6px rgba(0,0,0,0.3);

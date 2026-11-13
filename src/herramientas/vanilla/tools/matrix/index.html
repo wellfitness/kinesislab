@@ -90,6 +90,24 @@
       accent-color: var(--turquesa-400);
       cursor: pointer;
     }
+    /* Móvil en horizontal: la rejilla y los interruptores van en una sola
+       fila, porque en vertical no caben los dos. */
+    @media (orientation: landscape) and (max-height: 500px) {
+      #stimulusContainer > div {
+        flex-direction: row !important;
+        align-items: center;
+        gap: var(--space-2);
+      }
+      .matrix-grid {
+        width: auto !important;
+        gap: 4px;
+        padding: 6px;
+      }
+      .ordered-toggle {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+    }
 </style>
 </head>
 <body>

@@ -11,6 +11,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
   <link rel="stylesheet" href="../../css/tool-base.css?v=2.0.14">
   <style>
+    /* Móvil en horizontal: la flecha se encoge para que quepa entera junto
+       a la instrucción, sin esconder ningún control. */
+    @media (orientation: landscape) and (max-height: 500px) {
+      #arrowVisual {
+        font-size: min(80vw, 45vh) !important;
+      }
+    }
     @media (min-width: 1280px) {
       #arrowVisual {
         font-size: min(50vh, 28rem) !important;

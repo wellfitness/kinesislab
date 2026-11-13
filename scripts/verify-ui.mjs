@@ -377,7 +377,7 @@ async function main() {
           await page.goto(BASE + p.path, { waitUntil: 'load', timeout: 30000 });
           await page.waitForTimeout(900);
           rec.reposo = await page.evaluate(measureDom);
-          if (vp.shots) await page.screenshot({ path: path.join(SHOTS, `${vp.name}_${p.name}_reposo.png`) });
+          if (vp.shots) await page.screenshot({ path: path.join(SHOTS, `${vp.name}_${p.name.replace(/:/g, "-")}_reposo.png`) });
 
           if (p.tool) {
             const btn = page.locator('#btnPlayPause');
@@ -385,7 +385,7 @@ async function main() {
               await btn.first().click({ timeout: 3000 }).catch(e => pageErrors.push('click: ' + String(e.message).slice(0, 100)));
               await page.waitForTimeout(5200);
               rec.marcha = await page.evaluate(measureDom);
-              if (vp.shots) await page.screenshot({ path: path.join(SHOTS, `${vp.name}_${p.name}_marcha.png`) });
+              if (vp.shots) await page.screenshot({ path: path.join(SHOTS, `${vp.name}_${p.name.replace(/:/g, "-")}_marcha.png`) });
             } else {
               rec.sinBotonInicio = true;
             }

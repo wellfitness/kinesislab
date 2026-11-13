@@ -30,6 +30,31 @@
     .clock-answer-btn.wrong { border-color: var(--rosa-400); background: rgba(225, 29, 72, 0.2); }
     .clock-answer-btn[data-answer="mismo"] { border-color: var(--turquesa-600); color: var(--turquesa-400); }
     .clock-answer-btn[data-answer="opuesto"] { border-color: var(--tulip-tree-500); color: var(--tulip-tree-400); }
+
+    /* Móvil en horizontal: el estímulo y los dos botones de respuesta tienen
+       que caber enteros en 360px de alto. */
+    @media (orientation: landscape) and (max-height: 500px) {
+      .clock-stim-icon {
+        font-size: 1.5rem !important;
+        margin-bottom: 0 !important;
+      }
+      #clockText {
+        font-size: 1.4rem !important;
+        margin-bottom: 0.15rem !important;
+      }
+      .clock-answers {
+        margin-top: var(--space-1);
+        gap: 10px;
+      }
+      .clock-answer-btn {
+        padding: 6px 12px;
+        min-height: 48px;
+        font-size: 0.95rem;
+      }
+      .clock-answer-btn .material-symbols-sharp {
+        font-size: 1rem !important;
+      }
+    }
 </style>
 </head>
 <body>
@@ -68,7 +93,7 @@
     </div>
     <div id="stimulusContainer" class="stimulus-area" style="flex-direction: column;">
       <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0;">
-        <div style="font-size: clamp(3rem, 8vw, 5rem); margin-bottom: 0.5rem; color:var(--turquesa-400);"><span class="material-symbols-sharp" style="font-size: inherit;">volume_up</span></div>
+        <div class="clock-stim-icon" style="font-size: clamp(3rem, 8vw, 5rem); margin-bottom: 0.5rem; color:var(--turquesa-400);"><span class="material-symbols-sharp" style="font-size: inherit;">volume_up</span></div>
         <div id="clockText" style="font-size: clamp(2rem, 7vw, 3.5rem); font-weight: 900; text-transform: uppercase; text-align: center; margin-bottom: 0.75rem;">Escucha...</div>
         <p id="instructionText" class="stimulus-instruction">
           Imagina el reloj<br>&iquest;Las dos agujas est&aacute;n en el mismo lado o en lados opuestos?

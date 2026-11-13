@@ -31,7 +31,6 @@
       min-height: 0;
       cursor: pointer;
       user-select: none;
-      -webkit-tap-highlight-color: transparent;
       transition: background-color 100ms ease;
       padding: var(--space-2);
     }
@@ -47,10 +46,25 @@
       text-transform: uppercase;
     }
     .fluency-hint {
-      color: var(--gris-500);
+      /* Gris 400 sobre gris 900: 6,99:1 (WCAG AA). */
+      color: var(--gris-400);
       font-size: 0.85rem;
       margin-top: 8px;
       text-align: center;
+    }
+    /* Móvil en horizontal: la palabra se limita por la altura, que es lo que
+       falta, para que no se salga del área de estímulo. */
+    @media (orientation: landscape) and (max-height: 500px) {
+      #fluencyText {
+        font-size: min(10vw, 16vh) !important;
+      }
+      .fluency-counter {
+        font-size: 1rem;
+        margin-top: 4px;
+      }
+      .fluency-hint {
+        margin-top: 4px;
+      }
     }
 </style>
 </head>

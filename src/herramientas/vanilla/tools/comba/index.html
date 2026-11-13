@@ -54,7 +54,8 @@
     }
     .seq-badge.active {
       background: var(--turquesa-600);
-      color: white;
+      /* Texto oscuro sobre turquesa vivo: 7,77:1 (WCAG AA). */
+      color: var(--gris-900);
     }
 
     /* === CONFIG BAR: layout stacked === */
@@ -109,6 +110,36 @@
     @media (max-width: 600px) {
       .config-panel__row { gap: var(--space-2); }
       .config-panel__row .config-panel__slider-group { flex: 1 1 110px; }
+    }
+
+    /* Móvil en horizontal: la configuración y el botón van en una sola fila y
+       el círculo de la cuenta atrás se encoge para que quepa entero sin
+       tapar el nombre del ejercicio. */
+    @media (orientation: landscape) and (max-height: 500px) {
+      .config-panel__controls--stacked {
+        flex-direction: row;
+        align-items: center;
+        gap: var(--space-3);
+      }
+      .config-panel__row {
+        flex: 1 1 auto;
+        width: auto;
+      }
+      .btn-primary--full {
+        width: auto;
+        min-width: 170px;
+      }
+      .countdown-circle {
+        width: clamp(110px, 32vh, 200px);
+        height: clamp(110px, 32vh, 200px);
+        border-width: 6px;
+      }
+      #lblCountdown {
+        font-size: min(14vw, 12vh) !important;
+      }
+      #lblCurrentExercise {
+        font-size: min(10vw, 16vh) !important;
+      }
     }
 </style>
 </head>

@@ -279,6 +279,19 @@ class ColoresTool {
     return this.coloresData[idx].name;
   }
 
+  // Tinta del texto según el color de fondo. Con tinta blanca el amarillo se
+  // queda en 1,92:1 y el verde en 2,54:1, por debajo del 3:1 que pide WCAG
+  // para texto grande. Con gris 900 los dos superan los 6:1.
+  tintaSobre(hex) {
+    const c = hex.replace('#', '');
+    const canal = v => {
+      const s = parseInt(v, 16) / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    };
+    const l = 0.2126 * canal(c.slice(0, 2)) + 0.7152 * canal(c.slice(2, 4)) + 0.0722 * canal(c.slice(4, 6));
+    return 1.05 / (l + 0.05) >= 3 ? 'white' : 'var(--gris-900)';
+  }
+
   runColores() {
     // Rotar bloque Bérubé si toca
     this.maybeRotateBerubeBlock();
@@ -292,6 +305,14 @@ class ColoresTool {
     const actionEl = document.getElementById('coloresAction');
 
     bg.style.backgroundColor = col.hex;
+
+    // La palabra y la acción se tiñen con el color que mejor contraste da
+    // sobre el fondo del turno.
+    const tinta = this.tintaSobre(col.hex);
+    textEl.style.color = tinta;
+    actionEl.style.color = tinta;
+    textEl.style.textShadow = tinta === 'white' ? '0px 4px 10px rgba(0,0,0,0.5)' : 'none';
+    actionEl.style.textShadow = tinta === 'white' ? '2px 4px 8px rgba(0,0,0,0.6)' : 'none';
 
     // En levels 1 y 3 (Stroop normal/inversa visualmente), texto es distractor (color distinto al fondo).
     // En level 5 (Stroop inverso), texto distractor sigue siendo distinto al fondo PERO ese texto ES el target.

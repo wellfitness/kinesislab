@@ -269,6 +269,14 @@ h1 {
   flex-direction: column;
   z-index: 1000;
   color: white;
+  /* Protecciones táctiles para la tablet y el móvil en la sala: sin zoom por
+     doble toque rápido, sin recarga al arrastrar y sin el destello azul del
+     toque. touch-action no se hereda, pero el navegador intersecta el valor
+     del elemento con el de sus ancestros, así que protege todo lo que hay
+     dentro de la vista de ejecución. */
+  touch-action: manipulation;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .exec-header {
@@ -371,6 +379,7 @@ body[data-session="running"] [data-session-hide] {
   font-size: 1rem;
   padding: 8px 4px;
   min-height: 44px;
+  min-width: 44px;
   cursor: pointer;
 }
 
@@ -995,7 +1004,7 @@ body[data-session="running"] [data-session-hide] {
   color: var(--gris-200);
   font-size: 0.85rem;
   cursor: pointer;
-  min-height: 36px;
+  min-height: 44px;
   transition: all 200ms;
   font-family: inherit;
 }
@@ -1627,5 +1636,56 @@ body[data-session="running"] [data-session-hide] {
 @media (max-width: 420px) {
   .control-group[data-prefix]::before {
     font-size: 0.72rem;
+  }
+}
+
+/* ============================================================
+   MÓVIL HORIZONTAL (740×360 y similares)
+   En horizontal la altura escasea, así que el estímulo se
+   encoge y los controles se compactan. Nunca se oculta un
+   control para que quepa el resto.
+   ============================================================ */
+@media (orientation: landscape) and (max-height: 500px) {
+  .stimulus-area {
+    padding: 0;
+  }
+  .stimulus-instruction {
+    font-size: 0.9rem;
+    margin: 2px 16px;
+    padding: 0;
+  }
+  .stats-bar {
+    padding: 2px 6px;
+    gap: 8px;
+  }
+  .stat-value {
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+  .stat-label {
+    font-size: 0.7rem;
+  }
+}
+
+/* ============================================================
+   MOVIMIENTO REDUCIDO
+   Se detienen solo las animaciones decorativas. Ningún cambio
+   que sea estímulo o aviso desaparece: el destello se vuelve un
+   cambio de brillo instantáneo y la cuenta atrás mantiene su
+   marca, pero sin movimiento.
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .current-punch,
+  .pulse-text,
+  .timer-display__time--prep {
+    animation: none !important;
+  }
+  .stimulus-area--flash {
+    animation: none !important;
+    filter: brightness(1.35);
+  }
+  .pulsing {
+    animation: none !important;
+    box-shadow: 0 0 0 6px rgba(225, 29, 72, 0.45);
   }
 }

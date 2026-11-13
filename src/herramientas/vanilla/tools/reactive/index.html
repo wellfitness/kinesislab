@@ -92,7 +92,7 @@
       text-align: right;
     }
     .legend-arrow {
-      color: var(--gris-500);
+      color: var(--gris-400);
       font-size: 1.1rem;
     }
     .legend-action {
@@ -120,6 +120,22 @@
       .legend-action { font-size: 1.05rem; width: 180px; padding: 8px 12px; }
       .legend-arrow { font-size: 1.4rem; }
       .stimulus-instruction { font-size: 1.6rem; }
+    }
+    /* Móvil en horizontal: la leyenda se aprieta para que sus filas quepan
+       dentro del área de estímulo. */
+    @media (orientation: landscape) and (max-height: 500px) {
+      .legend-panel {
+        max-width: 260px;
+        padding: var(--space-1);
+        gap: 4px;
+        bottom: 4px;
+        left: 4px;
+      }
+      .legend-action {
+        width: 118px;
+        min-height: 44px;
+        padding: 4px 6px;
+      }
     }
 </style>
 </head>
@@ -161,7 +177,7 @@
         <div class="legend-item"><span class="legend-signal" style="color:#ffffff;">AGUDO</span><span class="legend-arrow">&rarr;</span><input name="action-agudo" class="legend-action" value="SALTO" onchange="tool.updateAction(0, this.value)" maxlength="20"></div>
         <div class="legend-item"><span class="legend-signal" style="color:#ffffff;">GRAVE</span><span class="legend-arrow">&rarr;</span><input name="action-grave" class="legend-action" value="ABAJO" onchange="tool.updateAction(1, this.value)" maxlength="20"></div>
         <div class="legend-item"><span class="legend-signal" style="color:#18f8f6;">AZUL</span><span class="legend-arrow">&rarr;</span><input name="action-azul" class="legend-action" value="DERECHA" onchange="tool.updateAction(2, this.value)" maxlength="20"></div>
-        <div class="legend-item"><span class="legend-signal" style="color:#e11d48;">ROJO</span><span class="legend-arrow">&rarr;</span><input name="action-rojo" class="legend-action" value="IZQUIERDA" onchange="tool.updateAction(3, this.value)" maxlength="20"></div>
+        <div class="legend-item"><span class="legend-signal" style="color:var(--rosa-400);">ROJO</span><span class="legend-arrow">&rarr;</span><input name="action-rojo" class="legend-action" value="IZQUIERDA" onchange="tool.updateAction(3, this.value)" maxlength="20"></div>
       </div>
     </div>
     <div class="stats-bar" aria-live="polite" role="status">

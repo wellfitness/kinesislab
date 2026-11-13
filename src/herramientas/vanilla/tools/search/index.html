@@ -42,9 +42,23 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      -webkit-tap-highlight-color: transparent;
     }
     .search-item:active { background: rgba(255,255,255,0.1); }
+    /* Móvil en horizontal: la rejilla se compacta para que todas las filas
+       quepan sin recortar la última. La letra se mantiene legible. */
+    @media (orientation: landscape) and (max-height: 500px) {
+      .search-grid {
+        grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+        gap: 4px;
+        padding: 8px;
+      }
+      .search-item {
+        font-size: 1.5rem;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 2px;
+      }
+    }
     .search-main {
       flex: 1;
       display: flex;

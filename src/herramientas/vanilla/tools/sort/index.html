@@ -134,8 +134,6 @@
       min-height: 56px;
       justify-content: center;
       transition: all 150ms;
-      -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
     }
     .answer-btn:active { transform: scale(0.95); }
     .answer-btn:disabled { opacity: 0.3; cursor: default; transform: none; }
@@ -217,8 +215,8 @@
       .sort-content { padding: 0 var(--space-2); }
       .sort-instruction { padding: 2px 0; font-size: 0.85rem; }
       .sort-main { gap: var(--space-1); }
-      .sort-item { font-size: clamp(1.8rem, 6vw, 2.5rem); }
-      .prop-item { font-size: clamp(1.8rem, 6vw, 2.5rem); }
+      .sort-item { font-size: min(6vw, 9vh); }
+      .prop-item { font-size: min(6vw, 9vh); }
       .sort-numbers, .proposal-numbers { gap: var(--space-1); }
       .answer-btn { min-height: 44px; padding: 8px 20px; font-size: 1rem; }
       .answer-btns { gap: 12px; }

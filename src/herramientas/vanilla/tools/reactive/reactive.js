@@ -4,7 +4,7 @@ class ReactiveTool {
       { type: 'beep', freq: 900, color: null, hex: '#ffffff', name: 'AGUDO', action: 'SALTO' },
       { type: 'beep', freq: 250, color: null, hex: '#ffffff', name: 'GRAVE', action: 'ABAJO' },
       { type: 'color', freq: null, color: 'var(--turquesa-400)', hex: '#18f8f6', name: 'AZUL', action: 'DERECHA' },
-      { type: 'color', freq: null, color: 'var(--rosa-600)', hex: '#e11d48', name: 'ROJO', action: 'IZQUIERDA' }
+      { type: 'color', freq: null, color: 'var(--rosa-600)', hex: '#e11d48', labelHex: 'var(--rosa-400)', name: 'ROJO', action: 'IZQUIERDA' }
     ];
     this.scheduler = null;
     this.pendingTimeout = null;
@@ -166,7 +166,7 @@ class ReactiveTool {
     const el = document.getElementById('reactiveLegend');
     el.innerHTML = this.stimuli.map((s, i) =>
       '<div class="legend-item">' +
-        '<span class="legend-signal" style="color:' + s.hex + ';">' +
+        '<span class="legend-signal" style="color:' + (s.labelHex || s.hex) + ';">' +
           s.name +
         '</span>' +
         '<span class="legend-arrow">&rarr;</span>' +
