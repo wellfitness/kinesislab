@@ -170,11 +170,14 @@ class ReactiveTool {
           s.name +
         '</span>' +
         '<span class="legend-arrow">&rarr;</span>' +
-        '<input name="action-' + i + '" class="legend-action" value="' + this.escapeAttr(s.action) + '" ' +
+        '<input name="action-' + i + '" class="legend-action" data-session-lock value="' + this.escapeAttr(s.action) + '" ' +
           'onchange="tool.updateAction(' + i + ', this.value)" ' +
           'maxlength="20">' +
       '</div>'
     ).join('');
+    // Los campos recién pintados nacen editables, así que hay que volver a
+    // aplicar el bloqueo de la sesión en marcha.
+    if (window.KinesisSession) KinesisSession.applyLocks();
   }
 
   runReactive() {

@@ -70,4 +70,55 @@ describe('KinesisSession · estado de sesión', () => {
       expect(window.KinesisSession.get()).toBe(state);
     });
   });
+
+  describe('campos bloqueados durante la sesión', () => {
+    let campo;
+
+    beforeEach(() => {
+      campo = document.createElement('input');
+      campo.setAttribute('data-session-lock', '');
+      document.body.appendChild(campo);
+    });
+
+    afterEach(() => {
+      campo.remove();
+    });
+
+    it('deja el campo en solo lectura con la sesión en marcha', () => {
+      window.KinesisSession.set('running');
+      expect(campo.readOnly).toBe(true);
+    });
+
+    it('vuelve a permitir la edición en pausa', () => {
+      window.KinesisSession.set('running');
+      window.KinesisSession.set('paused');
+      expect(campo.readOnly).toBe(false);
+    });
+
+    it('vuelve a permitir la edición en reposo', () => {
+      window.KinesisSession.set('running');
+      window.KinesisSession.set('idle');
+      expect(campo.readOnly).toBe(false);
+    });
+
+    it('no toca los campos que no están marcados', () => {
+      const libre = document.createElement('input');
+      document.body.appendChild(libre);
+      window.KinesisSession.set('running');
+      expect(libre.readOnly).toBe(false);
+      libre.remove();
+    });
+
+    it('vuelve a bloquear los campos repintados durante la sesión', () => {
+      window.KinesisSession.set('running');
+      // Un panel repintado crea campos nuevos, que nacen editables.
+      const repintado = document.createElement('input');
+      repintado.setAttribute('data-session-lock', '');
+      document.body.appendChild(repintado);
+      expect(repintado.readOnly).toBe(false);
+      window.KinesisSession.applyLocks();
+      expect(repintado.readOnly).toBe(true);
+      repintado.remove();
+    });
+  });
 });

@@ -69,10 +69,20 @@ for (const tool of ['comba', 'boxing']) {
   test(`${tool}: el botón de parada deja el motor parado y muestra resultados`, async ({ page }) => {
     await page.goto(`/src/herramientas/vanilla/tools/${tool}/index.html`);
     await page.click('#btnPlayPause');
-    await page.waitForTimeout(2500);
+
+    // El panel de resultados solo aparece a partir de tres ensayos. En una
+    // sesión real los registra la voz y el cronómetro de la herramienta,
+    // pero aquí se registran directamente para que la comprobación no
+    // dependa de la locución del navegador.
+    await page.waitForFunction(() => window.SessionStats && SessionStats.session.inProgress());
+    await page.evaluate(() => {
+      for (let i = 0; i < 3; i++) SessionStats.session.recordTrial({ stimulus: 'ensayo' });
+    });
+
     await page.click('#btnPlayPause');
     expect(await page.evaluate(() => tool.isRunning)).toBe(false);
     await expect(page.locator('#playText')).toHaveText('EMPEZAR');
+    await expect(page.locator('#resultsOverlay')).toHaveClass(/active/);
   });
 }
 

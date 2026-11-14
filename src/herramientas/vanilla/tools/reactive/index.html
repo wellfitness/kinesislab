@@ -47,7 +47,10 @@
       flex-direction: column;
       gap: 8px;
       padding: var(--space-2);
-      background: rgba(0,0,0,0.4);
+      /* Fondo opaco: el rótulo de cada estímulo se lee igual esté el fondo
+         del color que sea. */
+      background: var(--gris-900);
+      border: 1px solid var(--gris-500);
       border-radius: 12px;
       max-width: 320px;
       position: absolute;
@@ -71,13 +74,6 @@
         min-height: 44px;
         padding: 6px 8px;
       }
-      .legend-signal {
-        font-size: 0.75rem;
-        min-width: 65px;
-      }
-      .legend-panel {
-        max-width: 220px;
-      }
     }
     .legend-item {
       display: flex;
@@ -90,6 +86,12 @@
       font-size: 0.85rem;
       min-width: 80px;
       text-align: right;
+    }
+    /* En móvil la columna del rótulo se estrecha para que las cajas de acción
+       quepan dentro del panel. Va aquí, después de la regla base, porque si no
+       la regla base la pisa. */
+    @media (max-width: 480px) {
+      .legend-signal { min-width: 58px; }
     }
     .legend-arrow {
       color: var(--gris-400);
@@ -174,10 +176,10 @@
       <div id="reactiveSignal" class="reactive-signal"></div>
       <div id="reactiveAction" class="reactive-action" style="opacity: 0;"></div>
       <div id="reactiveLegend" class="legend-panel">
-        <div class="legend-item"><span class="legend-signal" style="color:#ffffff;">AGUDO</span><span class="legend-arrow">&rarr;</span><input name="action-agudo" class="legend-action" value="SALTO" onchange="tool.updateAction(0, this.value)" maxlength="20"></div>
-        <div class="legend-item"><span class="legend-signal" style="color:#ffffff;">GRAVE</span><span class="legend-arrow">&rarr;</span><input name="action-grave" class="legend-action" value="ABAJO" onchange="tool.updateAction(1, this.value)" maxlength="20"></div>
-        <div class="legend-item"><span class="legend-signal" style="color:#18f8f6;">AZUL</span><span class="legend-arrow">&rarr;</span><input name="action-azul" class="legend-action" value="DERECHA" onchange="tool.updateAction(2, this.value)" maxlength="20"></div>
-        <div class="legend-item"><span class="legend-signal" style="color:var(--rosa-400);">ROJO</span><span class="legend-arrow">&rarr;</span><input name="action-rojo" class="legend-action" value="IZQUIERDA" onchange="tool.updateAction(3, this.value)" maxlength="20"></div>
+        <div class="legend-item"><span class="legend-signal" style="color:#ffffff;">AGUDO</span><span class="legend-arrow">&rarr;</span><input name="action-agudo" class="legend-action" data-session-lock value="SALTO" onchange="tool.updateAction(0, this.value)" maxlength="20"></div>
+        <div class="legend-item"><span class="legend-signal" style="color:#ffffff;">GRAVE</span><span class="legend-arrow">&rarr;</span><input name="action-grave" class="legend-action" data-session-lock value="ABAJO" onchange="tool.updateAction(1, this.value)" maxlength="20"></div>
+        <div class="legend-item"><span class="legend-signal" style="color:#18f8f6;">AZUL</span><span class="legend-arrow">&rarr;</span><input name="action-azul" class="legend-action" data-session-lock value="DERECHA" onchange="tool.updateAction(2, this.value)" maxlength="20"></div>
+        <div class="legend-item"><span class="legend-signal" style="color:var(--rosa-400);">ROJO</span><span class="legend-arrow">&rarr;</span><input name="action-rojo" class="legend-action" data-session-lock value="IZQUIERDA" onchange="tool.updateAction(3, this.value)" maxlength="20"></div>
       </div>
     </div>
     <div class="stats-bar" aria-live="polite" role="status">

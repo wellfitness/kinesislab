@@ -162,10 +162,10 @@
           <option value="hard">Dif&iacute;cil (10 parejas)</option>
         </select>
       </div>
-      <button id="btnPlayPause" class="btn-primary" onclick="tool.start()">
+      <button id="btnPlayPause" class="btn-primary" data-session-hide onclick="tool.start()">
         <span id="playIcon" class="material-symbols-sharp">play_arrow</span><span id="playText">COMENZAR</span>
       </button>
-      <button class="btn-secondary" onclick="tool.reset()" aria-label="Reiniciar">
+      <button class="btn-secondary" data-session-hide onclick="tool.reset()" aria-label="Reiniciar">
         <span class="material-symbols-sharp">refresh</span>
       </button>
       <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar sesión">

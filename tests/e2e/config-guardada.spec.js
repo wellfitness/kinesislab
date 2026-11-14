@@ -7,9 +7,9 @@ async function prepare(page) {
   await page.route('**://fonts.gstatic.com/**', route => route.fulfill(emptyCss));
 }
 
-// Un deslizador no se puede rellenar con texto: se mueve como lo haría la
-// usuaria, con 'input' al moverlo y 'change' al soltarlo.
-async function moverDeslizador(page, selector, valor) {
+// Un control de configuración se cambia como lo haría la usuaria, con
+// 'input' al moverlo y 'change' al soltarlo.
+async function cambiarCampo(page, selector, valor) {
   await page.evaluate(({ sel, val }) => {
     const el = document.querySelector(sel);
     el.value = val;
@@ -69,7 +69,7 @@ test('boxing: recuerda los golpes y los defensivos al recargar', async ({ page }
   await prepare(page);
   await page.goto('/src/herramientas/vanilla/tools/boxing/index.html');
 
-  await moverDeslizador(page, '#punchCount', '8');
+  await cambiarCampo(page, '#punchCount', '8');
   await page.check('#includeDefensive');
 
   await page.reload();
@@ -84,6 +84,38 @@ test('boxing: recuerda los golpes y los defensivos al recargar', async ({ page }
   }));
   expect(estado.golpes).toBe(8);
   expect(estado.defensivos).toBe(true);
+});
+
+test('timers: recuerda la duración y las rondas de los temporizadores al recargar', async ({ page }) => {
+  await prepare(page);
+  await page.goto('/src/herramientas/vanilla/tools/timers/index.html');
+
+  await cambiarCampo(page, '#cfgEmomInterval', '90');
+  await cambiarCampo(page, '#cfgEmomRounds', '6');
+  await cambiarCampo(page, '#cfgIntWork', '40');
+  await cambiarCampo(page, '#cfgAmrapMin', '20');
+
+  await page.reload();
+
+  await expect(page.locator('#cfgEmomInterval')).toHaveValue('90');
+  await expect(page.locator('#cfgEmomRounds')).toHaveValue('6');
+  await expect(page.locator('#cfgIntWork')).toHaveValue('40');
+  await expect(page.locator('#cfgAmrapMin')).toHaveValue('20');
+
+  // La configuración recuperada es la que usa la herramienta al arrancar.
+  const config = await page.evaluate(() => {
+    tool.syncConfig();
+    return {
+      emomInterval: tool.config.emomInterval,
+      emomRounds: tool.config.emomRounds,
+      intervalWork: tool.config.intervalWork,
+      amrapMinutes: tool.config.amrapMinutes
+    };
+  });
+  expect(config.emomInterval).toBe(90);
+  expect(config.emomRounds).toBe(6);
+  expect(config.intervalWork).toBe(40);
+  expect(config.amrapMinutes).toBe(20);
 });
 
 test('go-nogo: un valor guardado que ya no existe usa el valor por defecto', async ({ page }) => {

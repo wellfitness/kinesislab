@@ -348,6 +348,13 @@ body[data-session="running"] [data-session-hide] {
   display: none;
 }
 
+/* Los campos bloqueados (leyendas) tienen que seguir viéndose durante la
+   serie, así que no se ocultan: solo dejan de aceptar el toque, y el módulo
+   de sesión los pone en solo lectura. */
+body[data-session="running"] [data-session-lock] {
+  pointer-events: none;
+}
+
 .control-group {
   display: flex;
   align-items: center;

@@ -474,10 +474,19 @@ if (window.KinesisSession) {
 document.addEventListener('DOMContentLoaded', () => tool.init());
 
 // Recordar la última configuración de la herramienta. Va después de init
-// porque el botón de sonido se guarda con su propio estado.
+// porque el botón de sonido se guarda con su propio estado. Los campos
+// numéricos de las tarjetas también se recuerdan: si el valor guardado está
+// fuera de rango o no es del mismo tipo, se queda el valor por defecto.
 if (window.KinesisConfig) {
   KinesisConfig.bind('timers', [
     { key: 'preparacion', selector: '#cfgPrep' },
+    { key: 'emomInterval', selector: '#cfgEmomInterval' },
+    { key: 'emomRounds', selector: '#cfgEmomRounds' },
+    { key: 'intervalWork', selector: '#cfgIntWork' },
+    { key: 'intervalRest', selector: '#cfgIntRest' },
+    { key: 'intervalRounds', selector: '#cfgIntRounds' },
+    { key: 'afapMinutos', selector: '#cfgAfapMin' },
+    { key: 'amrapMinutos', selector: '#cfgAmrapMin' },
     {
       key: 'sonido',
       selector: '#btnSound',
