@@ -87,20 +87,55 @@
       .legend-arrow { font-size: 1.4rem; }
       .stimulus-instruction { font-size: 1.6rem; }
     }
-    /* Móvil en horizontal: la leyenda se aprieta para que sus tres filas
-       quepan dentro del área de estímulo. */
+    /* Móvil en horizontal: la leyenda deja de flotar sobre el estímulo y
+       pasa a ocupar una columna propia a la izquierda. El estímulo se
+       encoge para caber en la columna que queda, sin recortarse. */
     @media (orientation: landscape) and (max-height: 500px) {
+      .stimulus-area {
+        --h-legend-col: 244px;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        padding: 0;
+      }
+      #stimulus-colores {
+        flex: 1 1 auto;
+        min-width: 0;
+        width: auto !important;
+        height: 100%;
+      }
+      #coloresTextWrap { padding-bottom: 0 !important; }
+      #coloresText { font-size: clamp(2rem, 9vw, 5rem) !important; }
+      .color-action {
+        /* La letra se ajusta al ancho que deja la leyenda, para que la
+           palabra quepa en la columna del estímulo. */
+        font-size: clamp(1.75rem, min(8vw, calc((100vw - var(--h-legend-col) - 16px) * 0.13)), 3rem);
+        letter-spacing: 2px;
+        margin-top: var(--space-1);
+      }
       .legend-panel {
-        max-width: 260px;
+        position: static;
+        order: -1;
+        flex: 0 0 var(--h-legend-col);
+        max-width: none;
+        margin: 0;
         padding: var(--space-1);
         gap: 4px;
-        bottom: 4px;
-        left: 4px;
       }
+      .legend-signal { min-width: 74px; }
       .legend-action {
         width: 118px;
         min-height: 44px;
         padding: 4px 6px;
+      }
+    }
+    /* Pantalla muy baja en horizontal: las cuatro filas de la leyenda no
+       caben una debajo de otra, así que se quitan la separación y el
+       relleno sobrantes. Las cajas de acción siguen con 44 px de alto. */
+    @media (orientation: landscape) and (max-height: 340px) {
+      .legend-panel {
+        padding: 2px;
+        gap: 0;
       }
     }
 </style>

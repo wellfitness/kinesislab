@@ -123,20 +123,62 @@
       .legend-arrow { font-size: 1.4rem; }
       .stimulus-instruction { font-size: 1.6rem; }
     }
-    /* Móvil en horizontal: la leyenda se aprieta para que sus filas quepan
-       dentro del área de estímulo. */
+    /* Móvil en horizontal: la leyenda deja de flotar sobre el estímulo y
+       pasa a ocupar una columna propia a la izquierda. El estímulo se
+       encoge para caber en la columna que queda, sin recortarse. */
     @media (orientation: landscape) and (max-height: 500px) {
+      .stimulus-area {
+        --h-legend-col: 244px;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        padding: 0;
+      }
       .legend-panel {
-        max-width: 260px;
+        position: static;
+        order: -1;
+        flex: 0 0 var(--h-legend-col);
+        max-width: none;
+        margin: 0;
         padding: var(--space-1);
         gap: 4px;
-        bottom: 4px;
-        left: 4px;
+      }
+      .legend-signal { min-width: 74px; }
+      /* La instrucción ocupa la columna del estímulo, para que la leyenda
+         se quede pegada al borde izquierdo. El !important vence al
+         flex-shrink: 0 que trae en línea. */
+      #reactiveIntro {
+        flex: 1 1 0 !important;
+        min-width: 0;
+        text-align: center;
       }
       .legend-action {
         width: 118px;
         min-height: 44px;
         padding: 4px 6px;
+      }
+      /* La acción y la señal se centran en la columna que queda a la
+         derecha de la leyenda, no en el centro de la pantalla. */
+      .reactive-action,
+      .reactive-signal {
+        left: calc(50% + var(--h-legend-col) / 2);
+      }
+      .reactive-action {
+        max-width: calc(100% - var(--h-legend-col) - var(--space-4));
+        /* La letra se ajusta al ancho que deja la leyenda, para que la
+           palabra quepa en la columna del estímulo. */
+        font-size: clamp(1.75rem, min(8vw, calc((100vw - var(--h-legend-col) - 16px) * 0.13)), 3rem);
+        letter-spacing: 3px;
+      }
+    }
+    /* Pantalla muy baja en horizontal: las cuatro filas de la leyenda no
+       caben una debajo de otra, así que se quitan la separación y el
+       relleno sobrantes. Las cajas de acción siguen con 44 px de alto. */
+    @media (orientation: landscape) and (max-height: 340px) {
+      .legend-panel {
+        padding: 2px;
+        gap: 0;
       }
     }
 </style>
