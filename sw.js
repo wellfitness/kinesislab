@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ludovita-cache-v10';
+const CACHE_NAME = 'ludovita-cache-v11';
 
 const PRECACHE_URLS = [
   './',

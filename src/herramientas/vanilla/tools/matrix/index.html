@@ -101,19 +101,39 @@
       accent-color: var(--turquesa-400);
       cursor: pointer;
     }
+    @media (min-width: 768px) {
+      .matrix-cell { font-size: 1.8rem; border-radius: 14px; }
+    }
     @media (orientation: landscape) and (max-height: 500px) {
+      #stimulusContainer { padding: 0 6px; }
       #stimulusContainer > div {
         flex-direction: row !important;
         align-items: center;
+        justify-content: center;
         gap: var(--space-2);
       }
+      #matrixInstruction {
+        display: none;
+      }
       .matrix-grid {
-        gap: 4px;
-        padding: 6px;
+        gap: 1px !important;
+        padding: 1px;
+        width: auto !important;
+      }
+      .matrix-cell {
+        min-width: 44px;
+        min-height: 44px;
+        width: 44px;
+        height: 44px;
+        aspect-ratio: auto;
+        font-size: 1.05rem;
+        border-radius: 6px;
       }
       .ordered-toggle {
         flex-direction: column;
         margin-top: 0;
+        padding: 4px 8px;
+        gap: 2px;
       }
     }
   </style>
@@ -211,6 +231,6 @@
   <script src="../../../../../assets/js/session-stats-ui.js?v=2.1.0"></script>
   <script src="../../../../../assets/js/session-mode.js?v=2.1.0"></script>
   <script src="../../../../../assets/js/tool-config.js?v=2.1.0"></script>
-  <script src="matrix.js?v=2.1.0"></script>
+  <script src="matrix.js?v=2.1.1"></script>
 </body>
 </html>

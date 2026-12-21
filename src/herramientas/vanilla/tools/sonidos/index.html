@@ -248,8 +248,14 @@
       .ident-buttons { gap: 8px; }
       .ident-choice-btn { min-height: 76px; font-size: 0.9rem; }
     }
+    @media (min-width: 768px) {
+      .ident-panel { max-width: 860px; gap: 18px; }
+      .ident-choice-btn { min-height: 128px; font-size: 1.4rem; border-radius: 18px; }
+      .ident-choice-btn .material-symbols-sharp { font-size: 3rem; }
+      .ident-aux-btn { min-height: 56px; font-size: 1.1rem; padding: 0 24px; }
+    }
     @media (min-width: 1280px) {
-      #sonidosIcon { font-size: clamp(9rem, 16vmin, 14rem) !important; }
+      #sonidosIcon { font-size: clamp(6rem, 11vmin, 9rem) !important; }
       .sonidos-action { font-size: clamp(4rem, 7vw, 6rem); letter-spacing: 5px; }
       .legend-panel { max-width: 420px; padding: var(--space-3); gap: 12px; }
       .legend-sound { font-size: 1.05rem; min-width: 132px; }
@@ -269,8 +275,11 @@
         min-width: 0;
         padding: 0 8px;
       }
-      #sonidosIcon { font-size: clamp(2.2rem, 9vw, 4rem) !important; }
-      #sonidosText { font-size: clamp(1.1rem, 4.5vw, 1.8rem) !important; }
+      #sonidosIcon { font-size: clamp(2.2rem, 14vh, 3.4rem) !important; }
+      #sonidosText { font-size: clamp(1rem, 5vh, 1.5rem) !important; margin-top: 0 !important; line-height: 1.1; }
+      .sonidos-main:has(#identPanel[style*="flex"]) #sonidosIcon { display: none; }
+      .sonidos-main:has(#identPanel[style*="flex"]) #sonidosText { font-size: 1.05rem !important; }
+      .sonidos-main:has(#identPanel[style*="flex"]) { gap: 4px; }
       .sonidos-action {
         font-size: clamp(1.2rem, min(5.5vw, calc((100vw - var(--h-legend-col) - 24px) * 0.085)), 2.2rem);
         letter-spacing: 0.5px;
@@ -297,6 +306,14 @@
       .sound-preview-bar {
         display: none;
       }
+      .ident-panel { gap: 4px; }
+      .ident-prompt { font-size: 0.95rem; min-height: 0; line-height: 1.15; margin: 0; }
+      .ident-feedback { font-size: 0.85rem; min-height: 0; line-height: 1.15; margin: 0; }
+      .ident-choice-btn { min-height: 54px; padding: 4px 6px; gap: 2px; font-size: 0.9rem; }
+      .ident-choice-btn .material-symbols-sharp { font-size: 1.45rem; }
+      .ident-aux-btn { min-height: 44px; font-size: 0.9rem; }
+      .sonidos-action:empty { display: none; min-height: 0; }
+      #sonidosText:empty { display: none; }
     }
   </style>
 </head>

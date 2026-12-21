@@ -23,11 +23,38 @@
       .memoria-grid { width: 80vw; max-width: 680px; gap: 12px; }
     }
     @media (orientation: landscape) and (max-height: 500px) {
-      .memoria-grid {
-        width: min(90vw, 66vh);
-        max-width: 66vh;
-        gap: 6px;
+      #stimulusContainer {
+        flex-direction: row !important;
+        align-items: center;
+        justify-content: center;
+        padding: 4px 12px;
+        gap: 14px;
       }
+      #stimulusContainer .stimulus-instruction { display: none; }
+      .turn-banner {
+        flex-shrink: 0;
+        padding: 8px 12px;
+        font-size: 0.85rem;
+        margin-bottom: 0;
+        max-width: 140px;
+        flex-direction: column;
+        text-align: center;
+        border-radius: 14px;
+        gap: 4px;
+      }
+      .memoria-grid {
+        width: min(76vw, 540px);
+        max-width: 540px;
+        gap: 4px;
+      }
+      .memoria-card {
+        aspect-ratio: auto;
+        height: 48px;
+      }
+      .memoria-icon,
+      .memoria-icon--medium,
+      .memoria-icon--hard { font-size: 1.65rem; }
+      .memoria-icon--hint { font-size: 1.35rem; }
     }
     .turn-banner {
       display: inline-flex;

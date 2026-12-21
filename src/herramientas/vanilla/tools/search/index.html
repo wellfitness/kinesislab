@@ -43,7 +43,7 @@
       transition: background 150ms, border-color 150ms, transform 120ms;
       user-select: none;
       min-width: 48px;
-      min-height: 54px;
+      min-height: 56px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -51,6 +51,12 @@
     .search-item .material-symbols-sharp {
       font-size: clamp(2rem, 7vw, 3.2rem);
       color: white;
+    }
+    @media (min-width: 768px) {
+      .search-main { max-width: 860px; }
+      .search-grid { max-width: 760px; gap: 12px; padding: 18px; }
+      .search-item { min-height: 82px; border-radius: 16px; }
+      .search-item .material-symbols-sharp { font-size: clamp(2.6rem, 4.5vw, 3.6rem); }
     }
     .search-item:active { transform: scale(0.95); }
     .search-item:focus-visible {
@@ -114,9 +120,20 @@
       margin: 0 4px;
     }
     @media (orientation: landscape) and (max-height: 500px) {
-      .search-grid { gap: 4px; padding: 6px; max-width: 440px; }
-      .search-item { min-width: 48px; min-height: 48px; padding: 2px; }
-      .search-item .material-symbols-sharp { font-size: 1.7rem; }
+      #stimulusContainer { padding: 2px 8px; gap: 2px; }
+      #searchTargetText { font-size: 0.9rem; margin: 0; line-height: 1.15; }
+      .search-main {
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        max-width: 100%;
+      }
+      .search-grid { gap: 3px; padding: 4px; max-width: 460px; flex: 0 1 auto; }
+      .search-item { min-width: 48px; min-height: 44px; padding: 2px; border-radius: 8px; }
+      .search-item .material-symbols-sharp { font-size: 1.5rem; }
+      .search-actions { flex-direction: column; flex-shrink: 0; gap: 8px; }
+      .search-aux-btn { min-height: 44px; padding: 0 14px; font-size: 0.9rem; }
     }
   </style>
 </head>

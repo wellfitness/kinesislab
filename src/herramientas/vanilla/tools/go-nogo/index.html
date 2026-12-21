@@ -82,16 +82,30 @@
       box-shadow: 0 0 80px rgba(234, 179, 8, 0.9);
     }
 
-    @media (min-width: 1280px) {
+    @media (min-width: 768px) and (min-height: 900px) {
       .go-circle {
-        width: clamp(260px, 30vmin, 420px);
-        height: clamp(260px, 30vmin, 420px);
+        width: clamp(340px, 62vw, 520px);
+        height: clamp(340px, 62vw, 520px);
       }
       .go-circle .material-symbols-sharp {
-        font-size: clamp(96px, 12vmin, 150px);
+        font-size: clamp(130px, 20vmin, 190px);
       }
       .go-label {
-        font-size: 2.4rem;
+        font-size: 2.8rem;
+        letter-spacing: 6px;
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .go-circle {
+        width: clamp(300px, 42vmin, 420px);
+        height: clamp(300px, 42vmin, 420px);
+      }
+      .go-circle .material-symbols-sharp {
+        font-size: clamp(110px, 15vmin, 165px);
+      }
+      .go-label {
+        font-size: 2.5rem;
         letter-spacing: 6px;
       }
     }

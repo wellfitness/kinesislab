@@ -18,6 +18,8 @@
       justify-content: center;
       margin-top: var(--space-3);
       width: 100%;
+      max-width: 680px;
+      box-sizing: border-box;
       padding: 0 var(--space-2);
     }
     .d50-answer-btn {
@@ -30,9 +32,11 @@
       font-size: 1.4rem;
       letter-spacing: 1px;
       cursor: pointer;
-      flex: 1;
+      flex: 1 1 0;
+      min-width: 0;
       max-width: 280px;
       min-height: 68px;
+      box-sizing: border-box;
       transition: transform 150ms, background 150ms, border-color 150ms;
       text-transform: uppercase;
       display: inline-flex;
@@ -73,6 +77,10 @@
       height: 20px;
       font-size: 1rem;
       accent-color: var(--turquesa-400);
+    }
+    @media (min-width: 768px) and (min-height: 600px) {
+      .d50-answers { max-width: 820px; gap: 28px; }
+      .d50-answer-btn { max-width: 380px; min-height: 82px; font-size: 1.6rem; }
     }
     @media (max-width: 600px) {
       #d50Text {

@@ -61,10 +61,12 @@ class MatrixTool {
     if (!grid) return;
     grid.style.gridTemplateColumns = 'repeat(' + this.gridSize + ', minmax(44px, 1fr))';
 
-    const gapPx = window.innerWidth >= 600 ? 10 : 6;
-    const minNeeded = this.gridSize * 44 + (this.gridSize - 1) * gapPx + 16;
-    const maxAvail = Math.max(minNeeded, Math.min(window.innerWidth - 24, window.innerHeight * 0.56, 520));
-    grid.style.width = Math.min(maxAvail, 520) + 'px';
+    const isLandscapeCompact = window.innerHeight <= 500 && window.innerWidth > window.innerHeight;
+    const gapPx = isLandscapeCompact ? 2 : (window.innerWidth >= 768 ? 12 : 6);
+    const maxCap = window.innerWidth >= 768 ? (window.innerHeight >= 1000 ? 640 : 480) : 520;
+    const minNeeded = this.gridSize * 44 + (this.gridSize - 1) * gapPx + (isLandscapeCompact ? 6 : 16);
+    const maxAvail = Math.max(minNeeded, Math.min(window.innerWidth - 24, window.innerHeight * 0.6, maxCap));
+    grid.style.width = isLandscapeCompact ? 'auto' : (Math.min(maxAvail, maxCap) + 'px');
     grid.style.gap = gapPx + 'px';
 
     grid.innerHTML = '';

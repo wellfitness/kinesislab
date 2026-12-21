@@ -117,6 +117,21 @@
       .fullscreen-btn { display: none; }
     }
 
+    @media (min-width: 768px) and (min-height: 600px) {
+      .arrow-display {
+        font-size: clamp(13rem, 40vmin, 22rem);
+      }
+      .has-conflict .arrow-display,
+      .flechas-display-area:has(#conflictText:not(:empty)) .arrow-display {
+        font-size: clamp(9.5rem, 28vmin, 16rem);
+      }
+      .manual-next-btn {
+        min-height: 64px;
+        padding: 0 36px;
+        font-size: 1.25rem;
+      }
+    }
+
     @media (min-width: 1280px) {
       .arrow-display {
         font-size: clamp(14rem, 42vmin, 24rem);
@@ -133,6 +148,38 @@
       }
       .stimulus-instruction {
         font-size: 1.6rem;
+      }
+    }
+
+    @media (orientation: landscape) and (max-height: 500px) {
+      #flechasInstruction {
+        font-size: 0.9rem;
+        margin: 0;
+        line-height: 1.2;
+      }
+      .flechas-display-area {
+        gap: 6px;
+      }
+      .audio-badge {
+        padding: 4px 12px;
+        font-size: 0.85rem;
+        gap: 6px;
+      }
+      .arrow-display {
+        font-size: clamp(5.5rem, 32vh, 8.5rem);
+      }
+      .has-conflict .arrow-display,
+      .flechas-display-area:has(#conflictText:not(:empty)) .arrow-display {
+        font-size: clamp(4.2rem, 24vh, 6.2rem);
+      }
+      .conflict-instruction {
+        font-size: clamp(1.6rem, 10vh, 2.5rem);
+        letter-spacing: 3px;
+      }
+      .manual-next-btn {
+        min-height: 44px;
+        padding: 0 20px;
+        font-size: 1rem;
       }
     }
 </style>

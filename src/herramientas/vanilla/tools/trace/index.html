@@ -70,7 +70,7 @@
       flex-shrink: 0;
     }
     .trace-aux-btn {
-      min-height: 52px;
+      min-height: 56px;
       padding: 0 22px;
       border-radius: 12px;
       border: 2px solid var(--turquesa-400);
@@ -90,6 +90,53 @@
     @media (hover: hover) {
       .trace-aux-btn:hover {
         background: rgba(6, 214, 224, 0.26);
+      }
+    }
+    @media (min-width: 768px) and (min-height: 600px) {
+      .trace-svg {
+        width: min(62vw, 48vh, 440px);
+        height: min(62vw, 48vh, 440px);
+      }
+      .trace-char {
+        font-size: clamp(9rem, 36vmin, 21rem);
+      }
+      .trace-aux-btn {
+        min-height: 64px;
+        padding: 0 30px;
+        font-size: 1.15rem;
+      }
+    }
+    @media (orientation: landscape) and (max-height: 500px) {
+      .trace-display {
+        gap: 4px;
+        padding: 4px var(--space-2);
+      }
+      #traceInstruction {
+        font-size: 0.9rem;
+        margin: 0;
+        line-height: 1.2;
+      }
+      .trace-stage {
+        gap: 4px;
+      }
+      .trace-svg {
+        width: min(46vw, 46vh, 170px);
+        height: min(46vw, 46vh, 170px);
+      }
+      .trace-char {
+        font-size: clamp(4rem, 28vh, 7rem);
+      }
+      .trace-label {
+        font-size: 1.1rem;
+      }
+      .trace-hidden-card {
+        padding: 12px 16px;
+        font-size: 0.95rem;
+      }
+      .trace-aux-btn {
+        min-height: 44px;
+        padding: 0 18px;
+        font-size: 0.95rem;
       }
     }
     .toolbar-check {
