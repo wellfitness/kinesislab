@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#00bec8">
+  <link rel="manifest" href="../../../../../manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../../assets/favicon-32x32.png?v=5">
+  <link rel="apple-touch-icon" href="../../../../../assets/apple-touch-icon.png?v=5">
+  <title>Ritmo de Dos · Ludovita</title>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Righteous&family=ABeeZee&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.1.0">
+  <style>
+    .ritmo-board {
+      flex: 1;
+      width: 100%;
+      display: grid;
+      grid-template-rows: 1fr auto 1fr;
+      gap: 10px;
+      min-height: 0;
+      padding: 6px;
+    }
+    .ritmo-half {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 18px;
+      background: var(--gris-800);
+      border: 2px solid var(--gris-700);
+      min-height: 0;
+    }
+    .ritmo-half--top.is-flipped {
+      transform: rotate(180deg);
+    }
+    .ritmo-player-label {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      color: var(--gris-200);
+      text-align: center;
+    }
+    .ritmo-pads {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      min-height: 84px;
+    }
+    .ritmo-pad {
+      border-radius: 16px;
+      border: 3px solid rgba(255,255,255,0.22);
+      color: var(--gris-900);
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      min-height: 76px;
+      opacity: 0.72;
+      transition: transform 0.12s, opacity 0.12s, box-shadow 0.12s;
+    }
+    .ritmo-pad .material-symbols-sharp {
+      font-size: clamp(2rem, 8vmin, 3.2rem);
+      color: var(--gris-900);
+    }
+    .ritmo-pad:focus-visible {
+      outline: 3px solid white;
+      outline-offset: 2px;
+    }
+    .ritmo-pad.lit {
+      opacity: 1;
+      transform: scale(1.04);
+      border-color: white;
+      box-shadow: 0 0 28px rgba(255,255,255,0.55);
+    }
+    .ritmo-pad--0 { background: var(--turquesa-400); }
+    .ritmo-pad--1 { background: var(--tulip-tree-400); }
+    .ritmo-pad--2 { background: var(--rosa-400); }
+    .ritmo-pad--3 { background: #60a5fa; }
+    .ritmo-center {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      padding: 4px 8px;
+    }
+    .ritmo-status {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      color: var(--turquesa-200);
+    }
+    .ritmo-aux-btn {
+      min-height: 46px;
+      padding: 0 16px;
+      border-radius: 12px;
+      border: 2px solid var(--turquesa-400);
+      background: rgba(6, 214, 224, 0.14);
+      color: var(--turquesa-100);
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .ritmo-aux-btn:focus-visible {
+      outline: 3px solid var(--turquesa-400);
+      outline-offset: 2px;
+    }
+    @media (hover: hover) {
+      .ritmo-aux-btn:hover {
+        background: rgba(6, 214, 224, 0.25);
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1 class="sr-only">Ritmo de Dos</h1>
+  <section class="view-execution">
+    <header class="exec-header">
+      <img src="../../../../../assets/logo-ludovita-icon.png" alt="Ludovita" class="exec-header-logo">
+      <h2 style="color: var(--turquesa-400); font-family: var(--font-display); font-size: 1.5rem;">Ritmo de Dos</h2>
+      <div class="exec-header-actions">
+        <button class="btn-info" onclick="document.getElementById('infoModal').classList.add('active')" aria-label="Ayuda"><span class="material-symbols-sharp">help_outline</span></button>
+        <button class="btn-secondary" onclick="window.location.href='../../dashboard.html'" aria-label="Volver"><span class="material-symbols-sharp">arrow_back</span></button>
+      </div>
+    </header>
+    <div class="exec-toolbar">
+      <div class="control-group" data-session-hide data-prefix="Modo">
+        <select aria-label="Modo" id="modeSelect" class="speed-select" onchange="tool.changeMode(this.value)">
+          <option value="guiada" selected>Melod&iacute;a guiada</option>
+          <option value="inventada">Inventamos juntos</option>
+        </select>
+      </div>
+      <div class="control-group" data-session-hide data-prefix="Mesa">
+        <select aria-label="Disposición" id="layoutSelect" class="speed-select" onchange="tool.changeLayout(this.value)">
+          <option value="juntos" selected>Juntos</option>
+          <option value="frente">Frente a frente</option>
+        </select>
+      </div>
+      <div class="control-group" data-session-hide data-prefix="Ritmo">
+        <select aria-label="Ritmo" id="speedSelect" class="speed-select" onchange="tool.changeSpeed(this.value)">
+          <option value="720">Tranquilo</option>
+          <option value="520" selected>C&oacute;modo</option>
+          <option value="360">Vivo</option>
+        </select>
+      </div>
+      <button id="btnPlayPause" class="btn-primary" onclick="tool.togglePlay()">
+        <span id="playIcon" class="material-symbols-sharp">play_arrow</span><span id="playText">INICIAR</span>
+      </button>
+      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar partida">
+        <span class="material-symbols-sharp">stop</span><span>FINALIZAR</span>
+      </button>
+    </div>
+
+    <div id="stimulusContainer" class="stimulus-area" style="padding: 4px;">
+      <div class="ritmo-board">
+        <div id="halfP2" class="ritmo-half ritmo-half--top">
+          <div class="ritmo-player-label">Jugador 2 (Sol &middot; Do alto)</div>
+          <div class="ritmo-pads">
+            <button type="button" id="rpad-2" class="ritmo-pad ritmo-pad--2" onclick="tool.handlePad(2)" aria-label="Jugador 2 Sol Rayo">
+              <span class="material-symbols-sharp" aria-hidden="true">bolt</span><span>SOL</span>
+            </button>
+            <button type="button" id="rpad-3" class="ritmo-pad ritmo-pad--3" onclick="tool.handlePad(3)" aria-label="Jugador 2 Do alto Hoja">
+              <span class="material-symbols-sharp" aria-hidden="true">eco</span><span>DO</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="ritmo-center">
+          <span id="ritmoStatus" class="ritmo-status">Pulsa INICIAR para empezar juntos</span>
+          <button type="button" id="btnReplaySeq" class="ritmo-aux-btn" onclick="tool.replaySequence()">
+            <span class="material-symbols-sharp" aria-hidden="true">replay</span>Escuchar otra vez
+          </button>
+        </div>
+
+        <div id="halfP1" class="ritmo-half">
+          <div class="ritmo-player-label">Jugador 1 (Do &middot; Mi)</div>
+          <div class="ritmo-pads">
+            <button type="button" id="rpad-0" class="ritmo-pad ritmo-pad--0" onclick="tool.handlePad(0)" aria-label="Jugador 1 Do Estrella">
+              <span class="material-symbols-sharp" aria-hidden="true">star</span><span>DO</span>
+            </button>
+            <button type="button" id="rpad-1" class="ritmo-pad ritmo-pad--1" onclick="tool.handlePad(1)" aria-label="Jugador 1 Mi Corazón">
+              <span class="material-symbols-sharp" aria-hidden="true">favorite</span><span>MI</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-bar" aria-live="polite" role="status">
+      <div class="stat-item"><span id="statNotes" class="stat-value" style="color: var(--turquesa-400);">0</span><span class="stat-label">Notas</span></div>
+      <div class="stat-item"><span id="statRounds" class="stat-value" style="color: white;">0</span><span class="stat-label">Rondas</span></div>
+    </div>
+  </section>
+
+  <div class="info-modal-overlay" id="infoModal" onclick="if(event.target===this)this.classList.remove('active')">
+    <div class="info-modal">
+      <div class="info-modal-header">
+        <h3>Ritmo de Dos</h3>
+        <button class="info-modal-close" onclick="document.getElementById('infoModal').classList.remove('active')" aria-label="Cerrar"><span class="material-symbols-sharp">close</span></button>
+      </div>
+      <div class="info-modal-body">
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp">info</span> En qu&eacute; consiste</h4>
+          <p>Un juego cooperativo para dos personas en la misma pantalla. Cada una cuida dos botones musicales con un sonido y un dibujo distintos.</p>
+        </div>
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp">tune</span> Dos modos</h4>
+          <ul>
+            <li><strong>Melod&iacute;a guiada.</strong> Escuch&aacute;is la secuencia y la repet&iacute;s entre los dos. Si alguien se despista, se repite esa misma ronda sin perder el hilo.</li>
+            <li><strong>Inventamos juntos.</strong> Altern&aacute;is turnos a&ntilde;adiendo una nota nueva cada vez para crear vuestra propia melod&iacute;a.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
+  <script src="../../../../../assets/js/session-stats.js?v=2.0.10"></script>
+  <script src="../../../../../assets/js/session-stats-ui.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/tool-config.js?v=2.1.0"></script>
+  <script src="ritmo-dos.js?v=2.1.0"></script>
+</body>
+</html>
