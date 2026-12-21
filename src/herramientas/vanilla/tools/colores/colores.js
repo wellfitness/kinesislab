@@ -1,10 +1,14 @@
 class ColoresTool {
   constructor() {
     this.coloresData = [
-      { name: 'ROJO', hex: '#e11d48', action: 'SENTADILLA' },
-      { name: 'AZUL', hex: '#3b82f6', action: 'SALTO' },
-      { name: 'VERDE', hex: '#10b981', action: 'DERECHA' },
-      { name: 'AMARILLO', hex: '#eab308', action: 'IZQUIERDA' }
+      { name: 'ROJO', hex: '#e11d48', icon: 'favorite', action: 'APLAUSO', tone: 392 },
+      { name: 'AZUL', hex: '#3b82f6', icon: 'square', action: 'MANOS ARRIBA', tone: 523.25 },
+      { name: 'VERDE', hex: '#10b981', icon: 'circle', action: 'TOCA MESA', tone: 659.25 },
+      { name: 'AMARILLO', hex: '#eab308', icon: 'star', action: 'GUIÑO', tone: 783.99 }
+    ];
+    this.colorSoundPairs = [
+      { name: 'AZUL', hex: '#2563eb', icon: 'circle', action: 'TOCA', freq: 523.25 },
+      { name: 'ROJO', hex: '#e11d48', icon: 'favorite', action: 'PAUSA', freq: 329.63 }
     ];
     this.scheduler = null;
     this.isPlaying = false;
@@ -15,16 +19,10 @@ class ColoresTool {
     this.minPerColor = 2;
     this.colorCounts = [0, 0, 0, 0];
     this.learningDone = false;
-    this.level = 2;
+    this.level = 'color-action';
     this.currentMode = 'visual';
     this.audioCtx = null;
-    // Modo Bérubé: bloques alternantes baseline (level 2) / ejecutivo (level 3) cada 60s
-    this.berubeBlockMs = 60000;
-    this.berubeBlockLevel = 2;
-    this.berubeBlockStartedAt = 0;
-    this.berubeBlockCount = 0;
-    this.berubeBaselineRounds = 0;
-    this.berubeExecutiveRounds = 0;
+    this.signalResetTimer = null;
   }
 
   getAudioCtx() {
@@ -33,18 +31,35 @@ class ColoresTool {
     return this.audioCtx;
   }
 
+  playTone(freq, durMs = 160, volume = 0.14) {
+    try {
+      const ctx = this.getAudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(volume, ctx.currentTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + durMs / 1000);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + durMs / 1000 + 0.02);
+    } catch (_) {}
+  }
+
+  playWarmChime(isHigh) {
+    if (isHigh) {
+      this.playTone(523.25, 220, 0.14);
+      setTimeout(() => this.playTone(659.25, 260, 0.12), 90);
+    } else {
+      this.playTone(329.63, 280, 0.14);
+      setTimeout(() => this.playTone(261.63, 300, 0.12), 110);
+    }
+  }
+
   tick() {
-    const ctx = this.getAudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.type = 'triangle';
-    osc.frequency.value = 600;
-    gain.gain.value = 0.15;
-    osc.start();
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.03);
-    osc.stop(ctx.currentTime + 0.03);
+    this.playTone(540, 60, 0.09);
   }
 
   togglePlay() {
@@ -56,39 +71,33 @@ class ColoresTool {
       this.colorCounts = [0, 0, 0, 0];
       this.learningDone = false;
       document.getElementById('statRounds').textContent = '0';
-      this.berubeBlockStartedAt = 0;
-      this.berubeBlockLevel = 2;
-      this.berubeBlockCount = 0;
-      this.berubeBaselineRounds = 0;
-      this.berubeExecutiveRounds = 0;
       if (window.SessionStats) {
         SessionStats.session.start('colores', {
           level: this.level,
           cadence: this.currentSpeed,
           mode: this.currentMode === 'voice' ? 'voice' : 'visual',
           jitter: this.jitter,
-          berube: this.level === 4,
           actions: this.coloresData.map(c => c.action)
         });
       }
       if (this.currentMode === 'voice' && window.KinesisTTS) KinesisTTS.warmup();
       this.isPlaying = true;
       if (window.KinesisSession) KinesisSession.set('running');
-      btn.classList.add('active');
+      if (btn) btn.classList.add('active');
       this.setPlayButton('pause', 'PAUSA');
       this.updateIntro();
       this.startEngine();
     } else if (this.isPlaying) {
       this.isPlaying = false;
       if (window.KinesisSession) KinesisSession.set('paused');
-      btn.classList.remove('active');
+      if (btn) btn.classList.remove('active');
       this.setPlayButton('play_arrow', 'REANUDAR');
       this.stopEngine();
       this.updateIntro();
     } else {
       this.isPlaying = true;
       if (window.KinesisSession) KinesisSession.set('running');
-      btn.classList.add('active');
+      if (btn) btn.classList.add('active');
       this.setPlayButton('pause', 'PAUSA');
       this.updateIntro();
       this.startEngine();
@@ -102,41 +111,41 @@ class ColoresTool {
     this.sessionActive = false;
     if (window.KinesisSession) KinesisSession.set('idle');
     this.stopEngine();
-    btn.classList.remove('active');
+    if (btn) btn.classList.remove('active');
     let result = null;
-    let customFeedback = null;
     if (window.SessionStats) {
       result = SessionStats.session.end();
-      if (this.level === 4 && result && result.summary) {
-        const base = this.berubeBaselineRounds;
-        const exec = this.berubeExecutiveRounds;
-        const diff = base - exec;  // diferencia rondas baseline - ejecutivo (proxy del coste de interferencia)
-        result.summary.config = result.summary.config || {};
-        result.summary.config.baselineRounds = base;
-        result.summary.config.executiveRounds = exec;
-        result.summary.config.interferenceCost = diff;
-        if (base > 0 && exec > 0) {
-          customFeedback = `Baseline: ${base} rondas · Ejecutivo: ${exec} rondas · El Stroop te ralentizó ${diff} estímulos por minuto`;
-        } else {
-          customFeedback = `Sesión corta — completa al menos un ciclo (2 min) para ver coste de interferencia`;
-        }
-      }
     }
     this.setPlayButton('play_arrow', 'INICIAR');
     this.setFinalizeVisible(false);
     this.rounds = 0;
     this.colorCounts = [0, 0, 0, 0];
     this.learningDone = false;
-    this.berubeBlockStartedAt = 0;
-    this.berubeBlockLevel = 2;
-    this.berubeBlockCount = 0;
-    this.berubeBaselineRounds = 0;
-    this.berubeExecutiveRounds = 0;
     document.getElementById('statRounds').textContent = '0';
+    this.resetStimulusVisual();
     this.updateIntro();
     if (result && result.summary && result.summary.total >= 5 && window.SessionStatsUI) {
-      SessionStatsUI.showResults(result.summary, result.comparison, customFeedback ? { customFeedback } : {});
+      SessionStatsUI.showResults(result.summary, result.comparison);
     }
+  }
+
+  resetStimulusVisual() {
+    const bg = document.getElementById('stimulus-colores');
+    const textEl = document.getElementById('coloresText');
+    const actionEl = document.getElementById('coloresAction');
+    const shapeEl = document.getElementById('coloresShape');
+    if (bg) bg.style.backgroundColor = '';
+    if (textEl) {
+      textEl.textContent = 'Color';
+      textEl.style.color = 'white';
+      textEl.style.textShadow = '0px 4px 10px rgba(0,0,0,0.5)';
+      textEl.style.display = this.level === 'color-action' ? 'none' : '';
+    }
+    if (actionEl) {
+      actionEl.textContent = '';
+      actionEl.classList.remove('visible');
+    }
+    if (shapeEl) shapeEl.style.display = 'none';
   }
 
   setPlayButton(icon, text) {
@@ -158,26 +167,33 @@ class ColoresTool {
       if (window.KinesisSession) KinesisSession.set('idle');
       this.setFinalizeVisible(false);
       this.setPlayButton('play_arrow', 'INICIAR');
-      document.getElementById('btnPlayPause').classList.remove('active');
+      const btn = document.getElementById('btnPlayPause');
+      if (btn) btn.classList.remove('active');
+      this.resetStimulusVisual();
       this.updateIntro();
     }
   }
 
   changeMode(val) {
-    this.currentMode = val;
+    this.currentMode = val === 'voice' ? 'voice' : 'visual';
     this.abortSessionIfRunning();
   }
 
   startEngine() {
     this.runColores();
     ScreenWakeLock.request();
+    const interval = this.effectiveInterval();
     if (!this.scheduler) {
-      this.scheduler = new CadenceScheduler(() => this.runColores(), this.currentSpeed, this.jitter);
+      this.scheduler = new CadenceScheduler(() => this.runColores(), interval, this.jitter);
     } else {
-      this.scheduler.changeInterval(this.currentSpeed);
+      this.scheduler.changeInterval(interval);
       this.scheduler.setJitter(this.jitter);
     }
     this.scheduler.start();
+  }
+
+  effectiveInterval() {
+    return this.level === 'color-sound' ? Math.max(1500, this.currentSpeed) : this.currentSpeed;
   }
 
   toggleJitter() {
@@ -189,79 +205,43 @@ class ColoresTool {
 
   stopEngine() {
     if (this.scheduler) this.scheduler.stop();
+    if (this.signalResetTimer) {
+      clearTimeout(this.signalResetTimer);
+      this.signalResetTimer = null;
+    }
     ScreenWakeLock.release();
   }
 
   changeSpeed(ms) {
-    this.currentSpeed = parseInt(ms, 10);
-    if (this.scheduler) this.scheduler.changeInterval(this.currentSpeed);
+    const parsed = parseInt(ms, 10);
+    this.currentSpeed = Number.isFinite(parsed) && parsed > 0 ? parsed : 3000;
+    if (this.scheduler) this.scheduler.changeInterval(this.effectiveInterval());
   }
 
   changeLevel(val) {
-    this.level = parseInt(val, 10);
+    const valid = ['color-action', 'stroop', 'color-sound'];
+    this.level = valid.includes(val) ? val : 'color-action';
     const legend = document.getElementById('coloresLegend');
-    // Leyenda visible cuando hay acciones (levels 2, 3, 4). Niveles 1 y 5 son Stroop puro
-    if (legend) legend.style.display = (this.level === 1 || this.level === 5) ? 'none' : '';
+    if (legend) legend.style.display = this.level === 'color-action' ? '' : 'none';
     const textEl = document.getElementById('coloresText');
-    // El level 2 oculta texto; level 4 (Bérubé) lo gestiona por bloque (no fijar aquí)
-    if (textEl) textEl.style.display = this.level === 2 ? 'none' : '';
+    if (textEl) textEl.style.display = this.level === 'color-action' ? 'none' : '';
+    const shapeEl = document.getElementById('coloresShape');
+    if (shapeEl) shapeEl.style.display = 'none';
     this.updateIntro();
     this.abortSessionIfRunning();
-  }
-
-  effectiveLevel() {
-    return this.level === 4 ? this.berubeBlockLevel : this.level;
-  }
-
-  maybeRotateBerubeBlock() {
-    if (this.level !== 4) return;
-    const now = Date.now();
-    if (!this.berubeBlockStartedAt) {
-      this.berubeBlockStartedAt = now;
-      this.berubeBlockLevel = 2;  // empieza en baseline
-      this.berubeBlockCount = 1;
-      this.showBerubeBanner('Bloque BASELINE · solo color + acción', 'var(--turquesa-400)');
-      return;
-    }
-    if (now - this.berubeBlockStartedAt >= this.berubeBlockMs) {
-      this.berubeBlockLevel = this.berubeBlockLevel === 2 ? 3 : 2;
-      this.berubeBlockStartedAt = now;
-      this.berubeBlockCount++;
-      if (this.berubeBlockLevel === 3) {
-        this.showBerubeBanner('Bloque EJECUTIVO · ignora la palabra · sigue el color', 'var(--tulip-tree-400)');
-      } else {
-        this.showBerubeBanner('Bloque BASELINE · solo color + acción', 'var(--turquesa-400)');
-      }
-    }
-  }
-
-  showBerubeBanner(text, color) {
-    const intro = document.getElementById('coloresIntro');
-    if (!intro) return;
-    intro.innerHTML = text;
-    intro.style.color = color || 'white';
-    intro.style.display = '';
-    intro.style.zIndex = '10';
-    intro.style.position = 'relative';
-    setTimeout(() => {
-      if (this.isPlaying && this.level === 4) intro.style.display = 'none';
-    }, 1800);
   }
 
   updateIntro() {
     const intro = document.getElementById('coloresIntro');
     if (!intro) return;
-    if (this.level === 1) {
-      intro.innerHTML = 'Ignora la palabra<br>Di en voz alta el color de fondo';
+    if (this.level === 'stroop') {
+      intro.innerHTML = 'Ignora la palabra y di en voz alta el color del fondo';
       intro.style.display = '';
-    } else if (this.level === 3) {
-      intro.innerHTML = 'Ignora la palabra<br>Haz la acción del color de fondo';
-      intro.style.display = '';
-    } else if (this.level === 5) {
-      intro.innerHTML = 'Ignora el fondo<br>Di la PALABRA escrita';
+    } else if (this.level === 'color-sound') {
+      intro.innerHTML = 'Dos colores y dos tonos c&aacute;lidos. Sigue la se&ntilde;al con calma';
       intro.style.display = '';
     } else if (!this.isPlaying) {
-      intro.innerHTML = 'Elige nivel y configura acciones<br>Pulsa INICIAR';
+      intro.innerHTML = 'Elige modo, ajusta tus gestos si quieres y pulsa INICIAR';
       intro.style.display = '';
     } else {
       intro.style.display = 'none';
@@ -269,19 +249,10 @@ class ColoresTool {
   }
 
   updateAction(index, value) {
-    this.coloresData[index].action = value.toUpperCase();
+    if (!this.coloresData[index]) return;
+    this.coloresData[index].action = String(value || '').toUpperCase().trim();
   }
 
-  getDistractorName(excludeIndex) {
-    let idx;
-    do { idx = Math.floor(Math.random() * this.coloresData.length); }
-    while (idx === excludeIndex);
-    return this.coloresData[idx].name;
-  }
-
-  // Tinta del texto según el color de fondo. Con tinta blanca el amarillo se
-  // queda en 1,92:1 y el verde en 2,54:1, por debajo del 3:1 que pide WCAG
-  // para texto grande. Con gris 900 los dos superan los 6:1.
   tintaSobre(hex) {
     const c = hex.replace('#', '');
     const canal = v => {
@@ -293,80 +264,92 @@ class ColoresTool {
   }
 
   runColores() {
-    // Rotar bloque Bérubé si toca
-    this.maybeRotateBerubeBlock();
-    const effLevel = this.effectiveLevel();
-
-    const colorIndex = Math.floor(Math.random() * this.coloresData.length);
-    this.tick();
-    const col = this.coloresData[colorIndex];
     const bg = document.getElementById('stimulus-colores');
     const textEl = document.getElementById('coloresText');
     const actionEl = document.getElementById('coloresAction');
+    const shapeEl = document.getElementById('coloresShape');
 
+    if (this.level === 'color-sound') {
+      const idx = Math.floor(Math.random() * this.colorSoundPairs.length);
+      const item = this.colorSoundPairs[idx];
+      const tinta = this.tintaSobre(item.hex);
+      bg.style.backgroundColor = item.hex;
+      if (shapeEl) {
+        shapeEl.style.display = 'inline-flex';
+        shapeEl.style.color = tinta;
+        shapeEl.querySelector('.material-symbols-sharp').textContent = item.icon;
+      }
+      textEl.style.display = '';
+      textEl.style.color = tinta;
+      textEl.style.textShadow = tinta === 'white' ? '0px 4px 10px rgba(0,0,0,0.45)' : 'none';
+      textEl.textContent = item.name;
+      actionEl.style.color = tinta;
+      actionEl.style.textShadow = tinta === 'white' ? '2px 4px 8px rgba(0,0,0,0.5)' : 'none';
+      actionEl.textContent = idx === 0 ? 'TONO AGUDO' : 'TONO GRAVE';
+      actionEl.classList.add('visible');
+
+      this.playWarmChime(idx === 0);
+      this.rounds++;
+      document.getElementById('statRounds').textContent = this.rounds;
+
+      if (this.currentMode === 'voice' && window.KinesisTTS) {
+        KinesisTTS.cancel();
+        KinesisTTS.speak(item.name.toLowerCase());
+      }
+      if (window.SessionStats && this.sessionActive) {
+        SessionStats.session.recordTrial({ stimulus: item.name, bgColor: item.name });
+      }
+      return;
+    }
+
+    const colorIndex = Math.floor(Math.random() * this.coloresData.length);
+    const col = this.coloresData[colorIndex];
+    const tinta = this.tintaSobre(col.hex);
+
+    this.tick();
     bg.style.backgroundColor = col.hex;
 
-    // La palabra y la acción se tiñen con el color que mejor contraste da
-    // sobre el fondo del turno.
-    const tinta = this.tintaSobre(col.hex);
+    if (shapeEl) {
+      shapeEl.style.display = 'inline-flex';
+      shapeEl.style.color = tinta;
+      shapeEl.querySelector('.material-symbols-sharp').textContent = col.icon;
+    }
+
     textEl.style.color = tinta;
     actionEl.style.color = tinta;
     textEl.style.textShadow = tinta === 'white' ? '0px 4px 10px rgba(0,0,0,0.5)' : 'none';
     actionEl.style.textShadow = tinta === 'white' ? '2px 4px 8px rgba(0,0,0,0.6)' : 'none';
 
-    // En levels 1 y 3 (Stroop normal/inversa visualmente), texto es distractor (color distinto al fondo).
-    // En level 5 (Stroop inverso), texto distractor sigue siendo distinto al fondo PERO ese texto ES el target.
-    let distractorIndex = null;
-    if (effLevel === 1 || effLevel === 3 || effLevel === 5) {
-      distractorIndex = this.pickDistractorIndex(colorIndex);
+    if (this.level === 'stroop') {
+      const distractorIndex = this.pickDistractorIndex(colorIndex);
       textEl.textContent = this.coloresData[distractorIndex].name;
       textEl.style.display = '';
+      actionEl.classList.remove('visible');
     } else {
       textEl.style.display = 'none';
+      if (!this.learningDone) {
+        actionEl.textContent = col.action;
+        actionEl.classList.add('visible');
+      } else {
+        actionEl.classList.remove('visible');
+      }
     }
 
     this.rounds++;
     this.colorCounts[colorIndex]++;
     document.getElementById('statRounds').textContent = this.rounds;
 
-    // Tracking por bloque Bérubé
-    if (this.level === 4) {
-      if (this.berubeBlockLevel === 2) this.berubeBaselineRounds++;
-      else this.berubeExecutiveRounds++;
-    }
-
-    if (effLevel === 1 || effLevel === 5) {
-      // Niveles Stroop puros (sin acción asignada al color)
-      actionEl.classList.remove('visible');
-    } else if (!this.learningDone) {
-      actionEl.textContent = col.action;
-      actionEl.classList.add('visible');
-    } else {
-      actionEl.classList.remove('visible');
-    }
-
-    if (!this.learningDone) {
+    if (!this.learningDone && this.level === 'color-action') {
       this.learningDone = this.colorCounts.every(c => c >= this.minPerColor);
     }
 
-    // Modo voz: en niveles 1-4 anuncia el COLOR DE FONDO (lo que se sigue).
-    // En level 5 (Stroop inverso) anuncia la PALABRA escrita (lo que se sigue ahí).
     if (this.currentMode === 'voice' && window.KinesisTTS) {
       KinesisTTS.cancel();
-      const spoken = (effLevel === 5 && distractorIndex != null)
-        ? this.coloresData[distractorIndex].name.toLowerCase()
-        : col.name.toLowerCase();
-      KinesisTTS.speak(spoken);
+      KinesisTTS.speak(col.name.toLowerCase());
     }
 
     if (window.SessionStats && this.sessionActive) {
-      SessionStats.session.recordTrial({
-        stimulus: effLevel === 5 && distractorIndex != null
-          ? this.coloresData[distractorIndex].name
-          : col.name,
-        bgColor: col.name,
-        block: this.level === 4 ? (this.berubeBlockLevel === 2 ? 'baseline' : 'ejecutivo') : null
-      });
+      SessionStats.session.recordTrial({ stimulus: col.name, bgColor: col.name });
     }
   }
 
@@ -380,7 +363,6 @@ class ColoresTool {
 
 const tool = new ColoresTool();
 
-// Recordar la última configuración de la herramienta.
 if (window.KinesisConfig) {
   KinesisConfig.bind('colores', [
     { key: 'modo', selector: '#modeSelect' },
@@ -390,8 +372,6 @@ if (window.KinesisConfig) {
   ]);
 }
 
-// Al salir de la app (una llamada, una notificación) la sesión se pausa sola.
-// El ensayo en curso se descarta sin contar como omisión ni como error.
 if (window.KinesisSession) {
   KinesisSession.onAutoPause(() => {
     if (tool.isPlaying) tool.togglePlay();
@@ -401,8 +381,8 @@ if (window.KinesisSession) {
 if (window.SessionStatsUI) {
   SessionStatsUI.init({
     toolId: 'colores',
-    toolName: 'Colores Reactivos',
-    primaryMetric: 'rtMedian',
+    toolName: 'Colores y Gestos',
+    primaryMetric: 'total',
     onRepeat: () => tool.togglePlay(),
     onClose: () => {}
   });
