@@ -7,19 +7,21 @@
   <link rel="manifest" href="../../../../../manifest.json">
   <link rel="icon" type="image/png" sizes="32x32" href="../../../../../assets/favicon-32x32.png?v=5">
   <link rel="apple-touch-icon" href="../../../../../assets/apple-touch-icon.png?v=5">
-  <title>Fluencia Verbal — KinesisLab</title>
+  <title>Dime Cosas de... · Ludovita</title>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Righteous&family=ABeeZee&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../css/tool-base.css?v=2.1.0">
   <style>
     #fluencyText {
       word-break: normal;
-      overflow-wrap: normal;
+      overflow-wrap: break-word;
       hyphens: none;
       max-width: 100%;
       padding: 0 var(--space-2);
-      font-size: clamp(2rem, 10vw, 8rem);
+      font-size: clamp(2rem, 8.5vw, 5.2rem);
       line-height: 1.15;
+      text-align: center;
+      color: white;
     }
     .fluency-tap-area {
       flex: 1;
@@ -31,129 +33,145 @@
       min-height: 0;
       cursor: pointer;
       user-select: none;
-      transition: background-color 100ms ease;
+      transition: background-color 120ms ease;
       padding: var(--space-2);
+      gap: 12px;
     }
     .fluency-tap-area.tap-flash {
-      background-color: rgba(0, 190, 200, 0.15);
+      background-color: rgba(0, 190, 200, 0.14);
     }
     .fluency-counter {
       font-family: var(--font-display);
       font-size: clamp(1.1rem, 3.5vw, 1.6rem);
       color: var(--turquesa-400);
-      margin-top: var(--space-2);
-      letter-spacing: 2px;
+      letter-spacing: 1px;
       text-transform: uppercase;
     }
     .fluency-hint {
-      /* Gris 400 sobre gris 900: 6,99:1 (WCAG AA). */
-      color: var(--gris-400);
-      font-size: 0.85rem;
-      margin-top: 8px;
+      color: var(--gris-300);
+      font-size: 0.95rem;
       text-align: center;
     }
-    /* Móvil en horizontal: la palabra se limita por la altura, que es lo que
-       falta, para que no se salga del área de estímulo. */
-    @media (orientation: landscape) and (max-height: 500px) {
-      #fluencyText {
-        font-size: min(10vw, 16vh) !important;
-      }
-      .fluency-counter {
-        font-size: 1rem;
-        margin-top: 4px;
-      }
-      .fluency-hint {
-        margin-top: 4px;
+    .fluency-next-btn {
+      min-height: 56px;
+      padding: 0 26px;
+      border-radius: 14px;
+      border: 2px solid var(--turquesa-400);
+      background: rgba(6, 214, 224, 0.14);
+      color: var(--turquesa-100);
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .fluency-next-btn:focus-visible {
+      outline: 3px solid var(--turquesa-400);
+      outline-offset: 2px;
+    }
+    @media (hover: hover) {
+      .fluency-next-btn:hover {
+        background: rgba(6, 214, 224, 0.25);
       }
     }
-</style>
+    .toolbar-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--gris-700);
+      background: var(--gris-900);
+      color: var(--gris-200);
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .toolbar-check input {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--turquesa-400);
+    }
+    @media (orientation: landscape) and (max-height: 500px) {
+      #fluencyText { font-size: min(9vw, 15vh) !important; }
+      .fluency-counter { font-size: 1rem; }
+      .fluency-next-btn { min-height: 48px; }
+    }
+  </style>
 </head>
 <body>
-  <h1 class="sr-only">Fluencia Verbal</h1>
+  <h1 class="sr-only">Dime Cosas de...</h1>
   <section class="view-execution">
     <header class="exec-header">
-      <img src="../../../../../assets/logo-negro.webp" alt="KinesisLab" class="exec-header-logo">
-      <h2 style="color: var(--turquesa-400); font-family: var(--font-display); font-size: 1.5rem;">Fluencia Verbal</h2>
+      <img src="../../../../../assets/logo-ludovita-icon.png" alt="Ludovita" class="exec-header-logo">
+      <h2 style="color: var(--turquesa-400); font-family: var(--font-display); font-size: 1.5rem;">Dime Cosas de...</h2>
       <div class="exec-header-actions">
         <button class="btn-info" onclick="document.getElementById('infoModal').classList.add('active')" aria-label="Ayuda"><span class="material-symbols-sharp">help_outline</span></button>
         <button class="btn-secondary" onclick="window.location.href='../../dashboard.html'" aria-label="Volver"><span class="material-symbols-sharp">arrow_back</span></button>
       </div>
     </header>
     <div class="exec-toolbar">
-      <div class="control-group" data-session-hide data-prefix="Tiempo">
-        <select aria-label="Tiempo" name="speed" class="speed-select" onchange="tool.changeSpeed(this.value)">
-          <option value="8000">8s</option>
-          <option value="6000" selected>6s</option>
-          <option value="4000">4s</option>
+      <div class="control-group" data-session-hide data-prefix="Tipo">
+        <select aria-label="Filtro de temas" id="filterSelect" class="speed-select" onchange="tool.changeFilter(this.value)">
+          <option value="todo" selected>Todo</option>
+          <option value="temas">Temas</option>
+          <option value="letras">Letras</option>
         </select>
       </div>
+      <div class="control-group" data-session-hide data-prefix="Ritmo">
+        <select aria-label="Ritmo" name="speed" class="speed-select" onchange="tool.changeSpeed(this.value)">
+          <option value="manual">Sin prisa</option>
+          <option value="30000" selected>Tranquilo (30 s)</option>
+          <option value="20000">C&oacute;modo (20 s)</option>
+        </select>
+      </div>
+      <label class="toolbar-check" data-session-hide>
+        <input type="checkbox" id="voiceToggle" checked onchange="tool.setVoiceEnabled(this.checked)">
+        <span>Voz</span>
+      </label>
       <button id="btnPlayPause" class="btn-primary" onclick="tool.togglePlay()">
         <span id="playIcon" class="material-symbols-sharp">play_arrow</span><span id="playText">INICIAR</span>
       </button>
-      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar sesión">
+      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar partida">
         <span class="material-symbols-sharp">stop</span><span>FINALIZAR</span>
       </button>
     </div>
     <div id="stimulusContainer" class="stimulus-area" style="flex-direction: column; padding: 0;">
-      <p class="stimulus-instruction">Di palabras de la categor&iacute;a · Toca por cada palabra</p>
+      <p class="stimulus-instruction">Di ideas en voz alta y toca la pantalla si quieres ir cont&aacute;ndolas</p>
       <div id="fluencyTapArea" class="fluency-tap-area" onclick="tool.handleTap()">
-        <div id="fluencyText" class="text-huge">---</div>
-        <div id="fluencyCounter" class="fluency-counter">0 palabras</div>
-        <div class="fluency-hint">Toca cualquier punto al decir cada palabra</div>
+        <div id="fluencyText" class="text-huge">Pulsa INICIAR</div>
+        <div id="fluencyCounter" class="fluency-counter">0 ideas</div>
+        <div class="fluency-hint">Toca en la zona central para sumar cada idea</div>
+        <button type="button" id="btnNextTopic" class="fluency-next-btn" style="display: none;" onclick="event.stopPropagation(); tool.runFluency();">
+          <span class="material-symbols-sharp" aria-hidden="true">arrow_forward</span>Siguiente tema
+        </button>
       </div>
     </div>
     <div class="stats-bar" aria-live="polite" role="status">
-      <div class="stat-item"><span id="statRounds" class="stat-value" style="color: white;">0</span><span class="stat-label">Categor&iacute;as</span></div>
-      <div class="stat-item"><span id="statWords" class="stat-value" style="color: var(--turquesa-400);">0</span><span class="stat-label">Palabras</span></div>
-      <div class="stat-item"><span id="statCurrent" class="stat-value" style="color: var(--tulip-tree-400);">0</span><span class="stat-label">Categor&iacute;a actual</span></div>
+      <div class="stat-item"><span id="statRounds" class="stat-value" style="color: white;">0</span><span class="stat-label">Temas</span></div>
+      <div class="stat-item"><span id="statWords" class="stat-value" style="color: var(--turquesa-400);">0</span><span class="stat-label">Ideas</span></div>
+      <div class="stat-item"><span id="statCurrent" class="stat-value" style="color: var(--tulip-tree-400);">0</span><span class="stat-label">Este tema</span></div>
     </div>
   </section>
   <div class="info-modal-overlay" id="infoModal" onclick="if(event.target===this)this.classList.remove('active')">
     <div class="info-modal">
       <div class="info-modal-header">
-        <h3>Fluencia Verbal</h3>
+        <h3>Dime Cosas de...</h3>
         <button class="info-modal-close" onclick="document.getElementById('infoModal').classList.remove('active')" aria-label="Cerrar"><span class="material-symbols-sharp">close</span></button>
       </div>
       <div class="info-modal-body">
         <div class="info-section">
-          <h4><span class="material-symbols-sharp">info</span> Qu&eacute; es</h4>
-          <p>Un ejercicio de <strong>velocidad verbal</strong>. Aparece una categor&iacute;a (animales, frutas, ciudades...) o una letra, y tienes que nombrar el mayor n&uacute;mero de palabras posible en voz alta antes de que cambie.</p>
+          <h4><span class="material-symbols-sharp">info</span> En qu&eacute; consiste</h4>
+          <p>Aparece un tema cotidiano o una letra y vas diciendo ideas en voz alta a tu aire, sin miedo al fallo. Perfecto para jugar en sobremesa o en grupo.</p>
         </div>
         <div class="info-section">
-          <h4><span class="material-symbols-sharp">play_circle</span> C&oacute;mo funciona</h4>
-          <ol>
-            <li>Pulsa <strong>INICIAR</strong>. Aparece una categor&iacute;a o letra.</li>
-            <li>Di en voz alta todas las palabras que se te ocurran, lo m&aacute;s r&aacute;pido posible.</li>
-            <li>Cuando cambie la categor&iacute;a, cambia de tema al instante.</li>
-          </ol>
-        </div>
-        <div class="info-section">
-          <h4><span class="material-symbols-sharp">lightbulb</span> Consejos</h4>
+          <h4><span class="material-symbols-sharp">lightbulb</span> Ideas para disfrutarlo</h4>
           <ul>
-            <li>Las categor&iacute;as (animales, comidas) son m&aacute;s f&aacute;ciles que las letras (palabras con &ldquo;P&rdquo;).</li>
-            <li>Combina con caminata &mdash; hablar mientras caminas es doble tarea cl&aacute;sica.</li>
-            <li>Cuenta cu&aacute;ntas palabras dices en cada ronda para medir tu progreso.</li>
-            <li>En grupo: cada persona a&ntilde;ade una palabra por turno.</li>
-          </ul>
-        </div>
-        <div class="info-section">
-          <h4><span class="material-symbols-sharp">fitness_center</span> Cu&aacute;ndo aplicar</h4>
-          <ul>
-            <li>Como doble tarea cl&aacute;sica: habla mientras caminas o pedaleas.</li>
-            <li>Para entrenar flexibilidad cognitiva (cambiar de tema r&aacute;pido).</li>
-            <li>Para mantener la agilidad verbal.</li>
-            <li>Como calentamiento verbal antes de actividades en equipo.</li>
-          </ul>
-        </div>
-        <div class="info-section">
-          <h4><span class="material-symbols-sharp">sports_gymnastics</span> Ejemplos en sala</h4>
-          <ul>
-            <li><strong>Caminata + fluencia:</strong> camina 5 min nombrando animales o palabras con una letra. La m&aacute;s estudiada de las dobles tareas y predictor de salud cerebral en mayores.</li>
-            <li><strong>Bici est&aacute;tica + fluencia:</strong> pedaleo c&oacute;modo + nombrar sin parar. Habla en voz alta &mdash; obliga a respirar profundo y sostener tono.</li>
-            <li><strong>Sentadilla isom&eacute;trica + fluencia:</strong> aguanta abajo nombrando palabras. Carga muscular + verbal &mdash; reta la respiraci&oacute;n y la concentraci&oacute;n.</li>
-            <li><strong>En grupo, sin repetir:</strong> en c&iacute;rculo. Cada persona dice una palabra de la categor&iacute;a. Si alguien repite, hace 5 burpees. Trabaja atenci&oacute;n al grupo + fluencia.</li>
-            <li><strong>Plancha + fluencia:</strong> mant&eacute;n la plancha mientras nombras. El esfuerzo isom&eacute;trico reta la fluidez verbal.</li>
-            <li><strong>Calentamiento social:</strong> al inicio de la sesi&oacute;n grupal, 2 min de fluencia hablando para activarse mentalmente antes del trabajo f&iacute;sico.</li>
+            <li>Usa <strong>Temas</strong> para conversar sobre cosas cercanas como frutas, pueblos o canciones.</li>
+            <li>Usa <strong>Sin prisa</strong> para pasar al siguiente tema cuando os apetezca con el bot&oacute;n <strong>Siguiente tema</strong>.</li>
+            <li>La opci&oacute;n <strong>Voz</strong> lee cada tema en voz alta para que nadie tenga que mirar la pantalla.</li>
           </ul>
         </div>
       </div>
@@ -161,6 +179,7 @@
   </div>
 
   <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
+  <script src="../../../../../assets/js/tts-bridge.js?v=2.1.0"></script>
   <script src="../../../../../assets/js/cadence-scheduler.js?v=2.0.7"></script>
   <script src="../../../../../assets/js/session-stats.js?v=2.0.10"></script>
   <script src="../../../../../assets/js/session-stats-ui.js?v=2.1.0"></script>

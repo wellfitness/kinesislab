@@ -11,13 +11,14 @@ class SimonTool {
     this.phase = 'idle';
     this.isPlaying = false;
     this.sessionActive = false;
-    this.currentSpeed = 4000;
+    this.stepMs = 520;
     this.direction = 'forward';
     this.hits = 0;
     this.misses = 0;
     this.bestStreak = 0;
     this.round = 0;
     this.audioCtx = null;
+    this.runToken = 0;
   }
 
   getAudioCtx() {
@@ -27,16 +28,20 @@ class SimonTool {
   }
 
   playTone(freq, dur) {
-    const ctx = this.getAudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.frequency.value = freq;
-    gain.gain.value = 0.2;
-    osc.start();
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur / 1000);
-    osc.stop(ctx.currentTime + dur / 1000);
+    try {
+      const ctx = this.getAudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.001, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.16, ctx.currentTime + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur / 1000);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + dur / 1000 + 0.02);
+    } catch (_) {}
   }
 
   togglePlay() {
@@ -45,32 +50,44 @@ class SimonTool {
       this.setFinalizeVisible(true);
       this.isPlaying = true;
       if (window.KinesisSession) KinesisSession.set('running');
-      ScreenWakeLock.request();
+      if (window.ScreenWakeLock) ScreenWakeLock.request();
       this.resetStats();
       if (window.SessionStats) {
-        SessionStats.session.start('simon', { direction: this.direction });
+        SessionStats.session.start('simon', { direction: this.direction, cadence: this.stepMs });
       }
       this.setPlayButton('pause', 'PAUSA');
       this.nextRound();
     } else if (this.isPlaying) {
       this.isPlaying = false;
+      this.runToken++;
       if (window.KinesisSession) KinesisSession.set('paused');
       this.setPlayButton('play_arrow', 'REANUDAR');
-      ScreenWakeLock.release();
+      if (window.ScreenWakeLock) ScreenWakeLock.release();
       this.phase = 'idle';
-      this.setInstruction('Pausado — pulsa REANUDAR');
+      this.setInstruction('En pausa. Pulsa REANUDAR cuando quieras');
       this.setButtonsClickable(false);
     } else {
       this.isPlaying = true;
       if (window.KinesisSession) KinesisSession.set('running');
-      ScreenWakeLock.request();
+      if (window.ScreenWakeLock) ScreenWakeLock.request();
       this.setPlayButton('pause', 'PAUSA');
-      // Si estaba esperando input, continúa; si no, sigue con la siguiente ronda
       if (this.sequence.length === 0) {
         this.nextRound();
-      } else if (this.phase === 'idle' || this.phase === 'showing') {
+      } else {
         this.playSequence();
       }
+    }
+  }
+
+  manualReset() {
+    this.runToken++;
+    this.resetStats();
+    if (this.isPlaying) {
+      this.nextRound();
+    } else {
+      this.phase = 'idle';
+      this.setInstruction('Pulsa INICIAR para empezar desde la ronda 1');
+      this.setButtonsClickable(false);
     }
   }
 
@@ -78,15 +95,14 @@ class SimonTool {
     if (!this.sessionActive) return;
     this.isPlaying = false;
     this.sessionActive = false;
+    this.runToken++;
     if (window.KinesisSession) KinesisSession.set('idle');
     this.phase = 'idle';
-    ScreenWakeLock.release();
+    if (window.ScreenWakeLock) ScreenWakeLock.release();
     this.setButtonsClickable(false);
 
     let result = null;
-    let customFeedback = null;
     if (window.SessionStats) {
-      customFeedback = `Has alcanzado ${this.bestStreak} colores seguidos · ${this.direction === 'reverse' ? 'modo atrás' : 'modo adelante'}`;
       result = SessionStats.session.end({
         maxStreak: this.bestStreak,
         direction: this.direction,
@@ -96,11 +112,11 @@ class SimonTool {
 
     this.setPlayButton('play_arrow', 'INICIAR');
     this.setFinalizeVisible(false);
-    this.setInstruction('Pulsa INICIAR para comenzar');
+    this.setInstruction('Pulsa INICIAR para escuchar y repetir la melodía');
     this.resetStats();
 
     if (result && result.summary && result.summary.total >= 3 && window.SessionStatsUI) {
-      SessionStatsUI.showResults(result.summary, result.comparison, customFeedback ? { customFeedback } : {});
+      SessionStatsUI.showResults(result.summary, result.comparison);
     }
   }
 
@@ -115,24 +131,31 @@ class SimonTool {
   }
 
   changeDirection(val) {
-    this.direction = val;
+    this.direction = val === 'reverse' ? 'reverse' : 'forward';
     if (this.isPlaying || this.sessionActive) {
       this.isPlaying = false;
       this.sessionActive = false;
+      this.runToken++;
       if (window.KinesisSession) KinesisSession.set('idle');
       this.phase = 'idle';
-      ScreenWakeLock.release();
+      if (window.ScreenWakeLock) ScreenWakeLock.release();
       this.setButtonsClickable(false);
       if (window.SessionStats) SessionStats.session.abort();
       this.setPlayButton('play_arrow', 'INICIAR');
       this.setFinalizeVisible(false);
-      this.setInstruction('Pulsa INICIAR para comenzar');
+      this.setInstruction('Pulsa INICIAR para escuchar y repetir la melodía');
       this.resetStats();
     }
   }
 
+  changeSpeed(ms) {
+    const parsed = parseInt(ms, 10);
+    this.stepMs = [750, 520, 360].includes(parsed) ? parsed : 520;
+  }
+
   resetStats() {
     this.sequence = [];
+    this.playerIndex = 0;
     this.hits = 0;
     this.misses = 0;
     this.bestStreak = 0;
@@ -149,31 +172,36 @@ class SimonTool {
   }
 
   async playSequence() {
+    const token = ++this.runToken;
     this.phase = 'showing';
-    this.setInstruction(this.direction === 'reverse'
-      ? 'Observa — luego replícala AL REVÉS'
-      : 'Observa la secuencia...');
+    this.setInstruction(
+      this.direction === 'reverse'
+        ? 'Escucha bien y repítelo atrás'
+        : 'Escucha y observa la melodía...'
+    );
     this.setButtonsClickable(false);
 
-    const flashDuration = Math.max(200, 600 - this.sequence.length * 30);
-    const gap = Math.max(150, 400 - this.sequence.length * 20);
+    const flashDuration = this.stepMs;
+    const gap = Math.round(this.stepMs * 0.45);
 
-    await this.sleep(500);
+    await this.sleep(420);
 
     for (let i = 0; i < this.sequence.length; i++) {
-      if (!this.isPlaying) return;
+      if (!this.isPlaying || token !== this.runToken) return;
       const id = this.sequence[i];
       this.flashButton(id, flashDuration);
       this.playTone(this.colors[id].freq, flashDuration);
       await this.sleep(flashDuration + gap);
     }
 
-    if (!this.isPlaying) return;
+    if (!this.isPlaying || token !== this.runToken) return;
     this.phase = 'input';
     this.playerIndex = 0;
-    this.setInstruction(this.direction === 'reverse'
-      ? 'Tu turno — replica AL REVÉS'
-      : 'Tu turno — replica la secuencia');
+    this.setInstruction(
+      this.direction === 'reverse'
+        ? 'Tu turno, tócalo atrás'
+        : 'Tu turno, repite la melodía'
+    );
     this.setButtonsClickable(true);
   }
 
@@ -187,8 +215,8 @@ class SimonTool {
   handleTap(id) {
     if (this.phase !== 'input' || !this.isPlaying) return;
 
-    this.flashButton(id, 200);
-    this.playTone(this.colors[id].freq, 200);
+    this.flashButton(id, 220);
+    this.playTone(this.colors[id].freq, 220);
 
     const expected = this.expectedIdAt(this.playerIndex);
     if (expected === id) {
@@ -198,22 +226,27 @@ class SimonTool {
         if (this.sequence.length > this.bestStreak) this.bestStreak = this.sequence.length;
         this.updateStats();
         this.recordTrial({ span: this.sequence.length, correct: true });
-        this.setInstruction('Correcto');
+        this.setInstruction('¡Muy bien! Añadimos una nota');
         this.setButtonsClickable(false);
-        setTimeout(() => this.nextRound(), 1000);
+        const token = this.runToken;
+        setTimeout(() => {
+          if (this.isPlaying && token === this.runToken) this.nextRound();
+        }, 1000);
       }
     } else {
       this.misses++;
       this.updateStats();
       this.recordTrial({ span: this.sequence.length, correct: false });
-      if (navigator.vibrate) navigator.vibrate(200);
-      this.setInstruction('Error — secuencia reiniciada');
+      this.setInstruction('¡Casi! Repetimos esta misma ronda');
       this.setButtonsClickable(false);
       this.flashError(id);
-      const correctId = expected;
-      this.sequence = [];
-      setTimeout(() => this.highlightCorrect(correctId), 400);
-      setTimeout(() => this.nextRound(), 1800);
+      const token = this.runToken;
+      setTimeout(() => {
+        if (this.isPlaying && token === this.runToken) this.highlightCorrect(expected);
+      }, 380);
+      setTimeout(() => {
+        if (this.isPlaying && token === this.runToken) this.playSequence();
+      }, 1500);
     }
   }
 
@@ -225,20 +258,23 @@ class SimonTool {
 
   flashButton(id, duration) {
     const btn = document.getElementById('simon-' + id);
+    if (!btn) return;
     btn.classList.add('lit');
     setTimeout(() => btn.classList.remove('lit'), duration);
   }
 
   flashError(id) {
     const btn = document.getElementById('simon-' + id);
+    if (!btn) return;
     btn.classList.add('error');
-    setTimeout(() => btn.classList.remove('error'), 400);
+    setTimeout(() => btn.classList.remove('error'), 420);
   }
 
   highlightCorrect(id) {
     const btn = document.getElementById('simon-' + id);
+    if (!btn) return;
     btn.classList.add('lit');
-    setTimeout(() => btn.classList.remove('lit'), 800);
+    setTimeout(() => btn.classList.remove('lit'), 750);
   }
 
   setInstruction(text) {
@@ -247,7 +283,8 @@ class SimonTool {
 
   setButtonsClickable(clickable) {
     for (let i = 0; i < 4; i++) {
-      document.getElementById('simon-' + i).style.pointerEvents = clickable ? 'auto' : 'none';
+      const btn = document.getElementById('simon-' + i);
+      if (btn) btn.disabled = !clickable;
     }
   }
 
@@ -265,15 +302,13 @@ class SimonTool {
 
 const tool = new SimonTool();
 
-// Recordar la última configuración de la herramienta.
 if (window.KinesisConfig) {
   KinesisConfig.bind('simon', [
-    { key: 'sentido', selector: '#directionSelect' }
+    { key: 'sentido', selector: '#directionSelect' },
+    { key: 'ritmo', selector: '#speedSelect' }
   ]);
 }
 
-// Al salir de la app (una llamada, una notificación) la sesión se pausa sola.
-// El ensayo en curso se descarta sin contar como omisión ni como error.
 if (window.KinesisSession) {
   KinesisSession.onAutoPause(() => {
     if (tool.isPlaying) tool.togglePlay();
@@ -283,7 +318,7 @@ if (window.KinesisSession) {
 if (window.SessionStatsUI) {
   SessionStatsUI.init({
     toolId: 'simon',
-    toolName: 'Simon Dice',
+    toolName: 'Simon Musical',
     primaryMetric: 'accuracy',
     onRepeat: () => tool.togglePlay(),
     onClose: () => {}

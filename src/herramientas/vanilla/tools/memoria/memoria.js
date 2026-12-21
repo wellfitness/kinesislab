@@ -1,33 +1,44 @@
 class MemoriaTool {
   constructor() {
     this.levels = {
-      easy:   { pairs: 3, cols: 3, rows: 2 },
+      easy: { pairs: 3, cols: 3, rows: 2 },
       medium: { pairs: 6, cols: 4, rows: 3 },
-      hard:   { pairs: 10, cols: 5, rows: 4 }
+      hard: { pairs: 10, cols: 5, rows: 4 }
     };
-    this.allIcons = [
-      { icon: 'favorite', color: '#e11d48' },
-      { icon: 'home', color: '#3b82f6' },
-      { icon: 'star', color: '#eab308' },
-      { icon: 'pets', color: '#10b981' },
-      { icon: 'local_cafe', color: '#8b5cf6' },
-      { icon: 'restaurant', color: '#f97316' },
-      { icon: 'directions_car', color: '#06b6d4' },
-      { icon: 'flight', color: '#64748b' },
-      { icon: 'beach_access', color: '#eab308' },
-      { icon: 'sports_soccer', color: '#10b981' },
-      { icon: 'music_note', color: '#e11d48' },
-      { icon: 'phone', color: '#3b82f6' },
-      { icon: 'mail', color: '#f97316' },
-      { icon: 'cake', color: '#ec4899' },
-      { icon: 'shopping_cart', color: '#8b5cf6' },
-      { icon: 'wb_sunny', color: '#eab308' },
-      { icon: 'cloud', color: '#94a3b8' },
-      { icon: 'local_florist', color: '#10b981' },
-      { icon: 'emoji_objects', color: '#eab308' },
-      { icon: 'anchor', color: '#06b6d4' }
-    ];
+    this.decks = {
+      cotidiano: [
+        { icon: 'home', color: '#60a5fa' },
+        { icon: 'local_cafe', color: '#c084fc' },
+        { icon: 'restaurant', color: '#fb923c' },
+        { icon: 'directions_car', color: '#22d3ee' },
+        { icon: 'music_note', color: '#f472b6' },
+        { icon: 'phone', color: '#60a5fa' },
+        { icon: 'mail', color: '#fb923c' },
+        { icon: 'cake', color: '#f472b6' },
+        { icon: 'shopping_cart', color: '#c084fc' },
+        { icon: 'key', color: '#facc15' },
+        { icon: 'menu_book', color: '#34d399' },
+        { icon: 'chair', color: '#94a3b8' }
+      ],
+      naturaleza: [
+        { icon: 'pets', color: '#34d399' },
+        { icon: 'wb_sunny', color: '#facc15' },
+        { icon: 'cloud', color: '#94a3b8' },
+        { icon: 'local_florist', color: '#f472b6' },
+        { icon: 'eco', color: '#34d399' },
+        { icon: 'park', color: '#4ade80' },
+        { icon: 'water_drop', color: '#38bdf8' },
+        { icon: 'dark_mode', color: '#c084fc' },
+        { icon: 'landscape', color: '#fb923c' },
+        { icon: 'cruelty_free', color: '#f472b6' },
+        { icon: 'umbrella', color: '#60a5fa' },
+        { icon: 'beach_access', color: '#facc15' }
+      ]
+    };
     this.currentLevel = 'easy';
+    this.playerCount = 1;
+    this.currentPlayer = 1;
+    this.deckKey = 'todo';
     this.cards = [];
     this.flipped = [];
     this.matched = 0;
@@ -42,9 +53,39 @@ class MemoriaTool {
     this.firstFlipTime = 0;
   }
 
+  getDeckPool() {
+    if (this.deckKey === 'cotidiano') return this.decks.cotidiano.slice();
+    if (this.deckKey === 'naturaleza') return this.decks.naturaleza.slice();
+    return [...this.decks.cotidiano, ...this.decks.naturaleza];
+  }
+
   changeLevel(level) {
-    this.currentLevel = level;
+    this.currentLevel = this.levels[level] ? level : 'easy';
     this.reset();
+  }
+
+  changePlayers(val) {
+    const n = parseInt(val, 10);
+    this.playerCount = [1, 2, 3, 4].includes(n) ? n : 1;
+    this.currentPlayer = 1;
+    this.updateTurnBanner();
+  }
+
+  changeDeck(val) {
+    this.deckKey = ['todo', 'cotidiano', 'naturaleza'].includes(val) ? val : 'todo';
+    this.reset();
+  }
+
+  updateTurnBanner() {
+    const banner = document.getElementById('turnBanner');
+    const text = document.getElementById('turnBannerText');
+    if (!banner || !text) return;
+    if (this.playerCount > 1) {
+      banner.style.display = 'inline-flex';
+      text.textContent = `Turno de Jugador ${this.currentPlayer}`;
+    } else {
+      banner.style.display = 'none';
+    }
   }
 
   reset() {
@@ -53,6 +94,7 @@ class MemoriaTool {
     this.elapsed = 0;
     this.attempts = 0;
     this.matched = 0;
+    this.currentPlayer = 1;
     this.flipped = [];
     this.locked = false;
     this.gameStarted = false;
@@ -62,8 +104,9 @@ class MemoriaTool {
     this.sessionActive = false;
     if (window.KinesisSession) KinesisSession.set('idle');
     this.setFinalizeVisible(false);
-    ScreenWakeLock.release();
+    if (window.ScreenWakeLock) ScreenWakeLock.release();
     this.updateStats();
+    this.updateTurnBanner();
     this.buildBoard();
   }
 
@@ -76,10 +119,12 @@ class MemoriaTool {
     if (window.SessionStats) {
       SessionStats.session.start('memoria', {
         level: this.currentLevel,
+        deck: this.deckKey,
+        players: this.playerCount,
         totalPairs: this.totalPairs
       });
     }
-    ScreenWakeLock.request();
+    if (window.ScreenWakeLock) ScreenWakeLock.request();
     this.startTime = performance.now();
     this.timer = setInterval(() => {
       this.elapsed = Math.floor((performance.now() - this.startTime) / 1000);
@@ -94,24 +139,20 @@ class MemoriaTool {
     this.gameStarted = false;
     this.sessionActive = false;
     if (window.KinesisSession) KinesisSession.set('idle');
-    ScreenWakeLock.release();
+    if (window.ScreenWakeLock) ScreenWakeLock.release();
     this.setFinalizeVisible(false);
 
     let result = null;
-    let customFeedback = null;
     if (window.SessionStats) {
-      const efficiency = this.attempts > 0 ? (this.matched / this.attempts * 100).toFixed(0) : 0;
-      customFeedback = `${this.matched}/${this.totalPairs} parejas en ${this.attempts} intentos · eficiencia ${efficiency}%`;
       result = SessionStats.session.end({
         matched: this.matched,
         totalPairs: this.totalPairs,
-        efficiency: efficiency,
         minTrials: 3
       });
     }
 
     if (result && result.summary && result.summary.total >= 3 && window.SessionStatsUI) {
-      SessionStatsUI.showResults(result.summary, result.comparison, customFeedback ? { customFeedback } : {});
+      SessionStatsUI.showResults(result.summary, result.comparison);
     }
   }
 
@@ -124,9 +165,10 @@ class MemoriaTool {
     const config = this.levels[this.currentLevel];
     this.totalPairs = config.pairs;
     const grid = document.getElementById('memoriaGrid');
+    if (!grid) return;
     grid.style.gridTemplateColumns = 'repeat(' + config.cols + ', 1fr)';
 
-    const selected = this.shuffle(this.allIcons.slice()).slice(0, config.pairs);
+    const selected = this.shuffle(this.getDeckPool()).slice(0, config.pairs);
     const deck = this.shuffle([...selected, ...selected].map((item, i) => ({
       id: i,
       icon: item.icon,
@@ -139,17 +181,19 @@ class MemoriaTool {
     grid.innerHTML = '';
 
     deck.forEach((card, idx) => {
-      const el = document.createElement('div');
+      const el = document.createElement('button');
+      el.type = 'button';
       el.className = 'memoria-card';
       el.id = 'mcard-' + idx;
+      el.setAttribute('aria-label', 'Carta ' + (idx + 1));
       el.onclick = () => this.flipCard(idx);
       el.innerHTML =
         '<div class="card-inner">' +
           '<div class="card-front">' +
-            '<span class="material-symbols-sharp memoria-icon memoria-icon--hint">help_outline</span>' +
+            '<span class="material-symbols-sharp memoria-icon memoria-icon--hint" aria-hidden="true">help_outline</span>' +
           '</div>' +
           '<div class="card-back">' +
-            '<span class="material-symbols-sharp memoria-icon memoria-icon--' + this.currentLevel + '" style="color: ' + card.color + ';">' + card.icon + '</span>' +
+            '<span class="material-symbols-sharp memoria-icon memoria-icon--' + this.currentLevel + '" style="color: ' + card.color + ';" aria-hidden="true">' + card.icon + '</span>' +
           '</div>' +
         '</div>';
       grid.appendChild(el);
@@ -159,12 +203,13 @@ class MemoriaTool {
   flipCard(idx) {
     if (!this.gameStarted || this.locked) return;
     const card = this.cards[idx];
-    if (card.isFlipped || card.isMatched) return;
+    if (!card || card.isFlipped || card.isMatched) return;
     if (this.flipped.length >= 2) return;
 
     card.isFlipped = true;
     this.flipped.push(idx);
-    document.getElementById('mcard-' + idx).classList.add('flipped');
+    const el = document.getElementById('mcard-' + idx);
+    if (el) el.classList.add('flipped');
 
     if (this.flipped.length === 1) {
       this.firstFlipTime = performance.now();
@@ -198,12 +243,13 @@ class MemoriaTool {
       this.matched++;
 
       setTimeout(() => {
-        document.getElementById('mcard-' + a).classList.add('matched');
-        document.getElementById('mcard-' + b).classList.add('matched');
+        const elA = document.getElementById('mcard-' + a);
+        const elB = document.getElementById('mcard-' + b);
+        if (elA) elA.classList.add('matched');
+        if (elB) elB.classList.add('matched');
         this.flipped = [];
         this.locked = false;
         this.updateStats();
-
         if (this.matched === this.totalPairs) {
           this.gameWon();
         }
@@ -212,17 +258,22 @@ class MemoriaTool {
       setTimeout(() => {
         cardA.isFlipped = false;
         cardB.isFlipped = false;
-        document.getElementById('mcard-' + a).classList.remove('flipped');
-        document.getElementById('mcard-' + b).classList.remove('flipped');
+        const elA = document.getElementById('mcard-' + a);
+        const elB = document.getElementById('mcard-' + b);
+        if (elA) elA.classList.remove('flipped');
+        if (elB) elB.classList.remove('flipped');
         this.flipped = [];
         this.locked = false;
+        if (this.playerCount > 1) {
+          this.currentPlayer = (this.currentPlayer % this.playerCount) + 1;
+          this.updateTurnBanner();
+        }
         this.updateStats();
       }, 900);
     }
   }
 
   gameWon() {
-    // Auto-finalize cuando se completa todo el tablero
     this.finalize();
   }
 
@@ -250,18 +301,18 @@ class MemoriaTool {
 const tool = new MemoriaTool();
 document.addEventListener('DOMContentLoaded', () => tool.buildBoard());
 
-// Recordar la última configuración de la herramienta. Va después de
-// buildBoard porque el nivel reinicia el tablero.
 if (window.KinesisConfig) {
   KinesisConfig.bind('memoria', [
-    { key: 'nivel', selector: 'select[name="level"]' }
+    { key: 'nivel', selector: 'select[name="level"]' },
+    { key: 'jugadores', selector: '#playersSelect' },
+    { key: 'baraja', selector: '#deckSelect' }
   ]);
 }
 
 if (window.SessionStatsUI) {
   SessionStatsUI.init({
     toolId: 'memoria',
-    toolName: 'Memoria Visual',
+    toolName: 'Parejas',
     primaryMetric: 'accuracy',
     onRepeat: () => tool.start(),
     onClose: () => tool.reset()
