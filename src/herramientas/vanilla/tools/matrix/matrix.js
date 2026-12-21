@@ -56,18 +56,24 @@ class MatrixTool {
     } catch (_) {}
   }
 
-  buildGrid() {
+  updateGridLayout() {
     const grid = document.getElementById('matrixGrid');
     if (!grid) return;
     grid.style.gridTemplateColumns = 'repeat(' + this.gridSize + ', minmax(44px, 1fr))';
 
     const isLandscapeCompact = window.innerHeight <= 500 && window.innerWidth > window.innerHeight;
-    const gapPx = isLandscapeCompact ? 2 : (window.innerWidth >= 768 ? 12 : 6);
-    const maxCap = window.innerWidth >= 768 ? (window.innerHeight >= 1000 ? 640 : 480) : 520;
-    const minNeeded = this.gridSize * 44 + (this.gridSize - 1) * gapPx + (isLandscapeCompact ? 6 : 16);
+    const gapPx = isLandscapeCompact ? 0 : (window.innerWidth >= 768 ? 12 : 6);
+    const maxCap = window.innerWidth >= 768 ? (window.innerHeight >= 1000 ? 640 : 540) : 520;
+    const minNeeded = this.gridSize * 44 + (this.gridSize - 1) * gapPx + (isLandscapeCompact ? 0 : 16);
     const maxAvail = Math.max(minNeeded, Math.min(window.innerWidth - 24, window.innerHeight * 0.6, maxCap));
     grid.style.width = isLandscapeCompact ? 'auto' : (Math.min(maxAvail, maxCap) + 'px');
     grid.style.gap = gapPx + 'px';
+  }
+
+  buildGrid() {
+    const grid = document.getElementById('matrixGrid');
+    if (!grid) return;
+    this.updateGridLayout();
 
     grid.innerHTML = '';
     for (let i = 0; i < this.totalCells; i++) {
@@ -451,6 +457,7 @@ if (window.KinesisSession) {
   });
 }
 document.addEventListener('DOMContentLoaded', () => tool.buildGrid());
+window.addEventListener('resize', () => tool.updateGridLayout());
 
 if (window.KinesisConfig) {
   KinesisConfig.bind('matrix', [
