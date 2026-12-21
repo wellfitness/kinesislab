@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#00bec8">
+  <link rel="manifest" href="../../../../../manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../../assets/favicon-32x32.png?v=5">
+  <link rel="apple-touch-icon" href="../../../../../assets/apple-touch-icon.png?v=5">
+  <title>El Sem&aacute;foro de la Mesa · Ludovita</title>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Righteous&family=ABeeZee&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.1.0">
+  <style>
+    .semaforo-banner {
+      min-height: 2.2rem;
+      font-family: var(--font-display);
+      font-size: clamp(1.1rem, 3.5vw, 1.5rem);
+      color: var(--tulip-tree-300);
+      text-align: center;
+      padding: 4px 10px;
+    }
+    .semaforo-grid {
+      flex: 1;
+      width: 100%;
+      display: grid;
+      gap: 10px;
+      padding: 6px;
+      min-height: 0;
+    }
+    .semaforo-grid--2 { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+    .semaforo-grid--3 { grid-template-columns: 1fr 1fr; }
+    .semaforo-grid--3 .semaforo-zone:last-child { grid-column: 1 / -1; }
+    .semaforo-grid--4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+    @media (min-width: 720px) {
+      .semaforo-grid--2 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
+    }
+    .semaforo-zone {
+      position: relative;
+      border-radius: 20px;
+      border: 3px solid rgba(255,255,255,0.2);
+      background: var(--gris-800);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      gap: 8px;
+      min-height: 110px;
+      transition: transform 150ms, border-color 150ms, background 150ms, box-shadow 150ms;
+    }
+    .semaforo-zone.is-lit {
+      transform: scale(1.02);
+      border-color: white;
+      box-shadow: 0 0 28px rgba(255,255,255,0.35);
+    }
+    .semaforo-tap {
+      width: 100%;
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: white;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      min-height: 64px;
+      border-radius: 14px;
+    }
+    .semaforo-tap .material-symbols-sharp {
+      font-size: clamp(2.4rem, 9vmin, 4rem);
+    }
+    .semaforo-tap:focus-visible {
+      outline: 3px solid white;
+      outline-offset: 2px;
+    }
+    .semaforo-time-btn {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.3);
+      background: rgba(17, 24, 39, 0.55);
+      color: var(--gris-100);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .semaforo-time-btn:focus-visible {
+      outline: 2px solid var(--turquesa-400);
+      outline-offset: 2px;
+    }
+    @media (hover: hover) {
+      .semaforo-time-btn:hover { background: rgba(17, 24, 39, 0.82); }
+    }
+    .zone-0.is-lit { background: var(--turquesa-700); }
+    .zone-1.is-lit { background: #b45309; }
+    .zone-2.is-lit { background: #be1238; }
+    .zone-3.is-lit { background: #1d4ed8; }
+    .toolbar-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--gris-700);
+      background: var(--gris-900);
+      color: var(--gris-200);
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .toolbar-check input {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--turquesa-400);
+    }
+  </style>
+</head>
+<body>
+  <h1 class="sr-only">El Sem&aacute;foro de la Mesa</h1>
+  <section class="view-execution">
+    <header class="exec-header">
+      <img src="../../../../../assets/logo-ludovita-icon.png" alt="Ludovita" class="exec-header-logo">
+      <h2 style="color: var(--turquesa-400); font-family: var(--font-display); font-size: 1.5rem;">El Sem&aacute;foro de la Mesa</h2>
+      <div class="exec-header-actions">
+        <button class="btn-info" onclick="document.getElementById('infoModal').classList.add('active')" aria-label="Ayuda"><span class="material-symbols-sharp">help_outline</span></button>
+        <button class="btn-secondary" onclick="window.location.href='../../dashboard.html'" aria-label="Volver"><span class="material-symbols-sharp">arrow_back</span></button>
+      </div>
+    </header>
+    <div class="exec-toolbar">
+      <div class="control-group" data-session-hide data-prefix="Personas">
+        <select aria-label="Participantes" id="playersSelect" class="speed-select" onchange="tool.changePlayers(this.value)">
+          <option value="2" selected>2 zonas</option>
+          <option value="3">3 zonas</option>
+          <option value="4">4 zonas</option>
+        </select>
+      </div>
+      <div class="control-group" data-session-hide data-prefix="Ritmo">
+        <select aria-label="Ritmo" id="speedSelect" class="speed-select" onchange="tool.changeSpeed(this.value)">
+          <option value="4000">Tranquilo (4 s)</option>
+          <option value="2800" selected>C&oacute;modo (2,8 s)</option>
+          <option value="1800">Vivo (1,8 s)</option>
+        </select>
+      </div>
+      <label class="toolbar-check" data-session-hide>
+        <input type="checkbox" id="voiceToggle" checked onchange="tool.setVoiceEnabled(this.checked)">
+        <span>Voz</span>
+      </label>
+      <button id="btnPlayPause" class="btn-primary" onclick="tool.togglePlay()">
+        <span id="playIcon" class="material-symbols-sharp">play_arrow</span><span id="playText">INICIAR</span>
+      </button>
+      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar partida">
+        <span class="material-symbols-sharp">stop</span><span>FINALIZAR</span>
+      </button>
+    </div>
+
+    <div id="stimulusContainer" class="stimulus-area" style="flex-direction: column; padding: 6px;">
+      <p id="semaforoBanner" class="semaforo-banner">Cada persona cuida su esquina y sum&aacute;is armon&iacute;a juntos</p>
+      <div id="semaforoGrid" class="semaforo-grid semaforo-grid--2"></div>
+    </div>
+
+    <div class="stats-bar" aria-live="polite" role="status">
+      <div class="stat-item"><span id="statHarmony" class="stat-value" style="color: var(--turquesa-400);">0</span><span class="stat-label">Armon&iacute;a del grupo</span></div>
+      <div class="stat-item"><span id="statRounds" class="stat-value" style="color: white;">0</span><span class="stat-label">Rondas</span></div>
+    </div>
+  </section>
+
+  <div class="info-modal-overlay" id="infoModal" onclick="if(event.target===this)this.classList.remove('active')">
+    <div class="info-modal">
+      <div class="info-modal-header">
+        <h3>El Sem&aacute;foro de la Mesa</h3>
+        <button class="info-modal-close" onclick="document.getElementById('infoModal').classList.remove('active')" aria-label="Cerrar"><span class="material-symbols-sharp">close</span></button>
+      </div>
+      <div class="info-modal-body">
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp">info</span> En qu&eacute; consiste</h4>
+          <p>La pantalla se divide en 2, 3 o 4 esquinas. Cuando se ilumina la tuya, la tocas. Cada 3 o 4 rondas se encienden <strong>dos esquinas a la vez</strong> para hacer un gesto de conexi&oacute;n juntos.</p>
+        </div>
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp">lightbulb</span> A tu ritmo</h4>
+          <p>En cada esquina hay un bot&oacute;n discreto <strong>+Tiempo</strong> que a&ntilde;ade un segundo y medio silencioso para que todo el mundo juegue c&oacute;modo, sin eliminaciones ni pitidos bruscos.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
+  <script src="../../../../../assets/js/tts-bridge.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/session-stats.js?v=2.0.10"></script>
+  <script src="../../../../../assets/js/session-stats-ui.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/tool-config.js?v=2.1.0"></script>
+  <script src="semaforo-mesa.js?v=2.1.0"></script>
+</body>
+</html>
