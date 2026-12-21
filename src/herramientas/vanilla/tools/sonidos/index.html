@@ -7,20 +7,20 @@
   <link rel="manifest" href="../../../../../manifest.json">
   <link rel="icon" type="image/png" sizes="32x32" href="../../../../../assets/favicon-32x32.png?v=5">
   <link rel="apple-touch-icon" href="../../../../../assets/apple-touch-icon.png?v=5">
-  <title>Sonidos — KinesisLab</title>
+  <title>Escucha y Act&uacute;a · Ludovita</title>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Righteous&family=ABeeZee&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../css/tool-base.css?v=2.1.0">
   <style>
     .sonidos-action {
       font-family: var(--font-display);
-      font-size: clamp(2.5rem, 14vw, 4.5rem);
+      font-size: clamp(2.2rem, 12vw, 4.2rem);
       line-height: 1.05;
-      letter-spacing: 4px;
+      letter-spacing: 3px;
       color: var(--tulip-tree-400);
-      margin-top: var(--space-2);
-      transition: opacity 400ms ease;
-      min-height: 3.5rem;
+      margin-top: var(--space-1);
+      transition: opacity 300ms ease;
+      min-height: 3rem;
       max-width: 100%;
       padding: 0 var(--space-2);
       text-align: center;
@@ -31,6 +31,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      gap: var(--space-2);
       padding: var(--space-2);
     }
     .sonidos-main {
@@ -41,6 +42,39 @@
       justify-content: center;
       width: 100%;
       min-height: 0;
+      gap: var(--space-1);
+    }
+    .sound-preview-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 640px;
+    }
+    .preview-btn {
+      min-height: 48px;
+      padding: 6px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--gris-600);
+      background: var(--gris-800);
+      color: white;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .preview-btn:focus-visible {
+      outline: 2px solid var(--turquesa-400);
+      outline-offset: 2px;
+    }
+    @media (hover: hover) {
+      .preview-btn:hover {
+        border-color: var(--turquesa-400);
+        background: var(--gris-700);
+      }
     }
     .legend-panel {
       display: flex;
@@ -48,13 +82,11 @@
       gap: 8px;
       margin-top: auto;
       padding: var(--space-2);
-      /* Fondo opaco: el rótulo de cada sonido se lee igual sobre el
-         estímulo que esté sonando. */
       background: var(--gris-900);
       border: 1px solid var(--gris-500);
       border-radius: 12px;
       width: 100%;
-      max-width: 320px;
+      max-width: 340px;
     }
     .legend-item {
       display: flex;
@@ -64,10 +96,17 @@
     }
     .legend-sound {
       font-family: var(--font-display);
-      font-size: 0.9rem;
-      color: var(--gris-300);
-      min-width: 60px;
-      text-align: right;
+      font-size: 0.85rem;
+      color: var(--gris-200);
+      min-width: 104px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+    .legend-sound .material-symbols-sharp {
+      font-size: 18px;
+      color: var(--turquesa-400);
     }
     .legend-arrow {
       color: var(--gris-400);
@@ -82,49 +121,162 @@
       font-size: 1rem;
       min-height: 44px;
       padding: 4px 8px;
-      width: 132px;
+      width: 138px;
       text-align: center;
       text-transform: uppercase;
     }
-    .legend-action:focus {
+    .legend-action:focus-visible {
       border-color: var(--turquesa-400);
-      outline: none;
+      outline: 2px solid var(--turquesa-400);
+      outline-offset: 2px;
+    }
+    .ident-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      max-width: 640px;
+    }
+    .ident-prompt {
+      font-family: var(--font-display);
+      font-size: clamp(1.2rem, 3.8vw, 1.8rem);
+      color: var(--turquesa-200);
+      text-align: center;
+      min-height: 2.2rem;
+    }
+    .ident-feedback {
+      font-size: 1.05rem;
+      color: var(--tulip-tree-300);
+      text-align: center;
+      min-height: 1.5rem;
+    }
+    .ident-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+    .ident-choice-btn {
+      min-height: 82px;
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 2px solid var(--gris-600);
+      background: var(--gris-800);
+      color: white;
+      font-family: var(--font-display);
+      font-size: clamp(0.95rem, 2.8vw, 1.25rem);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .ident-choice-btn .material-symbols-sharp {
+      font-size: 2rem;
+      color: var(--turquesa-400);
+    }
+    .ident-choice-btn:focus-visible {
+      outline: 3px solid var(--turquesa-400);
+      outline-offset: 2px;
+    }
+    @media (hover: hover) {
+      .ident-choice-btn:hover {
+        border-color: var(--turquesa-400);
+        background: var(--gris-700);
+      }
+    }
+    .ident-choice-btn.is-correct {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.2);
+    }
+    .ident-choice-btn.is-try-again {
+      border-color: var(--tulip-tree-400);
+      background: rgba(234, 179, 8, 0.16);
+    }
+    .ident-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .ident-aux-btn {
+      min-height: 48px;
+      padding: 0 18px;
+      border-radius: 12px;
+      border: 1px solid var(--turquesa-500);
+      background: rgba(6, 214, 224, 0.12);
+      color: var(--turquesa-100);
+      font-family: var(--font-display);
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .ident-aux-btn:focus-visible {
+      outline: 2px solid var(--turquesa-400);
+      outline-offset: 2px;
+    }
+    @media (hover: hover) {
+      .ident-aux-btn:hover {
+        background: rgba(6, 214, 224, 0.22);
+      }
+    }
+    .toolbar-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--gris-700);
+      background: var(--gris-900);
+      color: var(--gris-200);
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .toolbar-check input {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--turquesa-400);
     }
     @media (max-width: 480px) {
-      .sonidos-action { font-size: clamp(1.75rem, 11vw, 3.5rem); letter-spacing: 0.03em; }
+      .sonidos-action { font-size: clamp(1.75rem, 11vw, 3.2rem); letter-spacing: 0.03em; }
+      .ident-buttons { gap: 8px; }
+      .ident-choice-btn { min-height: 76px; font-size: 0.9rem; }
     }
-
     @media (min-width: 1280px) {
-      #sonidosIcon { font-size: clamp(10rem, 18vmin, 16rem) !important; }
-      .sonidos-action { font-size: clamp(4.5rem, 8vw, 6.5rem); letter-spacing: 6px; }
-      .legend-panel { max-width: 400px; padding: var(--space-3); gap: 12px; }
-      .legend-sound { font-size: 1.1rem; min-width: 100px; }
-      .legend-action { font-size: 1.05rem; width: 170px; padding: 8px 12px; }
-      .legend-arrow { font-size: 1.4rem; }
+      #sonidosIcon { font-size: clamp(9rem, 16vmin, 14rem) !important; }
+      .sonidos-action { font-size: clamp(4rem, 7vw, 6rem); letter-spacing: 5px; }
+      .legend-panel { max-width: 420px; padding: var(--space-3); gap: 12px; }
+      .legend-sound { font-size: 1.05rem; min-width: 132px; }
+      .legend-action { font-size: 1.05rem; width: 180px; padding: 8px 12px; }
     }
-
-    /* Móvil en horizontal: la leyenda estaba en el centro del área de
-       estímulo y el estímulo se quedaba sin sitio. Ahora la leyenda ocupa
-       una columna propia a la izquierda y el estímulo, la de la derecha. */
     @media (orientation: landscape) and (max-height: 500px) {
       .stimulus-area {
-        --h-legend-col: 244px;
+        --h-legend-col: 240px;
         flex-direction: row;
         align-items: center;
         justify-content: center;
         padding: 0;
+        gap: 0;
       }
       .sonidos-main {
         flex: 1 1 auto;
         min-width: 0;
+        padding: 0 8px;
       }
-      #sonidosIcon { font-size: clamp(2.5rem, 11vw, 5rem) !important; }
-      #sonidosText { font-size: clamp(1.25rem, 5vw, 2rem) !important; }
+      #sonidosIcon { font-size: clamp(2.2rem, 9vw, 4rem) !important; }
+      #sonidosText { font-size: clamp(1.1rem, 4.5vw, 1.8rem) !important; }
       .sonidos-action {
-        /* La letra se ajusta al ancho que deja la leyenda, para que la
-           palabra quepa en la columna del estímulo. */
-        font-size: clamp(1.75rem, min(8vw, calc((100vw - var(--h-legend-col) - 16px) * 0.13)), 3rem);
-        letter-spacing: 2px;
+        font-size: clamp(1.2rem, min(5.5vw, calc((100vw - var(--h-legend-col) - 24px) * 0.085)), 2.2rem);
+        letter-spacing: 0.5px;
+        overflow-wrap: break-word;
+        white-space: normal;
+        padding: 0 4px;
+        max-width: 100%;
       }
       .legend-panel {
         order: -1;
@@ -134,108 +286,158 @@
         padding: var(--space-1);
         gap: 4px;
       }
-      .legend-sound { min-width: 70px; }
+      .legend-sound { min-width: 90px; font-size: 0.72rem; }
       .legend-action {
-        width: 118px;
+        width: 112px;
         min-height: 44px;
-        padding: 4px 6px;
+        padding: 4px 4px;
+        font-size: 0.9rem;
+      }
+      .sound-preview-bar {
+        display: none;
       }
     }
-</style>
+  </style>
 </head>
 <body>
-  <h1 class="sr-only">Sonidos Audiomotores</h1>
+  <h1 class="sr-only">Escucha y Act&uacute;a</h1>
   <section class="view-execution">
     <header class="exec-header">
-      <img src="../../../../../assets/logo-negro.webp" alt="KinesisLab" class="exec-header-logo">
-      <h2 style="color: var(--turquesa-400); font-family: var(--font-display); font-size: 1.5rem;">Sonidos Audiomotores</h2>
+      <img src="../../../../../assets/logo-ludovita-icon.png" alt="Ludovita" class="exec-header-logo">
+      <h2 style="color: var(--turquesa-400); font-family: var(--font-display); font-size: 1.5rem;">Escucha y Act&uacute;a</h2>
       <div class="exec-header-actions">
         <button class="btn-info" onclick="document.getElementById('infoModal').classList.add('active')" aria-label="Ayuda"><span class="material-symbols-sharp">help_outline</span></button>
         <button class="btn-secondary" onclick="window.location.href='../../dashboard.html'" aria-label="Volver"><span class="material-symbols-sharp">arrow_back</span></button>
       </div>
     </header>
     <div class="exec-toolbar">
-      <div class="control-group" data-session-hide data-prefix="Tiempo">
-        <select aria-label="Tiempo" name="speed" class="speed-select" onchange="tool.changeSpeed(this.value)">
-          <option value="4000">4s</option>
-          <option value="3000" selected>3s</option>
-          <option value="2000">2s</option>
+      <div class="control-group" data-session-hide data-prefix="Modo">
+        <select aria-label="Modo" id="modeSelect" class="speed-select" onchange="tool.changeMode(this.value)">
+          <option value="gestos" selected>O&iacute;do y gesto</option>
+          <option value="identifica">&iquest;Qu&eacute; ha sonado?</option>
         </select>
       </div>
-      <button id="btnJitter" data-session-hide class="btn-jitter" onclick="tool.toggleJitter()" aria-label="Cadencia variable" title="Cadencia variable (intervalos impredecibles)">
-        <span class="material-symbols-sharp">shuffle</span><span>Variable</span>
-      </button>
+      <div id="presetGroup" class="control-group" data-session-hide data-prefix="Gestos">
+        <select aria-label="Gestos" id="presetSelect" class="speed-select" onchange="tool.applyPreset(this.value)">
+          <option value="sentado" selected>Sentado en mesa</option>
+          <option value="pie">De pie suave</option>
+        </select>
+      </div>
+      <div id="speedGroup" class="control-group" data-session-hide data-prefix="Ritmo">
+        <select aria-label="Ritmo" name="speed" class="speed-select" onchange="tool.changeSpeed(this.value)">
+          <option value="4500">Tranquilo (4,5 s)</option>
+          <option value="3200" selected>C&oacute;modo (3,2 s)</option>
+          <option value="2200">Vivo (2,2 s)</option>
+        </select>
+      </div>
+      <div id="identLevelGroup" class="control-group" data-session-hide data-prefix="Sonidos" style="display: none;">
+        <select aria-label="Cantidad de sonidos" id="identLevelSelect" class="speed-select" onchange="tool.changeIdentLevel(this.value)">
+          <option value="1" selected>1 sonido</option>
+          <option value="2">Pareja de 2</option>
+        </select>
+      </div>
+      <label id="pauseToggleLabel" class="toolbar-check" data-session-hide>
+        <input type="checkbox" id="includePauseToggle" onchange="tool.setIncludePause(this.checked)">
+        <span>Incluir pausa</span>
+      </label>
+      <label id="iconToggleLabel" class="toolbar-check" data-session-hide>
+        <input type="checkbox" id="showIconToggle" checked onchange="tool.setShowIcon(this.checked)">
+        <span>Mostrar icono</span>
+      </label>
       <button id="btnPlayPause" class="btn-primary" onclick="tool.togglePlay()">
         <span id="playIcon" class="material-symbols-sharp">play_arrow</span><span id="playText">INICIAR</span>
       </button>
-      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar sesión">
+      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar partida">
         <span class="material-symbols-sharp">stop</span><span>FINALIZAR</span>
       </button>
     </div>
+
     <div id="stimulusContainer" class="stimulus-area">
-      <div class="sonidos-main">
-         <span id="sonidosIcon" class="material-symbols-sharp" style="font-size: clamp(5rem, 15vw, 10rem); color: var(--turquesa-400); transition: transform 0.2s;">graphic_eq</span>
-         <div id="sonidosText" style="font-size: clamp(2rem, 7vw, 4rem); font-weight: 900; text-transform: uppercase; text-align: center; margin-top: 0.25rem;">Escucha</div>
-         <div id="sonidosAction" class="sonidos-action"></div>
+      <div id="soundPreviewBar" class="sound-preview-bar" data-session-hide aria-label="Probar sonidos">
+        <button type="button" class="preview-btn" onclick="tool.previewSound('campana')">
+          <span class="material-symbols-sharp" aria-hidden="true">notifications</span>Campanilla
+        </button>
+        <button type="button" class="preview-btn" onclick="tool.previewSound('tambor')">
+          <span class="material-symbols-sharp" aria-hidden="true">music_note</span>Tambor
+        </button>
+        <button type="button" class="preview-btn" onclick="tool.previewSound('silbido')">
+          <span class="material-symbols-sharp" aria-hidden="true">air</span>Silbido
+        </button>
+        <button type="button" class="preview-btn" onclick="tool.previewSound('pausa')">
+          <span class="material-symbols-sharp" aria-hidden="true">pan_tool</span>Pausa
+        </button>
       </div>
+
+      <div class="sonidos-main">
+        <span id="sonidosIcon" class="material-symbols-sharp" style="font-size: clamp(4.2rem, 13vw, 9rem); color: var(--turquesa-400); transition: transform 0.2s;">graphic_eq</span>
+        <div id="sonidosText" style="font-size: clamp(1.7rem, 6vw, 3.4rem); font-weight: 900; text-transform: uppercase; text-align: center; margin-top: 0.15rem;">Escucha</div>
+        <div id="sonidosAction" class="sonidos-action"></div>
+
+        <div id="identPanel" class="ident-panel" style="display: none;">
+          <p id="identPrompt" class="ident-prompt">Pulsa INICIAR para escuchar el primer sonido</p>
+          <div class="ident-buttons">
+            <button type="button" class="ident-choice-btn" data-sound="campana" onclick="tool.answerIdent('campana')">
+              <span class="material-symbols-sharp" aria-hidden="true">notifications</span>
+              <span>Campanilla</span>
+            </button>
+            <button type="button" class="ident-choice-btn" data-sound="tambor" onclick="tool.answerIdent('tambor')">
+              <span class="material-symbols-sharp" aria-hidden="true">music_note</span>
+              <span>Tambor</span>
+            </button>
+            <button type="button" class="ident-choice-btn" data-sound="silbido" onclick="tool.answerIdent('silbido')">
+              <span class="material-symbols-sharp" aria-hidden="true">air</span>
+              <span>Silbido</span>
+            </button>
+          </div>
+          <p id="identFeedback" class="ident-feedback" aria-live="polite"></p>
+          <div class="ident-actions">
+            <button type="button" id="btnRepeatSound" class="ident-aux-btn" onclick="tool.repeatIdentSound()">
+              <span class="material-symbols-sharp" aria-hidden="true">replay</span>Repetir sonido
+            </button>
+            <button type="button" id="btnNextIdent" class="ident-aux-btn" style="display: none;" onclick="tool.nextIdentRound()">
+              <span class="material-symbols-sharp" aria-hidden="true">arrow_forward</span>Siguiente
+            </button>
+          </div>
+        </div>
+      </div>
+
       <div id="sonidosLegend" class="legend-panel">
-         <div class="legend-item"><span class="legend-sound">GRAVE</span><span class="legend-arrow">&rarr;</span><input name="action-grave" class="legend-action" data-session-lock value="SENTADILLA" onchange="tool.updateAction(0, this.value)" maxlength="20"></div>
-         <div class="legend-item"><span class="legend-sound">AGUDO</span><span class="legend-arrow">&rarr;</span><input name="action-agudo" class="legend-action" data-session-lock value="SALTO" onchange="tool.updateAction(1, this.value)" maxlength="20"></div>
-         <div class="legend-item"><span class="legend-sound">MEDIO</span><span class="legend-arrow">&rarr;</span><input name="action-medio" class="legend-action" data-session-lock value="GIRO" onchange="tool.updateAction(2, this.value)" maxlength="20"></div>
+        <div class="legend-item"><span class="legend-sound"><span class="material-symbols-sharp" aria-hidden="true">notifications</span>CAMPANILLA</span><span class="legend-arrow">&rarr;</span><input name="action-0" aria-label="Gesto para campanilla" class="legend-action" data-session-lock value="APLAUSO" onchange="tool.updateAction(0, this.value)" maxlength="20"></div>
+        <div class="legend-item"><span class="legend-sound"><span class="material-symbols-sharp" aria-hidden="true">music_note</span>TAMBOR</span><span class="legend-arrow">&rarr;</span><input name="action-1" aria-label="Gesto para tambor" class="legend-action" data-session-lock value="MANOS ARRIBA" onchange="tool.updateAction(1, this.value)" maxlength="20"></div>
+        <div class="legend-item"><span class="legend-sound"><span class="material-symbols-sharp" aria-hidden="true">air</span>SILBIDO</span><span class="legend-arrow">&rarr;</span><input name="action-2" aria-label="Gesto para silbido" class="legend-action" data-session-lock value="TOCA MESA" onchange="tool.updateAction(2, this.value)" maxlength="20"></div>
       </div>
     </div>
+
     <div class="stats-bar" aria-live="polite" role="status">
-       <div class="stat-item"><span id="statRounds" class="stat-value" style="color: white;">0</span><span class="stat-label">Rondas</span></div>
-       <div class="stat-item"><span id="statPhase" class="stat-value" style="color: var(--tulip-tree-400); font-size: 0.9rem;">---</span><span class="stat-label">Fase</span></div>
+      <div class="stat-item"><span id="statRounds" class="stat-value" style="color: white;">0</span><span class="stat-label">Rondas</span></div>
+      <div class="stat-item"><span id="statPhase" class="stat-value" style="color: var(--tulip-tree-400); font-size: 0.9rem;">LISTO</span><span id="statPhaseLabel" class="stat-label">Estado</span></div>
     </div>
   </section>
+
   <div class="info-modal-overlay" id="infoModal" onclick="if(event.target===this)this.classList.remove('active')">
     <div class="info-modal">
       <div class="info-modal-header">
-        <h3>Sonidos Audiomotores</h3>
+        <h3>Escucha y Act&uacute;a</h3>
         <button class="info-modal-close" onclick="document.getElementById('infoModal').classList.remove('active')" aria-label="Cerrar"><span class="material-symbols-sharp">close</span></button>
       </div>
       <div class="info-modal-body">
         <div class="info-section">
-          <h4><span class="material-symbols-sharp">info</span> Qu&eacute; es</h4>
-          <p>Un ejercicio de <strong>reacci&oacute;n auditiva</strong>. Escuchas sonidos de distintas frecuencias (grave, agudo, medio) y tienes que hacer el movimiento asociado a cada uno. Entrena tu o&iacute;do y tu velocidad de reacci&oacute;n.</p>
+          <h4><span class="material-symbols-sharp">info</span> En qu&eacute; consiste</h4>
+          <p>Un juego para disfrutar con el o&iacute;do usando tres timbres muy distintos, <strong>campanilla</strong>, <strong>tambor</strong> y <strong>silbido</strong>, m&aacute;s una se&ntilde;al suave de pausa opcional. Todo suena sin conexi&oacute;n.</p>
         </div>
         <div class="info-section">
-          <h4><span class="material-symbols-sharp">play_circle</span> C&oacute;mo funciona</h4>
-          <ol>
-            <li>Cada sonido tiene un movimiento asignado. Puedes cambiarlos editando los campos de texto.</li>
-            <li>Pulsa <strong>INICIAR</strong>. Las primeras rondas te muestran qu&eacute; hacer como ayuda.</li>
-            <li>Despu&eacute;s, el texto desaparece y tendr&aacute;s que recordar las asociaciones.</li>
-            <li>Ajusta la cadencia para subir o bajar la dificultad.</li>
-          </ol>
-        </div>
-        <div class="info-section">
-          <h4><span class="material-symbols-sharp">lightbulb</span> Consejos</h4>
+          <h4><span class="material-symbols-sharp">tune</span> Dos modos de juego</h4>
           <ul>
-            <li>Puedes hacer este ejercicio sin mirar la pantalla &mdash; incluso de espaldas.</li>
-            <li>Cambia los movimientos entre series para a&ntilde;adir dificultad extra.</li>
-            <li>Si fallas mucho, baja la cadencia &mdash; no pasa nada.</li>
-            <li>Cierra los ojos para m&aacute;ximo reto &mdash; solo te queda el sonido.</li>
+            <li><strong>O&iacute;do y gesto.</strong> Cada sonido lleva un gesto amable. Puedes elegir <em>Sentado en mesa</em> o <em>De pie suave</em>, cambiar los textos antes de empezar y probar cada timbre con los botones de arriba.</li>
+            <li><strong>&iquest;Qu&eacute; ha sonado?</strong> Sin reloj y sin prisa. Escucha uno o dos sonidos seguidos y pulsa el bot&oacute;n grande correspondiente. Si te despistas, vuelves a escucharlo sin penalizaci&oacute;n.</li>
           </ul>
         </div>
         <div class="info-section">
-          <h4><span class="material-symbols-sharp">fitness_center</span> Cu&aacute;ndo aplicar</h4>
+          <h4><span class="material-symbols-sharp">lightbulb</span> Ideas para disfrutarlo</h4>
           <ul>
-            <li>Para trabajar doble tarea: haz ejercicio mientras reaccionas al sonido.</li>
-            <li>Si quieres entrenar sin depender de la vista.</li>
-            <li>En deportes donde las se&ntilde;ales auditivas son clave (silbatos, indicaciones).</li>
-            <li>Como vuelta a la calma con reactividad baja.</li>
-          </ul>
-        </div>
-        <div class="info-section">
-          <h4><span class="material-symbols-sharp">sports_gymnastics</span> Ejemplos en sala</h4>
-          <ul>
-            <li><strong>Ojos cerrados de pie:</strong> sin mirar la pantalla. Solo escucha y reacciona con la acci&oacute;n. Trabaja propiocepci&oacute;n y atenci&oacute;n auditiva pura.</li>
-            <li><strong>Espalda al tablet:</strong> el cliente est&aacute; de espaldas a la pantalla. M&aacute;xima dependencia auditiva en entorno controlado.</li>
-            <li><strong>Sentadilla isom&eacute;trica + sonido:</strong> aguanta abajo. Reacciona al sonido subiendo, saltando o girando seg&uacute;n el tono. Carga muscular + reacci&oacute;n.</li>
-            <li><strong>Trote suave + sonido:</strong> trote continuo en sitio. La reacci&oacute;n al sonido cambia el patr&oacute;n (sentadilla, salto, giro). Cardio + reactividad auditiva.</li>
-            <li><strong>Equilibrio unipodal + sonido:</strong> de pie en una pierna ojos cerrados. Reta vestibular sin ayuda visual + reacci&oacute;n auditiva.</li>
-            <li><strong>Pareja con vendas:</strong> el cliente con los ojos vendados. Reacciona al sonido. Trabaja confianza en otros sentidos y mejora la conciencia corporal.</li>
+            <li>Antes de pulsar <strong>INICIAR</strong>, toca los botones de prueba para reconocer bien la diferencia entre campanilla, tambor y silbido.</li>
+            <li>Activa <strong>Incluir pausa</strong> si quieres meter la se&ntilde;al de &laquo;quieto&raquo; para echar unas risas en grupo.</li>
+            <li>Desactiva <strong>Mostrar icono</strong> cuando ya conozcas los sonidos para jugar solo de o&iacute;do.</li>
           </ul>
         </div>
       </div>
