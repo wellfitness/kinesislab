@@ -3,36 +3,29 @@ class GoNoGoTool {
     this.levels = {
       basic: {
         goColor: { bg: '#10b981', label: 'TOCA', icon: 'touch_app', areaClass: 'stimulus-area--go' },
-        nogoColors: [{ bg: '#e11d48', label: 'NO TOQUES', icon: 'block', areaClass: 'stimulus-area--nogo' }],
-        instructions: ['Verde = toca la pantalla', 'Rojo = no toques'],
+        nogoColors: [{ bg: '#e11d48', label: 'FRENA', icon: 'block', areaClass: 'stimulus-area--nogo' }],
+        instructions: ['Verde para tocar la pantalla', 'Rojo para frenar y esperar'],
         goRatio: 0.6
       },
       distractors: {
         goColor: { bg: '#10b981', label: 'TOCA', icon: 'touch_app', areaClass: 'stimulus-area--go' },
         nogoColors: [
-          { bg: '#e11d48', label: 'NO TOQUES', icon: 'block', areaClass: 'stimulus-area--nogo' },
-          { bg: '#eab308', label: 'NO TOQUES', icon: 'block', areaClass: 'stimulus-area--nogo-yellow' },
-          { bg: '#3b82f6', label: 'NO TOQUES', icon: 'block', areaClass: 'stimulus-area--nogo-blue' }
+          { bg: '#e11d48', label: 'FRENA', icon: 'block', areaClass: 'stimulus-area--nogo' },
+          { bg: '#eab308', label: 'FRENA', icon: 'block', areaClass: 'stimulus-area--nogo-yellow' },
+          { bg: '#3b82f6', label: 'FRENA', icon: 'block', areaClass: 'stimulus-area--nogo-blue' }
         ],
-        instructions: ['Solo verde = toca', 'Cualquier otro color = no toques'],
+        instructions: ['Solo verde para tocar', 'Cualquier otro color frena'],
         goRatio: 0.6
       },
       inverted: {
         goColor: { bg: '#e11d48', label: 'TOCA', icon: 'touch_app', areaClass: 'stimulus-area--nogo' },
         nogoColors: [
-          { bg: '#10b981', label: 'NO TOQUES', icon: 'block', areaClass: 'stimulus-area--go' },
-          { bg: '#eab308', label: 'NO TOQUES', icon: 'block', areaClass: 'stimulus-area--nogo-yellow' },
-          { bg: '#3b82f6', label: 'NO TOQUES', icon: 'block', areaClass: 'stimulus-area--nogo-blue' }
+          { bg: '#10b981', label: 'FRENA', icon: 'block', areaClass: 'stimulus-area--go' },
+          { bg: '#eab308', label: 'FRENA', icon: 'block', areaClass: 'stimulus-area--nogo-yellow' },
+          { bg: '#3b82f6', label: 'FRENA', icon: 'block', areaClass: 'stimulus-area--nogo-blue' }
         ],
-        instructions: ['Solo rojo = toca', 'Cualquier otro color = no toques'],
+        instructions: ['Solo rojo para tocar', 'Cualquier otro color frena'],
         goRatio: 0.6
-      },
-      sart: {
-        goColor: { bg: '#10b981', label: 'TOCA', icon: 'touch_app', areaClass: 'stimulus-area--go' },
-        nogoColors: [{ bg: '#e11d48', label: 'NO TOQUES', icon: 'block', areaClass: 'stimulus-area--nogo' }],
-        instructions: ['SART · 80% verde (toca)', '20% rojo (frena el impulso)'],
-        goRatio: 0.8,
-        sart: true
       }
     };
     this.currentLevel = 'basic';
@@ -40,17 +33,13 @@ class GoNoGoTool {
     this.scheduler = null;
     this.isPlaying = false;
     this.sessionActive = false;
-    this.currentSpeed = 2000;
+    this.currentSpeed = 2500;
     this.jitter = 0;
     this.hits = 0;
     this.misses = 0;
     this.falseAlarms = 0;
     this.rounds = 0;
     this.reactionTimes = [];
-    // Post-error slowing tracking
-    this.lastTrialWasError = false;
-    this.postErrorRTs = [];
-    this.normalRTs = [];
     this.currentTrial = null;
     this.trialStart = 0;
     this.responded = false;
@@ -64,17 +53,25 @@ class GoNoGoTool {
     return this.audioCtx;
   }
 
-  beep(freq, duration) {
-    const ctx = this.getAudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.frequency.value = freq;
-    gain.gain.value = 0.25;
-    osc.start();
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration / 1000);
-    osc.stop(ctx.currentTime + duration / 1000);
+  beep(freq, duration, volume = 0.14) {
+    try {
+      const ctx = this.getAudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.001, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(volume, ctx.currentTime + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration / 1000);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + duration / 1000 + 0.02);
+    } catch (_) {}
+  }
+
+  softOops() {
+    this.beep(310, 120, 0.08);
   }
 
   tick() {
@@ -140,28 +137,8 @@ class GoNoGoTool {
     this.stopEngine();
 
     let result = null;
-    let customFeedback = null;
     if (window.SessionStats) {
-      let extra = undefined;
-      // En SART, calcular y mostrar post-error slowing
-      if (this.currentLevel === 'sart') {
-        const avgPost = this.postErrorRTs.length
-          ? Math.round(this.postErrorRTs.reduce((a, b) => a + b, 0) / this.postErrorRTs.length) : null;
-        const avgNormal = this.normalRTs.length
-          ? Math.round(this.normalRTs.reduce((a, b) => a + b, 0) / this.normalRTs.length) : null;
-        if (avgPost != null && avgNormal != null) {
-          const slowing = avgPost - avgNormal;
-          extra = { postErrorSlowing: slowing };
-          if (slowing > 20) {
-            customFeedback = `Post-error slowing: +${slowing} ms · te has vuelto más prudente tras los errores`;
-          } else if (slowing < -20) {
-            customFeedback = `Post-error slowing: ${slowing} ms · respondes incluso más rápido tras los errores`;
-          } else {
-            customFeedback = `Post-error slowing: ${slowing > 0 ? '+' : ''}${slowing} ms · ritmo estable tras los errores`;
-          }
-        }
-      }
-      result = SessionStats.session.end(extra);
+      result = SessionStats.session.end();
     }
 
     this.setPlayButton('play_arrow', 'INICIAR');
@@ -170,7 +147,7 @@ class GoNoGoTool {
     this.resetStats();
 
     if (result && result.summary && result.summary.total >= 5 && window.SessionStatsUI) {
-      SessionStatsUI.showResults(result.summary, result.comparison, customFeedback ? { customFeedback } : {});
+      SessionStatsUI.showResults(result.summary, result.comparison);
     }
   }
 
@@ -218,8 +195,8 @@ class GoNoGoTool {
   }
 
   changeLevel(level) {
-    this.currentLevel = level;
-    const config = this.levels[level];
+    this.currentLevel = this.levels[level] ? level : 'basic';
+    const config = this.levels[this.currentLevel];
     this.applyInstructionText(config);
     if (this.isPlaying || this.sessionActive) {
       this.stopEngine();
@@ -257,7 +234,7 @@ class GoNoGoTool {
     const el = document.getElementById('goInstruction');
     if (!el) return;
     if (this.currentMode === 'voice') {
-      el.innerHTML = 'Modo voz — escucha el color y haz la acci&oacute;n que haya pactado el entrenador.<br>El cliente <strong>no toca la pantalla</strong>.';
+      el.innerHTML = 'Modo voz. Escucha el color y haz el gesto acordado.<br>No hace falta tocar la pantalla.';
     } else {
       el.innerHTML = config.instructions.join('<br>');
     }
@@ -280,9 +257,6 @@ class GoNoGoTool {
     this.falseAlarms = 0;
     this.rounds = 0;
     this.reactionTimes = [];
-    this.lastTrialWasError = false;
-    this.postErrorRTs = [];
-    this.normalRTs = [];
     this.updateStats();
   }
 
@@ -348,11 +322,9 @@ class GoNoGoTool {
     if (this.currentMode === 'touch') {
       if (this.currentTrial === 'go' && !this.responded) {
         this.misses++;
-        this.lastTrialWasError = true;
         this.showFeedback('miss');
         this.recordTrial({ stimulus: 'go', correct: false, errorType: 'omission' });
       } else if (this.currentTrial === 'nogo' && !this.responded) {
-        this.lastTrialWasError = false;
         this.recordTrial({ stimulus: 'nogo', correct: true });
       }
     }
@@ -370,15 +342,12 @@ class GoNoGoTool {
       const rt = Math.round(performance.now() - this.trialStart);
       this.hits++;
       this.reactionTimes.push(rt);
-      if (this.lastTrialWasError) this.postErrorRTs.push(rt); else this.normalRTs.push(rt);
-      this.lastTrialWasError = false;
-      this.beep(880, 80);
+      this.beep(660, 95, 0.14);
       this.showFeedback('hit');
       this.recordTrial({ stimulus: 'go', rt, correct: true });
     } else {
       this.falseAlarms++;
-      this.lastTrialWasError = true;
-      this.beep(220, 200);
+      this.softOops();
       this.showFeedback('false');
       this.recordTrial({ stimulus: 'nogo', correct: false, errorType: 'commission' });
     }
@@ -469,7 +438,7 @@ if (window.KinesisTap) {
 if (window.SessionStatsUI) {
   SessionStatsUI.init({
     toolId: 'go-nogo',
-    toolName: 'Go / No-Go',
+    toolName: 'Toca y Frena',
     primaryMetric: 'rtMedian',
     onRepeat: () => tool.togglePlay(),
     onClose: () => tool.resetVisual()

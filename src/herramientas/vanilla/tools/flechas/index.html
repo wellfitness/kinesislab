@@ -7,7 +7,7 @@
   <link rel="manifest" href="../../../../../manifest.json">
   <link rel="icon" type="image/png" sizes="32x32" href="../../../../../assets/favicon-32x32.png?v=5">
   <link rel="apple-touch-icon" href="../../../../../assets/apple-touch-icon.png?v=5">
-  <title>Flechas Reactivas — KinesisLab</title>
+  <title>Flechas con Trampa · Ludovita</title>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Righteous&family=ABeeZee&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../css/tool-base.css?v=2.1.0">
@@ -20,7 +20,49 @@
       justify-content: center;
       min-height: 0;
       width: 100%;
-      gap: clamp(1.2rem, 3.5vh, 2.8rem);
+      gap: clamp(1rem, 3vh, 2.2rem);
+      cursor: default;
+    }
+    .flechas-display-area.is-manual {
+      cursor: pointer;
+    }
+    .manual-next-btn {
+      min-height: 56px;
+      padding: 0 28px;
+      border-radius: 14px;
+      border: 2px solid var(--turquesa-400);
+      background: rgba(6, 214, 224, 0.14);
+      color: var(--turquesa-100);
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      letter-spacing: 0.04em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 120ms ease, background 150ms ease;
+    }
+    .manual-next-btn:focus-visible {
+      outline: 3px solid var(--turquesa-400);
+      outline-offset: 3px;
+    }
+    @media (hover: hover) {
+      .manual-next-btn:hover {
+        background: rgba(6, 214, 224, 0.24);
+      }
+    }
+    .audio-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(24, 248, 246, 0.12);
+      border: 1px solid var(--turquesa-400);
+      color: var(--turquesa-100);
+      font-size: 0.95rem;
+      font-weight: 600;
     }
     .arrow-display {
       font-size: clamp(10rem, 34vmin, 20rem);
@@ -96,11 +138,11 @@
 </style>
 </head>
 <body>
-  <h1 class="sr-only">Flechas Reactivas</h1>
+  <h1 class="sr-only">Flechas con Trampa</h1>
   <section class="view-execution">
     <header class="exec-header">
-      <img src="../../../../../assets/logo-negro.webp" alt="KinesisLab" class="exec-header-logo">
-      <h2 style="color: var(--turquesa-400); font-family: var(--font-display); font-size: 1.5rem;">Flechas Reactivas</h2>
+      <img src="../../../../../assets/logo-ludovita-icon.png" alt="Ludovita" class="exec-header-logo">
+      <h2 style="color: var(--turquesa-400); font-family: var(--font-display); font-size: 1.5rem;">Flechas con Trampa</h2>
       <div class="exec-header-actions">
         <button class="fullscreen-btn" onclick="tool.toggleFullscreen()" aria-label="Pantalla completa">
           <span id="fullscreenIcon" class="material-symbols-sharp">fullscreen</span>
@@ -118,16 +160,23 @@
       </div>
       <div class="control-group" data-session-hide data-prefix="Nivel">
         <select aria-label="Nivel" name="level" class="speed-select" onchange="tool.changeLevel(this.value)">
-          <option value="normal" selected>Normal</option>
-          <option value="conflicto">Conflicto</option>
-          <option value="mezcla">Mezcla 60/20/20</option>
+          <option value="normal" selected>Sigue la flecha</option>
+          <option value="conflict">Sigue la palabra</option>
+          <option value="audio-conflict">O&iacute;do contra vista</option>
         </select>
       </div>
-      <div class="control-group" data-session-hide data-prefix="Tiempo">
-        <select aria-label="Tiempo" id="speedSelect" class="speed-select" onchange="tool.changeSpeed(this.value)">
-          <option value="3000">3s</option>
-          <option value="2000" selected>2s</option>
-          <option value="1500">1.5s</option>
+      <div class="control-group" id="dirCountGroup" data-session-hide data-prefix="Direcciones" style="display: none;">
+        <select aria-label="Direcciones" id="dirCountSelect" class="speed-select" onchange="tool.changeDirCount(this.value)">
+          <option value="2">2 (Izq / Der)</option>
+          <option value="4" selected>4 direcciones</option>
+        </select>
+      </div>
+      <div class="control-group" data-session-hide data-prefix="Ritmo">
+        <select aria-label="Ritmo" id="speedSelect" class="speed-select" onchange="tool.changeSpeed(this.value)">
+          <option value="manual">Sin prisa</option>
+          <option value="4000">Tranquilo (4 s)</option>
+          <option value="3000" selected>C&oacute;modo (3 s)</option>
+          <option value="1800">Vivo (1,8 s)</option>
         </select>
       </div>
       <button id="btnJitter" data-session-hide class="btn-jitter" onclick="tool.toggleJitter()" aria-label="Cadencia variable" title="Cadencia variable (intervalos impredecibles)">
@@ -136,73 +185,59 @@
       <button id="btnPlayPause" class="btn-primary" onclick="tool.togglePlay()">
         <span id="playIcon" class="material-symbols-sharp">play_arrow</span><span id="playText">INICIAR</span>
       </button>
-      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar sesión">
+      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar partida">
         <span class="material-symbols-sharp">stop</span><span>FINALIZAR</span>
       </button>
     </div>
     <div id="stimulusContainer" class="stimulus-area" style="flex-direction: column;">
-      <p id="flechasInstruction" class="stimulus-instruction">Mueve tu cuerpo en la direcci&oacute;n de la flecha</p>
+      <p id="flechasInstruction" class="stimulus-instruction">Se&ntilde;ala o incl&iacute;nate en la direcci&oacute;n de la flecha</p>
       <div id="flechasDisplayArea" class="flechas-display-area">
+        <div id="audioBadge" class="audio-badge" style="display: none;">
+          <span class="material-symbols-sharp" aria-hidden="true">hearing</span>
+          <span>Escucha y sigue la voz</span>
+        </div>
         <div id="conflictText" class="conflict-instruction" style="display: none;"></div>
         <span id="arrowIcon" class="material-symbols-sharp arrow-display" style="color: var(--tulip-tree-400);">directions</span>
+        <button id="btnManualNext" type="button" class="manual-next-btn" style="display: none;">
+          <span class="material-symbols-sharp" aria-hidden="true">arrow_forward</span>
+          <span>Siguiente</span>
+        </button>
       </div>
     </div>
   </section>
   <div class="info-modal-overlay" id="infoModal" onclick="if(event.target===this)this.classList.remove('active')">
     <div class="info-modal">
       <div class="info-modal-header">
-        <h3>Flechas Reactivas</h3>
+        <h3>Flechas con Trampa</h3>
         <button class="info-modal-close" onclick="document.getElementById('infoModal').classList.remove('active')" aria-label="Cerrar"><span class="material-symbols-sharp">close</span></button>
       </div>
       <div class="info-modal-body">
         <div class="info-section">
-          <h4><span class="material-symbols-sharp">info</span> Qu&eacute; es</h4>
-          <p>Un ejercicio de <strong>agilidad reactiva</strong>. Aparecen flechas y t&uacute; tienes que moverte en la direcci&oacute;n que te indican. Entrena tu velocidad de reacci&oacute;n y tus cambios de direcci&oacute;n.</p>
+          <h4><span class="material-symbols-sharp">info</span> En qu&eacute; consiste</h4>
+          <p>Un juego &aacute;gil para despistar a la vista y al o&iacute;do. Puedes jugar sentado se&ntilde;alando con la mano, girando la cabeza con suavidad o levantando el brazo que corresponda.</p>
         </div>
         <div class="info-section">
-          <h4><span class="material-symbols-sharp">tune</span> Niveles</h4>
+          <h4><span class="material-symbols-sharp">tune</span> Modos de juego</h4>
           <ul>
-            <li><strong>Normal:</strong> sigue la direcci&oacute;n de la flecha. Simple y directo.</li>
-            <li><strong>Conflicto:</strong> aparece una flecha Y una palabra con otra direcci&oacute;n. Sigue la <strong>palabra</strong>, ignora la flecha. Tu cerebro querr&aacute; seguir la flecha &mdash; res&iacute;stelo.</li>
+            <li><strong>Sigue la flecha.</strong> Se&ntilde;ala hacia donde apunta la flecha en pantalla.</li>
+            <li><strong>Sigue la palabra.</strong> Aparecen una flecha y una palabra distinta. Haz caso solo a la palabra escrita.</li>
+            <li><strong>O&iacute;do contra vista.</strong> La flecha despista en pantalla y la voz dice la direcci&oacute;n correcta. Puedes elegir 2 direcciones (izquierda y derecha) o 4 direcciones.</li>
           </ul>
         </div>
         <div class="info-section">
-          <h4><span class="material-symbols-sharp">play_circle</span> C&oacute;mo funciona</h4>
+          <h4><span class="material-symbols-sharp">play_circle</span> C&oacute;mo se juega</h4>
           <ol>
-            <li>Elige el nivel y la velocidad.</li>
-            <li>Pulsa <strong>INICIAR</strong>. Las flechas ir&aacute;n cambiando.</li>
-            <li>Mu&eacute;vete en la direcci&oacute;n correcta: despl&aacute;zate, gira o se&ntilde;ala.</li>
-            <li>Sonar&aacute; un pitido con cada cambio.</li>
+            <li>Elige el modo y el ritmo, incluido <strong>Sin prisa</strong> para avanzar tocando la pantalla cuando quieras.</li>
+            <li>Pulsa <strong>INICIAR</strong>.</li>
+            <li>Se&ntilde;ala o acompa&ntilde;a el gesto desde tu silla o de pie, sin forzar.</li>
           </ol>
         </div>
         <div class="info-section">
-          <h4><span class="material-symbols-sharp">lightbulb</span> Consejos</h4>
+          <h4><span class="material-symbols-sharp">lightbulb</span> Ideas para casa o en compa&ntilde;&iacute;a</h4>
           <ul>
-            <li>Empieza en Normal para coger el ritmo.</li>
-            <li>Combina con desplazamientos laterales, shuffles o sentadillas.</li>
-            <li>Conflicto es muy exigente &mdash; empieza en velocidad lenta.</li>
-            <li>Si te cansas, no pares &mdash; baja la velocidad y sigue.</li>
-          </ul>
-        </div>
-        <div class="info-section">
-          <h4><span class="material-symbols-sharp">fitness_center</span> Cu&aacute;ndo aplicar</h4>
-          <ul>
-            <li>Como calentamiento din&aacute;mico antes de entrenar.</li>
-            <li>Para trabajar agilidad y cambios de direcci&oacute;n.</li>
-            <li>En rehabilitaci&oacute;n de rodilla o tobillo (cambios controlados).</li>
-            <li>En grupo: todos siguen las flechas a la vez.</li>
-          </ul>
-        </div>
-        <div class="info-section">
-          <h4><span class="material-symbols-sharp">sports_gymnastics</span> Ejemplos en sala</h4>
-          <ul>
-            <li><strong>Desplazamientos laterales:</strong> en la direcci&oacute;n de la flecha. Con 8 direcciones se trabajan cambios de direcci&oacute;n a alta intensidad cardiovascular.</li>
-            <li><strong>Zancada direccional:</strong> en cada flecha hace una zancada amplia (lunge) en esa direcci&oacute;n + vuelve al centro. Trabajo de cadera + control exc&eacute;ntrico.</li>
-            <li><strong>Salto unipodal:</strong> bota con una sola pierna en la direcci&oacute;n indicada. Pliom&eacute;trico + propiocepci&oacute;n.</li>
-            <li><strong>Conos en estrella:</strong> 4 conos alrededor. La flecha indica cu&aacute;l tocar; vuelve corriendo al centro entre toques.</li>
-            <li><strong>Pareja con pelota:</strong> 4 personas alrededor del cliente. La flecha le indica a qui&eacute;n pasar la pelota. Coordinaci&oacute;n grupal.</li>
-            <li><strong>Sentadilla + paso:</strong> sentadilla isom&eacute;trica abajo. Al ver la flecha sube y da un paso amplio en esa direcci&oacute;n. Vuelve a la isom&eacute;trica.</li>
-            <li><strong>Modo conflicto en circuito de conos:</strong> el cliente se mueve seg&uacute;n la PALABRA del centro, ignorando la flecha. Trabaja inhibici&oacute;n + agilidad.</li>
+            <li><strong>Sentado.</strong> Se&ntilde;ala con el dedo, levanta la mano del lado indicado o inclina suavemente el tronco.</li>
+            <li><strong>En pareja.</strong> Uno lee o escucha mientras el otro intenta no caer en la trampa.</li>
+            <li><strong>Sin prisa.</strong> Usa el bot&oacute;n <strong>Siguiente</strong> para comentar cada giro entre risas.</li>
           </ul>
         </div>
       </div>

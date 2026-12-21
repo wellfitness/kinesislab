@@ -7,7 +7,7 @@
   <link rel="manifest" href="../../../../../manifest.json">
   <link rel="icon" type="image/png" sizes="32x32" href="../../../../../assets/favicon-32x32.png?v=5">
   <link rel="apple-touch-icon" href="../../../../../assets/apple-touch-icon.png?v=5">
-  <title>Go / No-Go — KinesisLab</title>
+  <title>Toca y Frena · Ludovita</title>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Righteous&family=ABeeZee&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../css/tool-base.css?v=2.1.0">
@@ -98,11 +98,11 @@
 </style>
 </head>
 <body>
-  <h1 class="sr-only">Go / No-Go</h1>
+  <h1 class="sr-only">Toca y Frena</h1>
   <section class="view-execution">
     <header class="exec-header">
-      <img src="../../../../../assets/logo-negro.webp" alt="KinesisLab" class="exec-header-logo">
-      <h2 style="color: var(--turquesa-400); font-family: var(--font-display); font-size: 1.5rem;">Go / No-Go</h2>
+      <img src="../../../../../assets/logo-ludovita-icon.png" alt="Ludovita" class="exec-header-logo">
+      <h2 style="color: var(--turquesa-400); font-family: var(--font-display); font-size: 1.5rem;">Toca y Frena</h2>
       <div class="exec-header-actions">
         <button class="btn-info" onclick="document.getElementById('infoModal').classList.add('active')" aria-label="Ayuda"><span class="material-symbols-sharp">help_outline</span></button>
         <button class="btn-secondary" onclick="window.location.href='../../dashboard.html'" aria-label="Volver"><span class="material-symbols-sharp">arrow_back</span></button>
@@ -118,16 +118,15 @@
       <div class="control-group" data-session-hide data-prefix="Nivel">
         <select aria-label="Nivel" id="levelSelect" class="speed-select" onchange="tool.changeLevel(this.value)">
           <option value="basic" selected>B&aacute;sico</option>
-          <option value="distractors">Distractores</option>
-          <option value="inverted">Invertido</option>
-          <option value="sart">Sostenida 80/20</option>
+          <option value="distractors">Con despistes</option>
+          <option value="inverted">Al rev&eacute;s</option>
         </select>
       </div>
-      <div class="control-group" data-session-hide data-prefix="Tiempo">
-        <select aria-label="Tiempo" name="speed" class="speed-select" onchange="tool.changeSpeed(this.value)">
-          <option value="3000">3s</option>
-          <option value="2000" selected>2s</option>
-          <option value="1200">1.2s</option>
+      <div class="control-group" data-session-hide data-prefix="Ritmo">
+        <select aria-label="Ritmo" name="speed" class="speed-select" onchange="tool.changeSpeed(this.value)">
+          <option value="4000">Tranquilo (4 s)</option>
+          <option value="2500" selected>C&oacute;modo (2,5 s)</option>
+          <option value="1200">Vivo (1,2 s)</option>
         </select>
       </div>
       <button id="btnJitter" data-session-hide class="btn-jitter" onclick="tool.toggleJitter()" aria-label="Cadencia variable" title="Cadencia variable (intervalos impredecibles)">
@@ -136,12 +135,12 @@
       <button id="btnPlayPause" class="btn-primary" onclick="tool.togglePlay()">
         <span id="playIcon" class="material-symbols-sharp">play_arrow</span><span id="playText">INICIAR</span>
       </button>
-      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar sesión">
+      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar partida">
         <span class="material-symbols-sharp">stop</span><span>FINALIZAR</span>
       </button>
     </div>
     <div id="stimulusContainer" class="stimulus-area" style="flex-direction: column;">
-      <div id="goInstruction" class="stimulus-instruction">Verde = toca la pantalla<br>Rojo = no toques</div>
+      <div id="goInstruction" class="stimulus-instruction">Verde para tocar la pantalla<br>Rojo para frenar y esperar</div>
       <div id="touchZone" class="touch-zone">
         <div id="goCircle" class="go-circle" style="background: var(--gris-700);">
           <span class="material-symbols-sharp">touch_app</span>
@@ -151,79 +150,53 @@
     </div>
     <div class="stats-bar" aria-live="polite" role="status">
       <div class="stat-item"><span id="statHits" class="stat-value" style="color: var(--turquesa-400);">0</span><span class="stat-label">Aciertos</span></div>
-      <div class="stat-item"><span id="statMisses" class="stat-value" style="color: var(--tulip-tree-400);">0</span><span class="stat-label">Omisiones</span></div>
-      <div class="stat-item"><span id="statFalse" class="stat-value" style="color: var(--rosa-400);">0</span><span class="stat-label">Falsos</span></div>
-      <div class="stat-item"><span id="statRT" class="stat-value" style="color: white;">-- ms</span><span class="stat-label">T. Reacci&oacute;n</span></div>
+      <div class="stat-item"><span id="statMisses" class="stat-value" style="color: var(--tulip-tree-400);">0</span><span class="stat-label">Se pasaron</span></div>
+      <div class="stat-item"><span id="statFalse" class="stat-value" style="color: var(--rosa-400);">0</span><span class="stat-label">Despistes</span></div>
+      <div class="stat-item"><span id="statRT" class="stat-value" style="color: white;">-- ms</span><span class="stat-label">Reacci&oacute;n</span></div>
     </div>
   </section>
 
   <div class="info-modal-overlay" id="infoModal" onclick="if(event.target===this)this.classList.remove('active')">
     <div class="info-modal">
       <div class="info-modal-header">
-        <h3>Go / No-Go</h3>
+        <h3>Toca y Frena</h3>
         <button class="info-modal-close" onclick="document.getElementById('infoModal').classList.remove('active')" aria-label="Cerrar"><span class="material-symbols-sharp">close</span></button>
       </div>
       <div class="info-modal-body">
         <div class="info-section">
-          <h4><span class="material-symbols-sharp">info</span> Qu&eacute; es</h4>
-          <p>Un ejercicio de <strong>control inhibitorio</strong>: tienes que reaccionar r&aacute;pido cuando aparece una se&ntilde;al, pero frenar cuando aparece otra. Entrena tu capacidad de decidir bajo presi&oacute;n.</p>
+          <h4><span class="material-symbols-sharp">info</span> En qu&eacute; consiste</h4>
+          <p>Un juego breve para despertar la atenci&oacute;n y echar unas risas. Cuando sale la se&ntilde;al correcta tocas la pantalla y cuando sale otra te toca frenar a tiempo.</p>
         </div>
         <div class="info-section">
-          <h4><span class="material-symbols-sharp">play_circle</span> C&oacute;mo funciona</h4>
+          <h4><span class="material-symbols-sharp">play_circle</span> C&oacute;mo se juega</h4>
           <ol>
-            <li>Pulsa <strong>INICIAR</strong>. Ir&aacute;n apareciendo c&iacute;rculos de colores.</li>
-            <li><strong>Verde</strong> = toca la pantalla lo m&aacute;s r&aacute;pido posible.</li>
-            <li><strong>Rojo</strong> = no toques nada, frena el impulso.</li>
-            <li>Escuchar&aacute;s un sonido cada vez que cambie el color.</li>
-            <li>Puedes tocar en <strong>cualquier parte</strong> de la pantalla.</li>
+            <li>Pulsa <strong>INICIAR</strong> y aparecer&aacute;n c&iacute;rculos de colores.</li>
+            <li>Con el color <strong>verde</strong> toca en cualquier punto de la zona central.</li>
+            <li>Con el color <strong>rojo</strong> aguanta quieto sin tocar.</li>
+            <li>Cada cambio suena suave para ayudarte a seguir el ritmo.</li>
           </ol>
         </div>
         <div class="info-section">
           <h4><span class="material-symbols-sharp">tune</span> Niveles</h4>
           <ul>
-            <li><strong>B&aacute;sico:</strong> solo verde (toca) y rojo (frena). Ideal para empezar.</li>
-            <li><strong>Distractores:</strong> aparecen colores extra (amarillo, azul) que NO debes tocar. Solo el verde.</li>
-            <li><strong>Invertido:</strong> las reglas se invierten &mdash; rojo = toca, verde = frena. Rompe el automatismo.</li>
-            <li><strong>Sostenida 80/20:</strong> casi todo verde (80%) y de vez en cuando un rojo (20%). El cerebro se acostumbra a tocar y tiene que romper el impulso cuando aparece el rojo. Mide <strong>inhibici&oacute;n proactiva</strong> y <strong>post-error slowing</strong> (si tras un error te vuelves m&aacute;s prudente). Mejor para bloques largos de 3&minus;5 minutos.</li>
+            <li><strong>B&aacute;sico.</strong> Solo verde para tocar y rojo para frenar. Perfecto para empezar.</li>
+            <li><strong>Con despistes.</strong> Aparecen tambi&eacute;n amarillo y azul. Siguen siendo colores de pausa y solo se toca el verde.</li>
+            <li><strong>Al rev&eacute;s.</strong> Cambian las tornas, ahora el rojo se toca y el verde frena. Muy divertido en compa&ntilde;&iacute;a.</li>
           </ul>
         </div>
         <div class="info-section">
-          <h4><span class="material-symbols-sharp">sports_gymnastics</span> Ejemplos en sala</h4>
+          <h4><span class="material-symbols-sharp">record_voice_over</span> Modo voz</h4>
+          <p>La aplicaci&oacute;n dice el color en voz alta y cambia el fondo para que puedas jugar mirando a los dem&aacute;s o haciendo gestos suaves.</p>
           <ul>
-            <li><strong>Sentadilla cognitiva:</strong> aguanta abajo en sentadilla isom&eacute;trica. Con verde sube explosivo (plio); con rojo aguanta 3 s m&aacute;s.</li>
-            <li><strong>Ida y vuelta reactiva:</strong> trote en sitio. Verde &rarr; carrera explosiva 3 m; rojo &rarr; quieto inmediato.</li>
-            <li><strong>Saltos en sitio:</strong> bota suave. Verde &rarr; salto vertical m&aacute;ximo (pliom&eacute;trico); rojo &rarr; baja a cuclillas y aguanta.</li>
-            <li><strong>Golpeo con manopla:</strong> golpea con ritmo libre. Verde &rarr; directo potente; rojo &rarr; frena el pu&ntilde;o antes de tocar (control exc&eacute;ntrico).</li>
-            <li><strong>Plancha din&aacute;mica:</strong> mant&eacute;n plancha. Verde &rarr; toca el hombro opuesto; rojo &rarr; aguanta inm&oacute;vil.</li>
-            <li><strong>Equilibrio unipodal:</strong> de pie en una pierna. Verde &rarr; balancea la pierna libre; rojo &rarr; inmoviliza toda la postura.</li>
-            <li><strong>Modo Sostenida 80/20 con trote largo:</strong> 3&minus;5 min de trote continuo. Casi todo verde &mdash; el cliente se va acomodando &mdash; y de vez en cuando rojo. Mide el control sostenido.</li>
+            <li>Por ejemplo, puedes dar una palmada en <strong>verde</strong> y congelar las manos en <strong>alto</strong>.</li>
+            <li>En este modo no hace falta tocar la pantalla durante la partida.</li>
           </ul>
         </div>
         <div class="info-section">
-          <h4><span class="material-symbols-sharp">record_voice_over</span> Modo Voz</h4>
-          <p>En este modo la app <strong>anuncia los colores en voz alta</strong> y la pantalla se ilumina, pero NO hay que tocar nada.</p>
+          <h4><span class="material-symbols-sharp">lightbulb</span> Ideas para disfrutarlo</h4>
           <ul>
-            <li>El entrenador define la acci&oacute;n: cuando suene <strong>VERDE</strong>, el cliente hace el ejercicio (sentadilla, salto, jab, paso, palmada&hellip;). Con <strong>ROJO</strong>, freeze.</li>
-            <li>Permite trabajar inhibici&oacute;n con tareas motoras de cuerpo entero, lejos del tablet.</li>
-            <li>Se mide cu&aacute;ntas rondas y la duraci&oacute;n. La precisi&oacute;n la observa el entrenador.</li>
-          </ul>
-        </div>
-        <div class="info-section">
-          <h4><span class="material-symbols-sharp">lightbulb</span> Consejos</h4>
-          <ul>
-            <li>Empieza en b&aacute;sico para coger el ritmo.</li>
-            <li>Si puedes, mueve el cuerpo entre toques (sentadillas, desplazamientos).</li>
-            <li>Vigila los &ldquo;falsos&rdquo;: si suben mucho, tu cerebro est&aacute; cansado.</li>
-            <li>El modo invertido es dif&iacute;cil &mdash; no te frustres, es normal fallar.</li>
-          </ul>
-        </div>
-        <div class="info-section">
-          <h4><span class="material-symbols-sharp">fitness_center</span> Cu&aacute;ndo aplicar</h4>
-          <ul>
-            <li>Como calentamiento cognitivo con alta activaci&oacute;n.</li>
-            <li>Para trabajar el control de impulsos bajo presi&oacute;n.</li>
-            <li>Si quieres medir tu fatiga cognitiva (si los falsos suben, est&aacute;s cansado).</li>
-            <li>En grupo: todos tocan la misma pantalla o cada uno la suya.</li>
+            <li>Empieza en ritmo <strong>Tranquilo</strong> o <strong>C&oacute;modo</strong> para coger confianza.</li>
+            <li>Si jug&aacute;is dos o m&aacute;s personas, probad el nivel <strong>Al rev&eacute;s</strong> y celebrad las equivocaciones con humor.</li>
           </ul>
         </div>
       </div>
