@@ -135,7 +135,30 @@
     .toolbar-check input {
       width: 20px;
       height: 20px;
+      font-size: 1rem;
       accent-color: var(--turquesa-400);
+    }
+    @media (orientation: landscape) and (max-height: 500px) {
+      .maleta-stage {
+        gap: 6px;
+        padding: 4px 8px;
+      }
+      .turn-pill {
+        padding: 4px 12px;
+        font-size: 0.9rem;
+      }
+      .scenario-card {
+        padding: 10px 14px;
+        gap: 4px;
+        flex-direction: row;
+        text-align: left;
+        justify-content: center;
+      }
+      .scenario-icon { font-size: 2rem; }
+      .scenario-title { font-size: 1.2rem; }
+      .scenario-phrase { font-size: 0.9rem; margin: 0; }
+      .hint-box { padding: 6px 10px; font-size: 0.9rem; }
+      .maleta-btn { min-height: 44px; padding: 0 12px; font-size: 0.9rem; }
     }
   </style>
 </head>
