@@ -1,68 +1,82 @@
+const ListSortingData = {
+  ANIMALS: [
+    { name: 'HORMIGA', size: 1, category: 'animals' },
+    { name: 'CARACOL', size: 2, category: 'animals' },
+    { name: 'RANA', size: 3, category: 'animals' },
+    { name: 'RATÓN', size: 4, category: 'animals' },
+    { name: 'GORRIÓN', size: 5, category: 'animals' },
+    { name: 'PALOMA', size: 6, category: 'animals' },
+    { name: 'CONEJO', size: 7, category: 'animals' },
+    { name: 'GATO', size: 8, category: 'animals' },
+    { name: 'ZORRO', size: 9, category: 'animals' },
+    { name: 'PERRO', size: 10, category: 'animals' },
+    { name: 'OVEJA', size: 11, category: 'animals' },
+    { name: 'CERDO', size: 12, category: 'animals' },
+    { name: 'CIERVO', size: 13, category: 'animals' },
+    { name: 'LEÓN', size: 14, category: 'animals' },
+    { name: 'CABALLO', size: 15, category: 'animals' },
+    { name: 'VACA', size: 16, category: 'animals' },
+    { name: 'OSO', size: 17, category: 'animals' },
+    { name: 'HIPOPÓTAMO', size: 18, category: 'animals' },
+    { name: 'JIRAFA', size: 19, category: 'animals' },
+    { name: 'ELEFANTE', size: 20, category: 'animals' }
+  ],
+  HOME_ITEMS: [
+    { name: 'CLIP', size: 1, category: 'home' },
+    { name: 'BOTÓN', size: 2, category: 'home' },
+    { name: 'MONEDA', size: 3, category: 'home' },
+    { name: 'LLAVE', size: 4, category: 'home' },
+    { name: 'CUCHARILLA', size: 5, category: 'home' },
+    { name: 'CEPILLO DE DIENTES', size: 6, category: 'home' },
+    { name: 'TAZA', size: 7, category: 'home' },
+    { name: 'ZAPATO', size: 8, category: 'home' },
+    { name: 'LIBRO', size: 9, category: 'home' },
+    { name: 'TOSTADORA', size: 10, category: 'home' },
+    { name: 'SARTÉN', size: 11, category: 'home' },
+    { name: 'ALMOHADA', size: 12, category: 'home' },
+    { name: 'SILLA', size: 13, category: 'home' },
+    { name: 'MESITA DE NOCHE', size: 14, category: 'home' },
+    { name: 'BICICLETA', size: 15, category: 'home' },
+    { name: 'NEVERA', size: 16, category: 'home' },
+    { name: 'SOFÁ', size: 17, category: 'home' },
+    { name: 'CAMA DE MATRIMONIO', size: 18, category: 'home' },
+    { name: 'COCHE', size: 19, category: 'home' },
+    { name: 'AUTOBÚS', size: 20, category: 'home' }
+  ]
+};
+
+if (typeof window !== 'undefined') {
+  window.ListSortingData = ListSortingData;
+}
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = ListSortingData;
+}
+
 class ListSortingTool {
   constructor() {
-    this.animals = [
-      { name: 'HORMIGA', size: 1, category: 'animal' },
-      { name: 'CARACOL', size: 2, category: 'animal' },
-      { name: 'RANA', size: 3, category: 'animal' },
-      { name: 'RATÓN', size: 4, category: 'animal' },
-      { name: 'PALOMA', size: 5, category: 'animal' },
-      { name: 'CONEJO', size: 6, category: 'animal' },
-      { name: 'GATO', size: 7, category: 'animal' },
-      { name: 'ZORRO', size: 8, category: 'animal' },
-      { name: 'PERRO', size: 9, category: 'animal' },
-      { name: 'ÁGUILA', size: 10, category: 'animal' },
-      { name: 'LOBO', size: 11, category: 'animal' },
-      { name: 'CERDO', size: 12, category: 'animal' },
-      { name: 'OVEJA', size: 13, category: 'animal' },
-      { name: 'CIERVO', size: 14, category: 'animal' },
-      { name: 'LEÓN', size: 15, category: 'animal' },
-      { name: 'CABALLO', size: 16, category: 'animal' },
-      { name: 'VACA', size: 17, category: 'animal' },
-      { name: 'OSO', size: 18, category: 'animal' },
-      { name: 'JIRAFA', size: 19, category: 'animal' },
-      { name: 'ELEFANTE', size: 20, category: 'animal' }
-    ];
-    this.foods = [
-      { name: 'GUISANTE', size: 1, category: 'food' },
-      { name: 'UVA', size: 2, category: 'food' },
-      { name: 'CEREZA', size: 3, category: 'food' },
-      { name: 'FRESA', size: 4, category: 'food' },
-      { name: 'NUEZ', size: 5, category: 'food' },
-      { name: 'LIMÓN', size: 6, category: 'food' },
-      { name: 'HUEVO', size: 7, category: 'food' },
-      { name: 'KIWI', size: 8, category: 'food' },
-      { name: 'NARANJA', size: 9, category: 'food' },
-      { name: 'MANZANA', size: 10, category: 'food' },
-      { name: 'PATATA', size: 11, category: 'food' },
-      { name: 'MANGO', size: 12, category: 'food' },
-      { name: 'PEPINO', size: 13, category: 'food' },
-      { name: 'BERENJENA', size: 14, category: 'food' },
-      { name: 'PIÑA', size: 15, category: 'food' },
-      { name: 'LECHUGA', size: 16, category: 'food' },
-      { name: 'MELÓN', size: 17, category: 'food' },
-      { name: 'SANDÍA', size: 18, category: 'food' },
-      { name: 'CALABAZA', size: 19, category: 'food' },
-      { name: 'COL', size: 20, category: 'food' }
-    ];
-    this.level = 1;
-    this.itemCount = 3;
-    this.speed = 2000;
+    this.animals = ListSortingData.ANIMALS;
+    this.homeItems = ListSortingData.HOME_ITEMS;
+    this.topic = 'animals';
+    this.level = 'easy';
+    this.speed = 3500;
+    this.isManual = false;
+    this.voiceEnabled = false;
     this.isPlaying = false;
     this.sessionActive = false;
     this.phase = 'idle';
     this.currentItems = [];
     this.presentationOrder = [];
     this.correctOrder = [];
+    this.ascending = true;
     this.displayedInOrder = false;
     this.presentIndex = 0;
     this.roundStart = 0;
     this.hits = 0;
     this.misses = 0;
     this.rounds = 0;
-    this.rtSum = 0;
-    this.rtCount = 0;
     this.timer = null;
     this.audioCtx = null;
+    this.runToken = 0;
   }
 
   getAudioCtx() {
@@ -71,17 +85,21 @@ class ListSortingTool {
     return this.audioCtx;
   }
 
-  beep(freq, dur) {
-    const ctx = this.getAudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.frequency.value = freq;
-    gain.gain.value = 0.25;
-    osc.start();
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur / 1000);
-    osc.stop(ctx.currentTime + dur / 1000);
+  beep(freq, dur, volume = 0.14) {
+    try {
+      const ctx = this.getAudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.001, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(volume, ctx.currentTime + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur / 1000);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + dur / 1000 + 0.02);
+    } catch (_) {}
   }
 
   togglePlay() {
@@ -90,32 +108,38 @@ class ListSortingTool {
       this.sessionActive = true;
       this.setFinalizeVisible(true);
       this.resetStats();
+      if (this.voiceEnabled && window.KinesisTTS) KinesisTTS.warmup();
       if (window.SessionStats) {
         SessionStats.session.start('list-sorting', {
+          topic: this.topic,
           level: this.level,
-          itemCount: this.itemCount,
-          cadence: this.speed
+          cadence: this.isManual ? 0 : this.speed
         });
       }
       this.isPlaying = true;
-      btn.classList.add('active');
+      if (window.KinesisSession) KinesisSession.set('running');
+      if (btn) btn.classList.add('active');
       document.getElementById('playIcon').textContent = 'pause';
       document.getElementById('playText').textContent = 'PAUSA';
-      ScreenWakeLock.request();
+      if (window.ScreenWakeLock) ScreenWakeLock.request();
       this.startRound();
     } else if (this.isPlaying) {
       this.isPlaying = false;
-      btn.classList.remove('active');
+      this.runToken++;
+      if (window.KinesisSession) KinesisSession.set('paused');
+      if (btn) btn.classList.remove('active');
       document.getElementById('playIcon').textContent = 'play_arrow';
       document.getElementById('playText').textContent = 'REANUDAR';
-      ScreenWakeLock.release();
+      if (window.KinesisTTS) KinesisTTS.cancel();
+      if (window.ScreenWakeLock) ScreenWakeLock.release();
       this.clearTimers();
     } else {
       this.isPlaying = true;
-      btn.classList.add('active');
+      if (window.KinesisSession) KinesisSession.set('running');
+      if (btn) btn.classList.add('active');
       document.getElementById('playIcon').textContent = 'pause';
       document.getElementById('playText').textContent = 'PAUSA';
-      ScreenWakeLock.request();
+      if (window.ScreenWakeLock) ScreenWakeLock.request();
       this.startRound();
     }
   }
@@ -124,8 +148,11 @@ class ListSortingTool {
     if (!this.sessionActive) return;
     this.isPlaying = false;
     this.sessionActive = false;
+    this.runToken++;
+    if (window.KinesisSession) KinesisSession.set('idle');
     this.clearTimers();
-    ScreenWakeLock.release();
+    if (window.KinesisTTS) KinesisTTS.cancel();
+    if (window.ScreenWakeLock) ScreenWakeLock.release();
     const btn = document.getElementById('btnPlayPause');
     if (btn) btn.classList.remove('active');
     this.setFinalizeVisible(false);
@@ -150,9 +177,12 @@ class ListSortingTool {
   abortSessionIfRunning() {
     if (this.isPlaying || this.sessionActive) {
       this.clearTimers();
+      this.runToken++;
+      if (window.KinesisTTS) KinesisTTS.cancel();
       if (window.SessionStats) SessionStats.session.abort();
       this.isPlaying = false;
       this.sessionActive = false;
+      if (window.KinesisSession) KinesisSession.set('idle');
       this.setFinalizeVisible(false);
       const btn = document.getElementById('btnPlayPause');
       if (btn) btn.classList.remove('active');
@@ -161,31 +191,48 @@ class ListSortingTool {
     }
   }
 
-  changeLevel(val) {
-    this.level = parseInt(val, 10);
+  changeTopic(val) {
+    const valid = ['animals', 'home', 'numbers'];
+    this.topic = valid.includes(val) ? val : 'animals';
     this.abortSessionIfRunning();
     this.resetStats();
     this.showIdle();
   }
 
-  changeCount(val) {
-    this.itemCount = parseInt(val, 10);
+  changeLevel(val) {
+    this.level = val === 'challenge' ? 'challenge' : 'easy';
+    this.abortSessionIfRunning();
+    this.resetStats();
+    this.showIdle();
   }
 
-  changeSpeed(ms) {
-    this.speed = parseInt(ms, 10);
+  changeSpeed(val) {
+    if (val === 'manual') {
+      this.isManual = true;
+    } else {
+      this.isManual = false;
+      const parsed = parseInt(val, 10);
+      this.speed = Number.isFinite(parsed) && parsed > 0 ? parsed : 3500;
+    }
+    this.updateManualControls();
+  }
+
+  setVoiceEnabled(checked) {
+    this.voiceEnabled = !!checked;
+    if (!this.voiceEnabled && window.KinesisTTS) KinesisTTS.cancel();
   }
 
   clearTimers() {
-    if (this.timer) { clearTimeout(this.timer); this.timer = null; }
+    if (this.timer) {
+      clearTimeout(this.timer);
+      this.timer = null;
+    }
   }
 
   resetStats() {
     this.hits = 0;
     this.misses = 0;
     this.rounds = 0;
-    this.rtSum = 0;
-    this.rtCount = 0;
     this.updateStats();
   }
 
@@ -197,31 +244,20 @@ class ListSortingTool {
     return arr;
   }
 
-  pickItems() {
-    if (this.level === 1) {
-      const pool = Math.random() < 0.5 ? [...this.animals] : [...this.foods];
-      return this.shuffle(pool).slice(0, this.itemCount);
+  pickItems(count) {
+    if (this.topic === 'numbers') {
+      const nums = new Set();
+      while (nums.size < count) {
+        nums.add(Math.floor(Math.random() * 98) + 2);
+      }
+      return Array.from(nums).map(n => ({ name: String(n), size: n, category: 'numbers' }));
     }
-    const animalCount = Math.max(1, Math.floor(this.itemCount / 2));
-    const foodCount = this.itemCount - animalCount;
-    const picked = [
-      ...this.shuffle([...this.animals]).slice(0, animalCount),
-      ...this.shuffle([...this.foods]).slice(0, foodCount)
-    ];
-    return this.shuffle(picked);
+    const source = this.topic === 'home' ? this.homeItems : this.animals;
+    return this.shuffle([...source]).slice(0, count);
   }
 
-  getCorrectOrder(items) {
-    if (this.level === 1) {
-      return [...items].sort((a, b) => a.size - b.size);
-    }
-    const foods = items.filter(i => i.category === 'food').sort((a, b) =>
-      this.level === 3 ? b.size - a.size : a.size - b.size
-    );
-    const animals = items.filter(i => i.category === 'animal').sort((a, b) =>
-      this.level === 3 ? b.size - a.size : a.size - b.size
-    );
-    return [...foods, ...animals];
+  getCorrectOrder(items, ascending) {
+    return [...items].sort((a, b) => ascending ? a.size - b.size : b.size - a.size);
   }
 
   isInCorrectOrder(order) {
@@ -238,7 +274,8 @@ class ListSortingTool {
     document.getElementById('presentItem').style.display = 'none';
     document.getElementById('presentCat').style.display = 'none';
     document.getElementById('presentCounter').style.display = 'none';
-    this.setInstruction('Memoriza los objetos');
+    this.updateManualControls();
+    this.setInstruction('Recuerda los elementos y di si aparecieron en orden');
     this.setBtnState(false);
   }
 
@@ -249,88 +286,135 @@ class ListSortingTool {
     document.getElementById('feedbackIcon').style.display = 'none';
   }
 
+  updateManualControls() {
+    const el = document.getElementById('manualControls');
+    if (!el) return;
+    el.style.display = (this.isManual && this.phase === 'presenting' && this.isPlaying) ? 'flex' : 'none';
+  }
+
   startRound() {
     if (!this.isPlaying) return;
-    this.currentItems = this.pickItems();
-    this.correctOrder = this.getCorrectOrder(this.currentItems);
-
-    // 50% se presentan en orden correcto, 50% desordenados
+    this.runToken++;
+    const count = this.level === 'challenge' ? 4 : 3;
+    this.ascending = this.level === 'challenge' ? Math.random() < 0.5 : true;
+    this.currentItems = this.pickItems(count);
+    this.correctOrder = this.getCorrectOrder(this.currentItems, this.ascending);
     this.displayedInOrder = Math.random() < 0.5;
 
     if (this.displayedInOrder) {
       this.presentationOrder = [...this.correctOrder];
     } else {
       this.presentationOrder = [...this.currentItems];
+      let guard = 0;
       do {
         this.shuffle(this.presentationOrder);
-      } while (this.isInCorrectOrder(this.presentationOrder));
+        guard++;
+      } while (this.isInCorrectOrder(this.presentationOrder) && guard < 30);
     }
 
     this.presentIndex = 0;
     this.phase = 'presenting';
-
-    this.setInstruction('Memoriza...');
+    this.setInstruction('Fíjate bien y recuérdalos...');
     this.hideAllPhases();
     document.getElementById('presentZone').style.display = '';
     this.setBtnState(false);
-    this.showPresentItem();
+    this.updateManualControls();
+    this.showPresentItem(this.runToken);
   }
 
-  showPresentItem() {
-    if (!this.isPlaying || this.phase !== 'presenting') return;
+  replayPresentation() {
+    if (!this.isPlaying || !this.presentationOrder.length) return;
+    this.clearTimers();
+    this.runToken++;
+    this.presentIndex = 0;
+    this.phase = 'presenting';
+    this.hideAllPhases();
+    document.getElementById('presentZone').style.display = '';
+    this.setBtnState(false);
+    this.updateManualControls();
+    this.showPresentItem(this.runToken);
+  }
 
+  advanceManual() {
+    if (!this.isPlaying || !this.isManual || this.phase !== 'presenting') return;
+    this.presentIndex++;
+    if (this.presentIndex < this.presentationOrder.length) {
+      this.showPresentItem(this.runToken);
+    } else {
+      this.hideAllPhases();
+      this.showQuestion();
+    }
+  }
+
+  topicLabel() {
+    if (this.topic === 'home') return 'Cosas de casa';
+    if (this.topic === 'numbers') return 'Número';
+    return 'Animal';
+  }
+
+  async showPresentItem(token) {
+    if (!this.isPlaying || this.phase !== 'presenting' || token !== this.runToken) return;
     const el = document.getElementById('presentItem');
     const catEl = document.getElementById('presentCat');
     const counterEl = document.getElementById('presentCounter');
 
-    if (this.presentIndex < this.presentationOrder.length) {
-      const item = this.presentationOrder[this.presentIndex];
-      el.textContent = item.name;
-      el.className = 'present-item cat-' + item.category + ' fade-in';
-      catEl.textContent = item.category === 'animal' ? 'Animal' : 'Alimento';
-      catEl.className = 'present-cat cat-' + item.category;
-      counterEl.textContent = (this.presentIndex + 1) + ' / ' + this.presentationOrder.length;
-
-      el.style.display = '';
-      catEl.style.display = '';
-      counterEl.style.display = '';
-
-      this.beep(600, 60);
-      if (navigator.vibrate) navigator.vibrate(30);
-
-      this.presentIndex++;
-      this.timer = setTimeout(() => {
-        el.classList.remove('fade-in');
-        this.timer = setTimeout(() => this.showPresentItem(), 200);
-      }, this.speed - 200);
-    } else {
+    if (this.presentIndex >= this.presentationOrder.length) {
       this.hideAllPhases();
-      this.showBlank();
+      this.showBlank(token);
+      return;
     }
+
+    const item = this.presentationOrder[this.presentIndex];
+    el.textContent = item.name;
+    el.className = 'present-item cat-' + item.category + ' fade-in';
+    catEl.textContent = this.topicLabel();
+    catEl.className = 'present-cat cat-' + item.category;
+    counterEl.textContent = (this.presentIndex + 1) + ' / ' + this.presentationOrder.length;
+    el.style.display = '';
+    catEl.style.display = '';
+    counterEl.style.display = '';
+    this.updateManualControls();
+
+    this.beep(560, 70, 0.1);
+
+    if (this.voiceEnabled && window.KinesisTTS && typeof KinesisTTS.speakAndWait === 'function') {
+      try {
+        await KinesisTTS.speakAndWait(item.name.toLowerCase());
+      } catch (_) {}
+      if (!this.isPlaying || this.phase !== 'presenting' || token !== this.runToken) return;
+    }
+
+    if (this.isManual) return;
+
+    this.presentIndex++;
+    this.timer = setTimeout(() => {
+      if (token !== this.runToken) return;
+      el.classList.remove('fade-in');
+      this.timer = setTimeout(() => this.showPresentItem(token), 220);
+    }, Math.max(800, this.speed - 220));
   }
 
-  showBlank() {
-    if (!this.isPlaying) return;
+  showBlank(token) {
+    if (!this.isPlaying || token !== this.runToken) return;
     this.phase = 'blank';
     this.hideAllPhases();
-    this.setInstruction('¡Recuerda!');
-    this.timer = setTimeout(() => this.showQuestion(), 1000);
+    this.setInstruction('Un instante para recordar...');
+    this.timer = setTimeout(() => {
+      if (token !== this.runToken) return;
+      this.showQuestion();
+    }, 800);
   }
 
   showQuestion() {
     if (!this.isPlaying) return;
     this.phase = 'decide';
-
     this.hideAllPhases();
     document.getElementById('questionPhase').style.display = '';
-
-    const questionTexts = {
-      1: '¿Estaban de menor a mayor tamaño?',
-      2: '¿Alimentos primero, animales después? (menor a mayor)',
-      3: '¿Alimentos primero, animales después? (mayor a menor)'
-    };
-    this.setInstruction(questionTexts[this.level]);
-
+    this.setInstruction(
+      this.ascending
+        ? '¿Aparecieron de menor a mayor?'
+        : '¿Aparecieron de mayor a menor?'
+    );
     this.setBtnState(true);
     this.roundStart = performance.now();
   }
@@ -342,20 +426,14 @@ class ListSortingTool {
 
     const rt = Math.round(performance.now() - this.roundStart);
     const correct = (answer === 'true') === this.displayedInOrder;
-
     this.rounds++;
-    if (correct) {
-      this.hits++;
-      this.rtSum += rt;
-      this.rtCount++;
-    } else {
-      this.misses++;
-    }
+    if (correct) this.hits++;
+    else this.misses++;
 
     if (this.sessionActive && window.SessionStats) {
       SessionStats.session.recordTrial({
         stimulus: this.displayedInOrder ? 'ordered' : 'unordered',
-        itemCount: this.itemCount,
+        topic: this.topic,
         rt,
         correct,
         errorType: correct ? null : 'commission'
@@ -364,32 +442,37 @@ class ListSortingTool {
 
     this.showFeedback(correct);
     this.updateStats();
-
-    this.timer = setTimeout(() => this.startRound(), correct ? 1200 : 2500);
+    const token = this.runToken;
+    this.timer = setTimeout(() => {
+      if (token !== this.runToken) return;
+      this.startRound();
+    }, correct ? 1300 : 2600);
   }
 
   showFeedback(correct) {
     const icon = document.getElementById('feedbackIcon');
     icon.style.display = '';
     document.getElementById('questionPhase').style.display = 'none';
-
     if (correct) {
       icon.textContent = 'check_circle';
       icon.style.color = '#10b981';
       document.getElementById('feedbackPhase').style.display = 'none';
+      this.setInstruction('¡Muy bien!');
+      this.beep(660, 110, 0.12);
     } else {
-      icon.textContent = 'cancel';
-      icon.style.color = 'var(--rosa-400)';
+      icon.textContent = 'info';
+      icon.style.color = 'var(--tulip-tree-400)';
       this.showCorrectOrder();
+      this.beep(320, 140, 0.08);
     }
-    if (navigator.vibrate) {
-      navigator.vibrate(correct ? 30 : [50, 50, 50]);
-    }
-    this.beep(correct ? 800 : 300, 120);
   }
 
   showCorrectOrder() {
-    this.setInstruction('Orden correcto:');
+    this.setInstruction(
+      this.ascending
+        ? 'El orden de menor a mayor era:'
+        : 'El orden de mayor a menor era:'
+    );
     document.getElementById('feedbackPhase').style.display = '';
     const container = document.getElementById('correctItems');
     container.innerHTML = '';
@@ -421,19 +504,43 @@ class ListSortingTool {
     document.getElementById('statHits').textContent = this.hits;
     document.getElementById('statMisses').textContent = this.misses;
     document.getElementById('statTotal').textContent = this.rounds;
-    const avgRt = this.rtCount > 0 ? Math.round(this.rtSum / this.rtCount) : '--';
-    document.getElementById('statRT').textContent = avgRt === '--' ? '--' : avgRt + 'ms';
   }
 }
 
-const tool = new ListSortingTool();
+let tool = null;
+if (typeof document !== 'undefined' && document.getElementById('btnPlayPause')) {
+  tool = new ListSortingTool();
+  window.tool = tool;
 
-if (window.SessionStatsUI) {
-  SessionStatsUI.init({
-    toolId: 'list-sorting',
-    toolName: 'Listas de Objetos',
-    primaryMetric: 'rtMedian',
-    onRepeat: () => tool.togglePlay(),
-    onClose: () => tool.showIdle()
-  });
+  if (window.KinesisConfig) {
+    KinesisConfig.bind('list-sorting', [
+      { key: 'tema', selector: '#topicSelect' },
+      { key: 'nivel', selector: 'select[name="level"]' },
+      { key: 'tiempo', selector: 'select[name="speed"]' },
+      { key: 'voz', selector: '#voiceToggle' }
+    ]);
+  }
+
+  if (window.KinesisSession) {
+    KinesisSession.onAutoPause(() => {
+      if (tool.isPlaying) tool.togglePlay();
+    });
+  }
+
+  if (window.KinesisTap) {
+    const btnTrue = document.getElementById('btnTrue');
+    const btnFalse = document.getElementById('btnFalse');
+    if (btnTrue) KinesisTap.bind(btnTrue, () => tool.handleAnswer('true'));
+    if (btnFalse) KinesisTap.bind(btnFalse, () => tool.handleAnswer('false'));
+  }
+
+  if (window.SessionStatsUI) {
+    SessionStatsUI.init({
+      toolId: 'list-sorting',
+      toolName: '¿Iban en Orden?',
+      primaryMetric: 'accuracy',
+      onRepeat: () => tool.togglePlay(),
+      onClose: () => tool.showIdle()
+    });
+  }
 }

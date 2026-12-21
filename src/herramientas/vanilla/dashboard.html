@@ -27,7 +27,7 @@
           <span class="ludovita-lockup__tagline">Vivir tambi&eacute;n es jugar</span>
         </div>
       </div>
-      <h1 class="sr-only">Ludovita, 19 juegos interactivos</h1>
+      <h1 class="sr-only">Ludovita, 21 juegos interactivos</h1>
     </header>
 
     <!-- FILTROS -->
@@ -40,9 +40,8 @@
         <button class="filter-btn filter-btn--active" data-filter="all">Todos</button>
         <button class="filter-btn" data-filter="juntos" style="--filter-color: var(--turquesa-400);">Para jugar juntos</button>
         <button class="filter-btn" data-filter="atencion" style="--filter-color: var(--tulip-tree-400);">Reflejos y despistes</button>
-        <button class="filter-btn" data-filter="memoria" style="--filter-color: var(--turquesa-400);">Memoria y ojo atento</button>
-        <button class="filter-btn" data-filter="palabras" style="--filter-color: var(--turquesa-400);">Palabras y n&uacute;meros</button>
         <button class="filter-btn" data-filter="movimiento" style="--filter-color: var(--rosa-400);">Movimiento y ritmo</button>
+        <button class="filter-btn" data-filter="memoria" style="--filter-color: var(--turquesa-400);">Memoria, palabras y n&uacute;meros</button>
       </div>
       <div class="filter-search">
         <span class="material-symbols-sharp" style="color: var(--gris-400);" aria-hidden="true">search</span>
@@ -148,14 +147,57 @@
     </section>
 
     <!-- ══════════════════════════════════════════════════ -->
-    <!-- MEMORIA Y OJO ATENTO                               -->
+    <!-- MOVIMIENTO Y RITMO                                 -->
+    <!-- ══════════════════════════════════════════════════ -->
+    <section class="category-section" data-category="movimiento">
+      <header class="category-header">
+        <span class="material-symbols-sharp" style="color: #ff2d78;" aria-hidden="true">music_note</span>
+        <h2 style="color: #ff2d78;">MOVIMIENTO Y RITMO</h2>
+      </header>
+      <p class="category-desc">Soltar hombros, seguir el comp&aacute;s y coordinar manos sin material ni saltos.</p>
+
+      <div class="tools-grid">
+        <article class="tool-card card-rosa" onclick="window.location.href='./tools/trace/index.html'">
+          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">draw</span></div>
+          <h3 class="tool-title">Dibuja en el Aire</h3>
+          <p class="tool-desc">Traza formas, letras o retos para adivinar en pareja moviendo suavemente manos y brazos.</p>
+        </article>
+
+        <article class="tool-card card-rosa" onclick="window.location.href='./tools/director-orquesta/index.html'">
+          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">music_note</span></div>
+          <h3 class="tool-title">El Director de Orquesta</h3>
+          <p class="tool-desc">Sigue el comp&aacute;s con palmas, gestos sencillos y silencios sorpresa para pillar despistes con humor.</p>
+        </article>
+
+        <article class="tool-card card-rosa" onclick="window.location.href='./tools/estatua-son/index.html'">
+          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">accessibility_new</span></div>
+          <h3 class="tool-title">Estatua al Son</h3>
+          <p class="tool-desc">Mu&eacute;vete al ritmo de la m&uacute;sica y congela una pose graciosa cuando el sonido se corta.</p>
+        </article>
+
+        <article class="tool-card card-rosa" onclick="window.location.href='./tools/mini-coreografia/index.html'">
+          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">self_improvement</span></div>
+          <h3 class="tool-title">Mini Coreograf&iacute;a</h3>
+          <p class="tool-desc">Enlaza gestos suaves de brazos, hombros y mu&ntilde;ecas siguiendo la frase en pantalla.</p>
+        </article>
+
+        <article class="tool-card card-rosa" onclick="window.location.href='./tools/manos-compas/index.html'">
+          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">front_hand</span></div>
+          <h3 class="tool-title">Manos al Comp&aacute;s</h3>
+          <p class="tool-desc">Coordina izquierda y derecha sentado en la mesa con gestos iguales o alternos al pulso.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════ -->
+    <!-- MEMORIA, PALABRAS Y N&Uacute;MEROS                 -->
     <!-- ══════════════════════════════════════════════════ -->
     <section class="category-section" data-category="memoria">
       <header class="category-header">
         <span class="material-symbols-sharp" style="color: var(--turquesa-400);" aria-hidden="true">memory</span>
-        <h2 style="color: var(--turquesa-400);">MEMORIA Y OJO ATENTO</h2>
+        <h2 style="color: var(--turquesa-400);">MEMORIA, PALABRAS Y N&Uacute;MEROS</h2>
       </header>
-      <p class="category-desc">Recordar, observar y encadenar patrones con calma, a solas o compartiendo mesa.</p>
+      <p class="category-desc">Recordar, observar, jugar con palabras y hacer cuentas sencillas con calma, a solas o compartiendo mesa.</p>
 
       <div class="tools-grid">
         <article class="tool-card card-turquesa" onclick="window.location.href='./tools/memoria/index.html'">
@@ -187,20 +229,7 @@
           <h3 class="tool-title">&iquest;Iban en Orden?</h3>
           <p class="tool-desc">Recuerda animales, cosas de casa o n&uacute;meros y decide si aparecieron ordenados, con apoyo de voz.</p>
         </article>
-      </div>
-    </section>
 
-    <!-- ══════════════════════════════════════════════════ -->
-    <!-- PALABRAS Y N&Uacute;MEROS                                -->
-    <!-- ══════════════════════════════════════════════════ -->
-    <section class="category-section" data-category="palabras">
-      <header class="category-header">
-        <span class="material-symbols-sharp" style="color: var(--turquesa-400);" aria-hidden="true">calculate</span>
-        <h2 style="color: var(--turquesa-400);">PALABRAS Y N&Uacute;MEROS</h2>
-      </header>
-      <p class="category-desc">Retos de vocabulario y cuentas sencillas para disfrutar conversando o a tu aire.</p>
-
-      <div class="tools-grid">
         <article class="tool-card card-turquesa" onclick="window.location.href='./tools/fluency/index.html'">
           <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">record_voice_over</span></div>
           <h3 class="tool-title">Dime Cosas de...</h3>
@@ -211,37 +240,6 @@
           <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">calculate</span></div>
           <h3 class="tool-title">&iquest;Pasa de 50?</h3>
           <p class="tool-desc">Mira o escucha la cuenta y decide si se queda corta o pasa de 50, con opci&oacute;n sin prisa.</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- ══════════════════════════════════════════════════ -->
-    <!-- MOVIMIENTO Y RITMO                                 -->
-    <!-- ══════════════════════════════════════════════════ -->
-    <section class="category-section" data-category="movimiento">
-      <header class="category-header">
-        <span class="material-symbols-sharp" style="color: #ff2d78;" aria-hidden="true">sports_martial_arts</span>
-        <h2 style="color: #ff2d78;">MOVIMIENTO Y RITMO</h2>
-      </header>
-      <p class="category-desc">Soltar hombros o moverse con energ&iacute;a siguiendo la voz y las figuras en pantalla.</p>
-
-      <div class="tools-grid">
-        <article class="tool-card card-rosa" onclick="window.location.href='./tools/trace/index.html'">
-          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">draw</span></div>
-          <h3 class="tool-title">Dibuja en el Aire</h3>
-          <p class="tool-desc">Traza formas, letras o retos para adivinar en pareja moviendo suavemente manos y brazos.</p>
-        </article>
-
-        <article class="tool-card card-rosa" onclick="window.location.href='./tools/boxing/index.html'">
-          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">sports_mma</span></div>
-          <h3 class="tool-title">Boxeo Reactivo</h3>
-          <p class="tool-desc">Combinaciones guiadas por voz para descargar energ&iacute;a y activar el cuerpo.</p>
-        </article>
-
-        <article class="tool-card card-rosa" onclick="window.location.href='./tools/comba/index.html'">
-          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">fitness_center</span></div>
-          <h3 class="tool-title">Comba Reactiva</h3>
-          <p class="tool-desc">Secuencias de salto guiadas por voz para sesiones m&aacute;s intensas o NEAT activo.</p>
         </article>
       </div>
     </section>

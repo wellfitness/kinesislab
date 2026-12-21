@@ -2,9 +2,9 @@ import { test, expect } from '@playwright/test';
 import { spawn } from 'node:child_process';
 
 const TOOLS = [
-  'boxing', 'colores', 'comba', 'd50', 'flechas', 'fluency', 'go-nogo',
-  'list-sorting', 'maleta', 'matrix', 'memoria', 'mimica', 'ojo-lince',
-  'ritmo-dos', 'search', 'semaforo-mesa', 'simon', 'sonidos', 'trace'
+  'colores', 'd50', 'director-orquesta', 'estatua-son', 'flechas', 'fluency', 'go-nogo',
+  'list-sorting', 'maleta', 'manos-compas', 'matrix', 'memoria', 'mimica', 'mini-coreografia',
+  'ojo-lince', 'ritmo-dos', 'search', 'semaforo-mesa', 'simon', 'sonidos', 'trace'
 ];
 
 const PAGES = [
@@ -49,39 +49,6 @@ for (const p of PAGES) {
 
     expect(pageErrors, `${p.name} page errors: ${pageErrors.join(' | ')}`).toEqual([]);
     expect(consoleErrors, `${p.name} console errors: ${consoleErrors.join(' | ')}`).toEqual([]);
-  });
-}
-
-// Finalizar tiene que parar el motor de la sesión, no solo guardar el
-// resultado. Antes, en comba y boxing el botón rojo de finalizar dejaba el
-// motor corriendo (F7).
-for (const tool of ['comba', 'boxing']) {
-  test(`${tool}: finalizar detiene el motor`, async ({ page }) => {
-    await page.goto(`/src/herramientas/vanilla/tools/${tool}/index.html`);
-    await page.click('#btnPlayPause');
-    await page.waitForTimeout(2500);
-    await page.evaluate(() => tool.finalize());
-    expect(await page.evaluate(() => tool.isRunning)).toBe(false);
-    await expect(page.locator('#playText')).toHaveText('EMPEZAR');
-  });
-
-  test(`${tool}: el botón de parada deja el motor parado y muestra resultados`, async ({ page }) => {
-    await page.goto(`/src/herramientas/vanilla/tools/${tool}/index.html`);
-    await page.click('#btnPlayPause');
-
-    // El panel de resultados solo aparece a partir de tres ensayos. En una
-    // sesión real los registra la voz y el cronómetro de la herramienta,
-    // pero aquí se registran directamente para que la comprobación no
-    // dependa de la locución del navegador.
-    await page.waitForFunction(() => window.SessionStats && SessionStats.session.inProgress());
-    await page.evaluate(() => {
-      for (let i = 0; i < 3; i++) SessionStats.session.recordTrial({ stimulus: 'ensayo' });
-    });
-
-    await page.click('#btnPlayPause');
-    expect(await page.evaluate(() => tool.isRunning)).toBe(false);
-    await expect(page.locator('#playText')).toHaveText('EMPEZAR');
-    await expect(page.locator('#resultsOverlay')).toHaveClass(/active/);
   });
 }
 

@@ -1,7 +1,10 @@
 :root {
+  color-scheme: dark;
   /* Paleta Principal */
   --turquesa-50: #e6fffd;
   --turquesa-100: #cdfffb;
+  --turquesa-200: #9df9f0;
+  --turquesa-300: #5ce1e6;
   --turquesa-400: #18f8f6;
   --turquesa-500: #06d6e0;
   --turquesa-600: #00bec8;
@@ -11,12 +14,16 @@
   
   --tulip-tree-50: #fefce8;
   --tulip-tree-100: #fef9c3;
+  --tulip-tree-200: #fee28a;
+  --tulip-tree-300: #fdd147;
   --tulip-tree-400: #facc15;
   --tulip-tree-500: #eab308;
   --tulip-tree-600: #ca8a04;
   
   --rosa-50: #fff1f2;
   --rosa-100: #ffe4e6;
+  --rosa-200: #fbcfe8;
+  --rosa-300: #f9a8d4;
   --rosa-400: #fb7185;
   --rosa-600: #e11d48;
   --rosa-700: #be123c;
@@ -45,6 +52,7 @@
   /* Tipografía y Espaciado */
   --font-display: 'Righteous', Arial, sans-serif;
   --font-sans: 'ABeeZee', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: var(--font-sans);
   --space-1: 8px;
   --space-2: 16px;
   --space-3: 24px;
@@ -269,6 +277,14 @@ h1 {
   flex-direction: column;
   z-index: 1000;
   color: white;
+  /* Protecciones táctiles para la tablet y el móvil en la sala: sin zoom por
+     doble toque rápido, sin recarga al arrastrar y sin el destello azul del
+     toque. touch-action no se hereda, pero el navegador intersecta el valor
+     del elemento con el de sus ancestros, así que protege todo lo que hay
+     dentro de la vista de ejecución. */
+  touch-action: manipulation;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .exec-header {
@@ -328,6 +344,25 @@ h1 {
   z-index: 10;
 }
 
+/* ============================================================
+   MODO SESIÓN — ocultar la configuración mientras se entrena
+   El estado lo escribe KinesisSession (assets/js/session-mode.js)
+   en document.body.dataset.session. Con la sesión en marcha se
+   ocultan los controles de configuración marcados con
+   data-session-hide. Pausa y final no se ocultan, y en reposo
+   la configuración vuelve a verse.
+   ============================================================ */
+body[data-session="running"] [data-session-hide] {
+  display: none;
+}
+
+/* Los campos bloqueados (leyendas) tienen que seguir viéndose durante la
+   serie, así que no se ocultan: solo dejan de aceptar el toque, y el módulo
+   de sesión los pone en solo lectura. */
+body[data-session="running"] [data-session-lock] {
+  pointer-events: none;
+}
+
 .control-group {
   display: flex;
   align-items: center;
@@ -352,18 +387,34 @@ h1 {
 }
 
 .speed-select {
+  color-scheme: dark;
   background: transparent;
-  color: white;
+  color: var(--gris-50);
   border: none;
   font-family: inherit;
   font-size: 1rem;
   padding: 8px 4px;
   min-height: 44px;
+  min-width: 44px;
   cursor: pointer;
 }
 
-.speed-select option {
+select {
+  color-scheme: dark;
+}
+
+.speed-select option,
+.speed-select optgroup,
+select option,
+select optgroup {
   background-color: var(--gris-900);
+  color: var(--gris-50);
+}
+
+.speed-select option:checked,
+select option:checked {
+  background-color: var(--turquesa-800);
+  color: #ffffff;
 }
 
 /* Foco visible: sin esto la navegación por teclado es invisible. */
@@ -463,6 +514,55 @@ h1 {
   justify-content: center;
 }
 
+/* ============================================================
+   BARRA DE ESTADÍSTICAS — regla común
+   Patrón canónico (sort y list-sorting): una sola fila, anclada
+   al fondo de la herramienta y con posición estática, para que el
+   estímulo nunca quede tapado. Las etiquetas nunca bajan de
+   11,2 px (0,7 rem) para que se lean a corta distancia.
+   ============================================================ */
+.stats-bar {
+  display: flex;
+  gap: var(--space-3);
+  justify-content: center;
+  flex-wrap: nowrap;
+  padding: var(--space-1) var(--space-2);
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  margin-top: auto;
+  flex-shrink: 0;
+  width: 100%;
+  position: static;
+}
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+}
+.stat-value {
+  font-size: 1.5rem;
+  font-weight: bold;
+  font-family: var(--font-display);
+}
+.stat-label {
+  font-size: 0.7rem;
+  color: var(--gris-400);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .stats-bar {
+    gap: 6px;
+    padding: var(--space-1) 6px;
+  }
+  .stat-value { font-size: 1.2rem; }
+  .stat-label { letter-spacing: 0.3px; }
+}
+
 .text-giant {
   font-size: clamp(6rem, 15vw, 12rem);
   font-weight: 900;
@@ -528,7 +628,9 @@ h1 {
 @media (min-width: 768px) {
   .search-grid { grid-template-columns: repeat(8, 1fr); }
   .simon-grid { max-width: 420px; gap: 20px; }
-  .matrix-grid { max-width: 420px; gap: 12px; }
+  /* La rejilla crece con la pantalla en tablet, sin llegar a comerse el
+     área de estímulo. En móvil sigue con su ancho fijo. */
+  .matrix-grid { max-width: min(560px, 62vmin); gap: 12px; }
 }
 .search-item {
   display: flex;
@@ -908,9 +1010,9 @@ h1 {
   .exec-toolbar { padding: var(--space-1); gap: var(--space-2); }
   .stimulus-area { padding: var(--space-2); }
   .stimulus-instruction { margin-bottom: var(--space-2); font-size: 1rem; }
-  .stats-bar { margin-top: var(--space-1); padding: 4px var(--space-1); }
+  .stats-bar { margin-top: auto; padding: 4px var(--space-1); }
   .stat-value { font-size: 1.2rem; }
-  .stat-label { font-size: 0.6rem; }
+  .stat-label { font-size: 0.7rem; }
   .config-panel { padding: 0.25rem 0.75rem; gap: 0.5rem; }
   .config-panel__slider-group { flex: 1 1 100px; }
   .config-panel__slider-group input[type=range] { width: 60px; min-width: 50px; }
@@ -934,7 +1036,7 @@ h1 {
   color: var(--gris-200);
   font-size: 0.85rem;
   cursor: pointer;
-  min-height: 36px;
+  min-height: 44px;
   transition: all 200ms;
   font-family: inherit;
 }
@@ -1262,6 +1364,34 @@ h1 {
   font-size: 1.05rem;
   margin-right: 2px;
 }
+.results-tech-details {
+  width: 100%;
+  text-align: center;
+}
+.results-tech-details summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--gris-300);
+  font-size: 0.85rem;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 6px;
+}
+.results-tech-details summary::-webkit-details-marker {
+  display: none;
+}
+.results-tech-details summary:focus-visible {
+  outline: 2px solid var(--turquesa-400);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .results-tech-details summary:hover {
+    color: var(--turquesa-400);
+  }
+}
 
 .evolution-block {
   background: var(--gris-900);
@@ -1429,6 +1559,28 @@ h1 {
 /* Reglas mobile de btn-finalize consolidadas en el bloque "MOBILE" al final */
 
 /* ============================================================
+   TABLET — cabecera compacta
+   En tablet la cabecera ocupaba 113 px porque el logo (80 px)
+   mandaba sobre el alto. Aquí se reduce el logo, el relleno
+   vertical y el tamaño del título. No se quita ni se esconde
+   ningún botón ni el logo: la alumna los necesita a mano.
+   ============================================================ */
+@media (min-width: 768px) {
+  .exec-header {
+    padding: var(--space-1) var(--space-3);
+    gap: var(--space-2);
+  }
+  .exec-header-logo {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+  }
+  .exec-header h2 {
+    font-size: 1.25rem !important;
+  }
+}
+
+/* ============================================================
    MOBILE — header + toolbar ultra-compactos (~90px total)
    Objetivo: máximo espacio vertical para el área de estímulos.
    Estas reglas van al final para ganar la cascada CSS sobre las
@@ -1566,5 +1718,56 @@ h1 {
 @media (max-width: 420px) {
   .control-group[data-prefix]::before {
     font-size: 0.72rem;
+  }
+}
+
+/* ============================================================
+   MÓVIL HORIZONTAL (740×360 y similares)
+   En horizontal la altura escasea, así que el estímulo se
+   encoge y los controles se compactan. Nunca se oculta un
+   control para que quepa el resto.
+   ============================================================ */
+@media (orientation: landscape) and (max-height: 500px) {
+  .stimulus-area {
+    padding: 0;
+  }
+  .stimulus-instruction {
+    font-size: 0.9rem;
+    margin: 2px 16px;
+    padding: 0;
+  }
+  .stats-bar {
+    padding: 2px 6px;
+    gap: 8px;
+  }
+  .stat-value {
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+  .stat-label {
+    font-size: 0.7rem;
+  }
+}
+
+/* ============================================================
+   MOVIMIENTO REDUCIDO
+   Se detienen solo las animaciones decorativas. Ningún cambio
+   que sea estímulo o aviso desaparece: el destello se vuelve un
+   cambio de brillo instantáneo y la cuenta atrás mantiene su
+   marca, pero sin movimiento.
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .current-punch,
+  .pulse-text,
+  .timer-display__time--prep {
+    animation: none !important;
+  }
+  .stimulus-area--flash {
+    animation: none !important;
+    filter: brightness(1.35);
+  }
+  .pulsing {
+    animation: none !important;
+    box-shadow: 0 0 0 6px rgba(225, 29, 72, 0.45);
   }
 }

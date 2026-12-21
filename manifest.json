@@ -1,7 +1,7 @@
 {
-  "name": "KinesisLab — Entrenamiento Cognitivo-Motor",
-  "short_name": "KinesisLab",
-  "description": "Herramientas interactivas de entrenamiento cognitivo-motor para prevención de caídas y neuroplasticidad en adultos.",
+  "name": "Ludovita — Vivir también es jugar",
+  "short_name": "Ludovita",
+  "description": "20 retos interactivos para despertar tus reflejos, mejorar tu equilibrio y proteger tu agilidad mental a partir de los 40.",
   "start_url": "./index.html",
   "id": "kinesislab-ecm",
   "scope": "./",

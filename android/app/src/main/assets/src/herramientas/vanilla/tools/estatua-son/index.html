@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/fonts/local-fonts.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#00bec8">
+  <title>Estatua al Son · Ludovita</title>
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.1.1">
+  <style>
+    .est-stage {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 14px;
+      text-align: center;
+      min-height: 0;
+    }
+    .est-card {
+      width: min(92vw, 540px);
+      min-height: 220px;
+      padding: clamp(22px, 5vw, 38px) clamp(18px, 4vw, 32px);
+      border-radius: 26px;
+      background: var(--gris-800);
+      border: 4px solid var(--gris-700);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+    .est-card.is-moving {
+      background: rgba(6, 214, 224, 0.14);
+      border-color: var(--turquesa-400);
+    }
+    .est-card.is-freeze {
+      background: var(--rosa-600);
+      border-color: white;
+      transform: scale(1.03);
+      box-shadow: 0 0 36px rgba(225, 29, 72, 0.5);
+    }
+    .est-badge {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: var(--gris-700);
+      color: var(--gris-200);
+    }
+    .est-card.is-moving .est-badge {
+      background: var(--turquesa-400);
+      color: var(--gris-900);
+    }
+    .est-card.is-freeze .est-badge {
+      background: white;
+      color: var(--rosa-700);
+    }
+    .est-icon {
+      font-size: clamp(3rem, 11vw, 5rem);
+      color: white;
+    }
+    .est-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 5.5vw, 2.7rem);
+      color: white;
+      line-height: 1.12;
+    }
+    .est-sub {
+      font-size: clamp(1rem, 2.8vw, 1.2rem);
+      color: var(--gris-200);
+      line-height: 1.35;
+    }
+    .est-card.is-freeze .est-sub {
+      color: white;
+    }
+    .est-hint {
+      color: var(--gris-300);
+      font-size: 0.96rem;
+      max-width: 500px;
+      line-height: 1.45;
+    }
+    @media (orientation: landscape) and (max-height: 500px) {
+      .est-stage { gap: 8px; padding: 6px; }
+      .est-card { min-height: 150px; padding: 14px 22px; gap: 6px; }
+      .est-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <h1 class="sr-only">Estatua al Son</h1>
+  <section class="view-execution">
+    <header class="exec-header">
+      <img src="../../../../../assets/logo-ludovita-icon.png" alt="Ludovita" class="exec-header-logo">
+      <h2 style="color: #ff2d78; font-family: var(--font-display); font-size: 1.45rem;">Estatua al Son</h2>
+      <div class="exec-header-actions">
+        <button class="btn-info" onclick="document.getElementById('infoModal').classList.add('active')" aria-label="Ayuda"><span class="material-symbols-sharp">help_outline</span></button>
+        <button class="btn-secondary" onclick="window.location.href='../../dashboard.html'" aria-label="Volver"><span class="material-symbols-sharp">arrow_back</span></button>
+      </div>
+    </header>
+    <div class="exec-toolbar">
+      <div class="control-group" data-session-hide data-prefix="Postura">
+        <select aria-label="Postura" id="postureSelect" class="speed-select" onchange="tool.changePosture(this.value)">
+          <option value="sentado" selected>Sentado en silla</option>
+          <option value="pie">De pie suave</option>
+        </select>
+      </div>
+      <div class="control-group" data-session-hide data-prefix="Ritmo">
+        <select aria-label="Ritmo" id="speedSelect" class="speed-select" onchange="tool.changeSpeed(this.value)">
+          <option value="lento">Tranquilo</option>
+          <option value="normal" selected>C&oacute;modo</option>
+          <option value="vivo">Vivo</option>
+          <option value="reto">Reto</option>
+        </select>
+      </div>
+      <label class="config-panel__checkbox" data-session-hide style="display:inline-flex;align-items:center;gap:6px;color:var(--gris-200);font-size:0.95rem;cursor:pointer;min-height:44px;padding:0 6px;">
+        <input type="checkbox" id="voiceCheck" checked onchange="tool.changeVoice(this.checked)" style="width:20px;height:20px;">
+        Voz gu&iacute;a
+      </label>
+      <button id="btnPlayPause" class="btn-primary" onclick="tool.togglePlay()">
+        <span id="playIcon" class="material-symbols-sharp">play_arrow</span><span id="playText">INICIAR</span>
+      </button>
+      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar partida">
+        <span class="material-symbols-sharp">stop</span><span>FINALIZAR</span>
+      </button>
+    </div>
+
+    <div id="stimulusContainer" class="stimulus-area">
+      <div class="est-stage">
+        <div id="estCard" class="est-card" aria-live="polite">
+          <span id="estBadge" class="est-badge">Listo</span>
+          <span id="estIcon" class="material-symbols-sharp est-icon" aria-hidden="true">music_note</span>
+          <div id="estTitle" class="est-title">Pulsa INICIAR</div>
+          <div id="estSub" class="est-sub">Mu&eacute;vete con la m&uacute;sica y qu&eacute;date quieto al cortarse.</div>
+        </div>
+        <p class="est-hint">Ideal para jugar solo, en pareja o con nietos. No hace falta correr ni levantarse de la silla.</p>
+      </div>
+    </div>
+
+    <div class="stats-bar" aria-live="polite" role="status">
+      <div class="stat-item"><span id="statStatues" class="stat-value" style="color: var(--turquesa-400);">0</span><span class="stat-label">Estatuas</span></div>
+      <div class="stat-item"><span id="statSeconds" class="stat-value" style="color: white;">0</span><span class="stat-label">Segundos</span></div>
+    </div>
+  </section>
+
+  <div class="info-modal-overlay" id="infoModal" onclick="if(event.target===this)this.classList.remove('active')">
+    <div class="info-modal">
+      <div class="info-modal-header">
+        <h3>Estatua al Son</h3>
+        <button class="info-modal-close" onclick="document.getElementById('infoModal').classList.remove('active')" aria-label="Cerrar"><span class="material-symbols-sharp">close</span></button>
+      </div>
+      <div class="info-modal-body">
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp">info</span> En qu&eacute; consiste</h4>
+          <p>El juego cl&aacute;sico de las estatuas musicales en versi&oacute;n amable. Mientras suena la melod&iacute;a, mueve suavemente hombros, brazos o manos. Cuando la m&uacute;sica se detiene, adopta la pose que aparece y qu&eacute;date congelado unos segundos.</p>
+        </div>
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp">tune</span> Posturas</h4>
+          <ul>
+            <li><strong>Sentado en silla.</strong> Todas las poses se hacen c&oacute;modamente sentado.</li>
+            <li><strong>De pie suave.</strong> Poses divertidas sin saltos ni giros bruscos.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
+  <script src="../../../../../assets/js/tts-bridge.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/session-stats.js?v=2.0.10"></script>
+  <script src="../../../../../assets/js/session-stats-ui.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/tool-config.js?v=2.1.0"></script>
+  <script src="estatua-son.js?v=2.1.0"></script>
+</body>
+</html>

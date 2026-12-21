@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   /* Paleta Principal */
   --turquesa-50: #e6fffd;
   --turquesa-100: #cdfffb;
@@ -326,8 +327,9 @@ h1 {
 }
 
 .speed-select {
+  color-scheme: dark;
   background: transparent;
-  color: white;
+  color: var(--gris-50);
   border: none;
   font-family: inherit;
   font-size: 1rem;
@@ -336,8 +338,15 @@ h1 {
   cursor: pointer;
 }
 
-.speed-select option {
+.speed-select option,
+.speed-select optgroup {
   background-color: var(--gris-900);
+  color: var(--gris-50);
+}
+
+.speed-select option:checked {
+  background-color: var(--turquesa-800);
+  color: #ffffff;
 }
 
 .btn-primary {
@@ -543,6 +552,78 @@ h1 {
   margin: 0 auto var(--space-4);
 }
 
+.ludovita-lockup {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 0 auto var(--space-4);
+  text-align: left;
+}
+
+.ludovita-lockup--center {
+  display: flex;
+  width: fit-content;
+  flex-direction: column;
+  text-align: center;
+  gap: 12px;
+}
+
+.ludovita-lockup--inline {
+  margin: 0;
+  gap: 12px;
+}
+
+.ludovita-lockup__icon {
+  width: 108px;
+  height: 108px;
+  flex-shrink: 0;
+  display: block;
+  object-fit: contain;
+}
+
+.ludovita-lockup--inline .ludovita-lockup__icon {
+  width: 56px;
+  height: 56px;
+}
+
+.ludovita-lockup__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ludovita-lockup__name {
+  font-family: var(--font-display, 'Righteous', sans-serif);
+  font-size: clamp(2rem, 6vw, 3rem);
+  line-height: 1;
+  color: var(--turquesa-400);
+  letter-spacing: 0.5px;
+}
+
+.ludovita-lockup--inline .ludovita-lockup__name {
+  font-size: clamp(1.5rem, 4vw, 2.1rem);
+}
+
+.ludovita-lockup__accent {
+  color: var(--tulip-tree-400);
+}
+
+.ludovita-lockup__dot {
+  color: #ff2d78;
+}
+
+.ludovita-lockup__tagline {
+  font-family: var(--font-body, 'ABeeZee', sans-serif);
+  font-size: clamp(0.88rem, 2.2vw, 1.02rem);
+  color: var(--gris-300);
+  letter-spacing: 0.3px;
+}
+
+.ludovita-lockup--inline .ludovita-lockup__tagline {
+  font-size: 0.85rem;
+}
+
 .landing-hero {
   text-align: center;
   padding: var(--space-8) var(--space-3) var(--space-6);
@@ -631,7 +712,9 @@ h1 {
   align-items: center;
   gap: 8px;
   background: var(--turquesa-600);
-  color: white;
+  /* Texto oscuro sobre turquesa vivo: 7,77:1 (WCAG AA). Con texto blanco
+     eran 2,28:1 y el botón principal resultaba ilegible. */
+  color: var(--gris-900);
   border: none;
   padding: 14px 32px;
   border-radius: 12px;
@@ -645,7 +728,10 @@ h1 {
 
 @media (hover: hover) {
   .hero-cta:hover {
-    background: var(--turquesa-700);
+    /* El hover se aclara en vez de oscurecerse: con texto oscuro sobre
+       turquesa 700 el contraste quedaba en 4,35:1 y con turquesa 500
+       sube a 9,82:1, igual que hace el botón principal de las herramientas. */
+    background: var(--turquesa-500);
     transform: translateY(-2px);
     box-shadow: 0 6px 24px rgba(0, 190, 200, 0.4);
   }
@@ -723,6 +809,18 @@ h1 {
 @media (min-width: 1024px) {
   .benefits-grid {
     grid-template-columns: repeat(4, 1fr);
+  }
+  .benefits-grid--5 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .benefits-grid--5 .benefit-card--featured {
+    grid-column: span 2;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .benefits-grid--5 .benefit-card--featured {
+    grid-column: span 2;
   }
 }
 
@@ -825,7 +923,8 @@ h1 {
   height: 40px;
   border-radius: 50%;
   background-color: var(--turquesa-600);
-  color: white;
+  /* Texto oscuro sobre turquesa vivo: 7,77:1 (WCAG AA). */
+  color: var(--gris-900);
   font-family: var(--font-display);
   font-size: 1.1rem;
   display: inline-flex;
@@ -1254,6 +1353,12 @@ html {
   scroll-behavior: smooth;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 /* ══════════════════════════════════════════════════════════════
    FOOTER
    ══════════════════════════════════════════════════════════════ */
@@ -1531,7 +1636,8 @@ html {
   height: 44px;
   border-radius: 50%;
   background: var(--turquesa-600);
-  color: white;
+  /* Texto oscuro sobre turquesa vivo: 7,77:1 (WCAG AA). */
+  color: var(--gris-900);
   border: none;
   cursor: pointer;
   display: flex;
@@ -1551,7 +1657,9 @@ html {
 
 @media (hover: hover) {
   .scroll-top-btn:hover {
-    background: var(--turquesa-700);
+    /* Igual que el botón de la landing: el hover se aclara para que el
+       icono mantenga el contraste (9,82:1 con turquesa 500). */
+    background: var(--turquesa-500);
     transform: translateY(-2px);
   }
 }
@@ -1797,6 +1905,57 @@ html {
   text-align: right;
 }
 
+/* --- Voz en uso y botón de prueba --- */
+.voice-current {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 1 0 100%;
+  min-width: 0;
+}
+
+.voice-current__text {
+  margin: 0;
+  color: var(--gris-300);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.voice-current__test {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 190, 200, 0.35);
+  background: rgba(0, 190, 200, 0.12);
+  color: var(--turquesa-400);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.voice-current__test .material-symbols-sharp {
+  font-size: 20px;
+}
+
+.voice-current__test:focus-visible {
+  outline: 2px solid var(--turquesa-400);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .voice-current__test:hover {
+    background: rgba(0, 190, 200, 0.2);
+  }
+}
+
 /* Aviso: el dispositivo no tiene voz en español */
 .voice-warning {
   display: flex;
@@ -1869,6 +2028,15 @@ html {
     justify-content: space-between;
   }
 
+  .voice-current {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .voice-current__test {
+    width: 100%;
+  }
+
   .filter-search {
     max-width: none;
     min-height: 48px;
@@ -1888,16 +2056,26 @@ html {
 
 .dashboard-footer p {
   font-size: 0.8rem;
-  color: var(--gris-500);
+  color: var(--gris-400);
   margin: 0;
   line-height: 1.6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
 }
 
 .dashboard-footer a {
   color: var(--gris-400);
   text-decoration: none;
   transition: color 200ms;
-  padding: 4px 2px;
+  padding: 0 2px;
+  /* Zona táctil de 44px sin cambiar el tamaño de la letra: el enlace
+     crece hacia arriba y hacia abajo y el texto se centra en vertical. */
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 .dashboard-footer a:focus-visible {
@@ -1911,8 +2089,8 @@ html {
 }
 
 .dashboard-footer .footer-sep {
-  color: var(--gris-700);
-  margin: 0 8px;
+  color: var(--gris-400);
+  margin: 0 4px;
 }
 
 /* ═══════════════════════════════════════════════════

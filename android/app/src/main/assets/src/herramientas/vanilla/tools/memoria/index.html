@@ -6,8 +6,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#00bec8">
-  <title>Memoria Visual — KinesisLab</title>
-  <link rel="stylesheet" href="../../css/tool-base.css?v=2.0.12">
+  <title>Parejas · Ludovita</title>
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.1.1">
   <style>
     .memoria-grid {
       display: grid;
@@ -17,19 +17,75 @@
       margin: 0 auto;
     }
     @media (min-width: 768px) {
-      .memoria-grid { width: 80vw; max-width: 700px; gap: 12px; }
+      .memoria-grid { width: 80vw; max-width: 680px; gap: 12px; }
+    }
+    @media (orientation: landscape) and (max-height: 500px) {
+      #stimulusContainer {
+        flex-direction: row !important;
+        align-items: center;
+        justify-content: center;
+        padding: 4px 12px;
+        gap: 14px;
+      }
+      #stimulusContainer .stimulus-instruction { display: none; }
+      .turn-banner {
+        flex-shrink: 0;
+        padding: 8px 12px;
+        font-size: 0.85rem;
+        margin-bottom: 0;
+        max-width: 140px;
+        flex-direction: column;
+        text-align: center;
+        border-radius: 14px;
+        gap: 4px;
+      }
+      .memoria-grid {
+        width: min(76vw, 540px);
+        max-width: 540px;
+        gap: 4px;
+      }
+      .memoria-card {
+        aspect-ratio: auto;
+        height: 48px;
+      }
+      .memoria-icon,
+      .memoria-icon--medium,
+      .memoria-icon--hard { font-size: 1.65rem; }
+      .memoria-icon--hint { font-size: 1.35rem; }
+    }
+    .turn-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(6, 214, 224, 0.14);
+      border: 1px solid var(--turquesa-400);
+      color: var(--turquesa-100);
+      font-family: var(--font-display);
+      font-size: 1rem;
+      margin-bottom: 6px;
     }
     .memoria-card {
       aspect-ratio: 1;
       perspective: 600px;
       cursor: pointer;
       min-height: 44px;
+      min-width: 44px;
+      padding: 0;
+      border: none;
+      background: transparent;
+    }
+    .memoria-card:focus-visible {
+      outline: 3px solid var(--turquesa-400);
+      outline-offset: 2px;
+      border-radius: 10px;
     }
     .card-inner {
       width: 100%;
       height: 100%;
       position: relative;
-      transition: transform 0.4s ease;
+      transition: transform 0.35s ease;
       transform-style: preserve-3d;
     }
     .memoria-card.flipped .card-inner,
@@ -57,168 +113,100 @@
     }
     .memoria-card.matched .card-back {
       border-color: var(--turquesa-400);
-      background: rgba(0, 190, 200, 0.1);
+      background: rgba(0, 190, 200, 0.14);
     }
-    .stats-bar {
-      display: flex; gap: var(--space-3); justify-content: center; flex-wrap: nowrap;
-      padding: var(--space-1) var(--space-2); background: rgba(0,0,0,0.3); border-radius: 8px;
-      margin-top: auto; flex-shrink: 0; width: 100%;
+    .memoria-icon { font-size: 3rem; }
+    .memoria-icon--medium { font-size: 2.5rem; }
+    .memoria-icon--hard { font-size: 2rem; }
+    .memoria-icon--hint { font-size: 1.8rem; color: var(--gris-400); }
+    @media (min-width: 768px) {
+      .memoria-icon,
+      .memoria-icon--medium,
+      .memoria-icon--hard { font-size: 4.5rem; }
+      .memoria-icon--hint { font-size: 2.8rem; }
     }
-    .stat-item { display: flex; flex-direction: column; align-items: center; min-width: 0; flex: 1; }
-    .stat-value { font-size: 1.5rem; font-weight: bold; font-family: var(--font-display); }
-    .stat-label { font-size: 0.7rem; color: var(--gris-400); text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; }
-    @media (max-width: 600px) {
-      .stats-bar { gap: 4px; padding: var(--space-1) 6px; }
-      .stat-value { font-size: 1.1rem; }
-      .stat-label { font-size: 0.55rem; letter-spacing: 0.3px; }
-    }
-
     @media (min-width: 1280px) {
-      .memoria-grid { max-width: min(700px, 60vh); }
-      .stat-value { font-size: 2rem; }
-      .stat-label { font-size: 0.9rem; }
-      .stimulus-instruction { font-size: 1.6rem; }
+      .memoria-grid { max-width: min(680px, 58vh); }
     }
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(0,0,0,0.7);
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
-    }
-    .modal-content {
-      background: var(--gris-800);
-      border: 2px solid var(--turquesa-400);
-      border-radius: 16px;
-      padding: var(--space-4);
-      text-align: center;
-      max-width: 320px;
-      width: 90%;
-    }
-    .modal-content h3 {
-      font-family: var(--font-display);
-      font-size: 1.8rem;
-      color: var(--turquesa-400);
-      margin-bottom: var(--space-2);
-    }
-    .modal-stat {
-      font-size: 1.1rem;
-      color: var(--gris-200);
-      margin: 8px 0;
-    }
-    .modal-stat strong {
-      color: white;
-      font-family: var(--font-display);
-    }
-    .modal-btn {
-      margin-top: var(--space-3);
-      padding: 12px 32px;
-      border-radius: 10px;
-      border: 2px solid var(--turquesa-400);
-      background: transparent;
-      color: var(--turquesa-400);
-      font-family: var(--font-display);
-      font-size: 1rem;
-      cursor: pointer;
-      letter-spacing: 1px;
-      min-height: 48px;
-    }
-    .modal-btn:active {
-      background: var(--turquesa-600);
-      color: white;
-    }
-</style>
+  </style>
 </head>
 <body>
-  <h1 class="sr-only">Memoria Visual</h1>
+  <h1 class="sr-only">Parejas</h1>
   <section class="view-execution">
     <header class="exec-header">
-      <img src="../../../../../assets/logo-negro.webp" alt="KinesisLab" class="exec-header-logo">
-      <h2 style="color: var(--turquesa-400); font-family: var(--font-display); font-size: 1.5rem;">Memoria Visual</h2>
+      <img src="../../../../../assets/logo-ludovita-icon.png" alt="Ludovita" class="exec-header-logo">
+      <h2 style="color: var(--turquesa-400); font-family: var(--font-display); font-size: 1.5rem;">Parejas</h2>
       <div class="exec-header-actions">
         <button class="btn-info" onclick="document.getElementById('infoModal').classList.add('active')" aria-label="Ayuda"><span class="material-symbols-sharp">help_outline</span></button>
         <button class="btn-secondary" onclick="window.location.href='../../dashboard.html'" aria-label="Volver"><span class="material-symbols-sharp">arrow_back</span></button>
       </div>
     </header>
     <div class="exec-toolbar">
-      <div class="control-group" data-prefix="Nivel">
+      <div class="control-group" data-session-hide data-prefix="Nivel">
         <select aria-label="Nivel" name="level" class="speed-select" onchange="tool.changeLevel(this.value)">
           <option value="easy" selected>F&aacute;cil (3 parejas)</option>
           <option value="medium">Medio (6 parejas)</option>
-          <option value="hard">Dif&iacute;cil (10 parejas)</option>
+          <option value="hard">Amplio (10 parejas)</option>
         </select>
       </div>
-      <button id="btnPlayPause" class="btn-primary" onclick="tool.start()">
+      <div class="control-group" data-session-hide data-prefix="Turnos">
+        <select aria-label="Turnos" id="playersSelect" class="speed-select" onchange="tool.changePlayers(this.value)">
+          <option value="1" selected>Solo / Grupo</option>
+          <option value="2">2 jugadores</option>
+          <option value="3">3 jugadores</option>
+          <option value="4">4 jugadores</option>
+        </select>
+      </div>
+      <div class="control-group" data-session-hide data-prefix="Baraja">
+        <select aria-label="Baraja" id="deckSelect" class="speed-select" onchange="tool.changeDeck(this.value)">
+          <option value="todo" selected>Todo</option>
+          <option value="cotidiano">Cotidiano</option>
+          <option value="naturaleza">Naturaleza</option>
+        </select>
+      </div>
+      <button id="btnPlayPause" class="btn-primary" data-session-hide onclick="tool.start()">
         <span id="playIcon" class="material-symbols-sharp">play_arrow</span><span id="playText">COMENZAR</span>
       </button>
-      <button class="btn-secondary" onclick="tool.reset()" aria-label="Reiniciar">
+      <button class="btn-secondary" data-session-hide onclick="tool.reset()" aria-label="Barajar de nuevo">
         <span class="material-symbols-sharp">refresh</span>
       </button>
-      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar sesión">
+      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar partida">
         <span class="material-symbols-sharp">stop</span><span>FINALIZAR</span>
       </button>
     </div>
     <div id="stimulusContainer" class="stimulus-area" style="flex-direction: column;">
-      <p class="stimulus-instruction">Encuentra todas las parejas<br>Voltea 2 cartas por turno</p>
+      <div id="turnBanner" class="turn-banner" style="display: none;">
+        <span class="material-symbols-sharp" aria-hidden="true">person</span>
+        <span id="turnBannerText">Turno de Jugador 1</span>
+      </div>
+      <p class="stimulus-instruction">Encuentra las parejas sin prisa, volteando dos cartas por turno</p>
       <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 0;">
         <div class="memoria-grid" id="memoriaGrid"></div>
       </div>
-      <div class="stats-bar" aria-live="polite" role="status">
-        <div class="stat-item"><span id="statTime" class="stat-value" style="color: var(--tulip-tree-400);">00:00</span><span class="stat-label">Tiempo</span></div>
-        <div class="stat-item"><span id="statAttempts" class="stat-value" style="color: white;">0</span><span class="stat-label">Intentos</span></div>
-        <div class="stat-item"><span id="statPairs" class="stat-value" style="color: var(--turquesa-400);">0/3</span><span class="stat-label">Parejas</span></div>
-      </div>
+    </div>
+    <div class="stats-bar" aria-live="polite" role="status">
+      <div class="stat-item"><span id="statTime" class="stat-value" style="color: var(--tulip-tree-400);">00:00</span><span class="stat-label">Tiempo</span></div>
+      <div class="stat-item"><span id="statAttempts" class="stat-value" style="color: white;">0</span><span class="stat-label">Intentos</span></div>
+      <div class="stat-item"><span id="statPairs" class="stat-value" style="color: var(--turquesa-400);">0/3</span><span class="stat-label">Parejas</span></div>
     </div>
   </section>
 
   <div class="info-modal-overlay" id="infoModal" onclick="if(event.target===this)this.classList.remove('active')">
     <div class="info-modal">
       <div class="info-modal-header">
-        <h3>Memoria Visual</h3>
+        <h3>Parejas</h3>
         <button class="info-modal-close" onclick="document.getElementById('infoModal').classList.remove('active')" aria-label="Cerrar"><span class="material-symbols-sharp">close</span></button>
       </div>
       <div class="info-modal-body">
         <div class="info-section">
-          <h4><span class="material-symbols-sharp">info</span> Qu&eacute; es</h4>
-          <p>El cl&aacute;sico juego de <strong>emparejar cartas ocultas</strong>. Voltea dos cartas por turno e intenta encontrar todas las parejas. Entrena tu memoria espacial y tu atenci&oacute;n.</p>
+          <h4><span class="material-symbols-sharp">info</span> En qu&eacute; consiste</h4>
+          <p>El juego cl&aacute;sico de encontrar cartas iguales, pensado para jugar con calma a solas o compartiendo pantalla en mesa entre 2, 3 o 4 personas.</p>
         </div>
         <div class="info-section">
-          <h4><span class="material-symbols-sharp">play_circle</span> C&oacute;mo funciona</h4>
-          <ol>
-            <li>Elige nivel: f&aacute;cil (3 parejas), medio (6) o dif&iacute;cil (10).</li>
-            <li>Pulsa <strong>COMENZAR</strong>. Las cartas se barajan.</li>
-            <li>Toca una carta para voltearla. Luego toca otra.</li>
-            <li>Si coinciden, quedan descubiertas. Si no, se ocultan de nuevo.</li>
-          </ol>
-        </div>
-        <div class="info-section">
-          <h4><span class="material-symbols-sharp">lightbulb</span> Consejos</h4>
+          <h4><span class="material-symbols-sharp">tune</span> Opciones</h4>
           <ul>
-            <li>Intenta recordar d&oacute;nde estaba cada carta que ya viste.</li>
-            <li>A&ntilde;ade una regla motora: &ldquo;haz 3 sentadillas entre cada turno&rdquo;.</li>
-            <li>Intenta bajar el n&uacute;mero de intentos en cada partida.</li>
-            <li>10 parejas es un reto real &mdash; no te frustres si tardas.</li>
-          </ul>
-        </div>
-        <div class="info-section">
-          <h4><span class="material-symbols-sharp">fitness_center</span> Cu&aacute;ndo aplicar</h4>
-          <ul>
-            <li>Como pausa activa entre series de fuerza.</li>
-            <li>En parejas o grupo: cada persona voltea una carta por turno.</li>
-            <li>Para entrenar la memoria de forma divertida (cualquier edad).</li>
-            <li>Como vuelta a la calma con componente l&uacute;dico.</li>
-          </ul>
-        </div>
-        <div class="info-section">
-          <h4><span class="material-symbols-sharp">sports_gymnastics</span> Ejemplos en sala</h4>
-          <ul>
-            <li><strong>Cartas en el suelo:</strong> reparte cartas f&iacute;sicas en una zona amplia. El cliente debe agacharse (sentadilla) cada vez que voltea una carta. Memoria + repetidas sentadillas.</li>
-            <li><strong>En pareja con plancha:</strong> A voltea una carta y la deja vista. B est&aacute; en plancha y a&uacute;n no mira. Cuando A termina, B mira y trata de encontrar la pareja. Alternan rol cada 30 s.</li>
-            <li><strong>Entre series:</strong> tras una serie de fuerza, 1 min de memoria mientras el cuerpo descansa. La activaci&oacute;n cognitiva no compite con la recuperaci&oacute;n muscular.</li>
-            <li><strong>Vuelta a la calma:</strong> al final de la sesi&oacute;n, sentados en el suelo con la tablet. Respiraci&oacute;n diafragm&aacute;tica + memoria visual. Baja activaci&oacute;n.</li>
-            <li><strong>Grupo cooperativo:</strong> 4 personas alrededor de la tablet. Cada uno voltea por turno. La memoria es colectiva. Trabajo de comunicaci&oacute;n + atenci&oacute;n compartida.</li>
+            <li><strong>Turnos.</strong> Elige <strong>2, 3 o 4 jugadores</strong> para que aparezca el aviso del turno en pantalla.</li>
+            <li><strong>Baraja.</strong> Elige objetos de <strong>Cotidiano</strong>, <strong>Naturaleza</strong> o <strong>Todo</strong> mezclado.</li>
           </ul>
         </div>
       </div>
@@ -227,7 +215,9 @@
 
   <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
   <script src="../../../../../assets/js/session-stats.js?v=2.0.10"></script>
-  <script src="../../../../../assets/js/session-stats-ui.js?v=2.0.12"></script>
-  <script src="memoria.js?v=2.0.7"></script>
+  <script src="../../../../../assets/js/session-stats-ui.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/tool-config.js?v=2.1.0"></script>
+  <script src="memoria.js?v=2.1.0"></script>
 </body>
 </html>

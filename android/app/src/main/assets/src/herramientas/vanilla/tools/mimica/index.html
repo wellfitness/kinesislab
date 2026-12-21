@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/fonts/local-fonts.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#00bec8">
+  <title>M&iacute;mica de Cada D&iacute;a · Ludovita</title>
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.1.1">
+  <style>
+    .mimica-stage {
+      flex: 1;
+      width: 100%;
+      max-width: 620px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: var(--space-2);
+    }
+    .turn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(6, 214, 224, 0.14);
+      border: 2px solid var(--turquesa-400);
+      color: var(--turquesa-100);
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+    }
+    .mimica-card {
+      width: 100%;
+      min-height: 152px;
+      border-radius: 20px;
+      border: 2px solid var(--gris-600);
+      background: var(--gris-800);
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+    }
+    .mimica-card.is-revealed {
+      border-color: var(--tulip-tree-400);
+      background: rgba(234, 179, 8, 0.1);
+    }
+    .mimica-card.is-acting {
+      border-color: var(--turquesa-400);
+      background: rgba(6, 214, 224, 0.1);
+    }
+    .mimica-card-icon {
+      font-size: 3rem;
+      color: var(--turquesa-400);
+    }
+    .mimica-card-text {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 6vw, 2.5rem);
+      line-height: 1.2;
+      color: white;
+    }
+    .mimica-card-sub {
+      font-size: 1rem;
+      color: var(--gris-300);
+    }
+    .mimica-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+    .mimica-btn {
+      min-height: 56px;
+      padding: 0 20px;
+      border-radius: 14px;
+      border: 2px solid var(--gris-600);
+      background: var(--gris-800);
+      color: white;
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      flex: 1 1 180px;
+    }
+    .mimica-btn--primary {
+      border-color: var(--turquesa-400);
+      background: var(--turquesa-600);
+      color: var(--gris-900);
+    }
+    .mimica-btn--success {
+      border-color: #34d399;
+      background: #10b981;
+      color: var(--gris-900);
+    }
+    .mimica-btn:focus-visible {
+      outline: 3px solid white;
+      outline-offset: 2px;
+    }
+    @media (hover: hover) {
+      .mimica-btn:hover {
+        filter: brightness(1.08);
+      }
+    }
+    @media (min-width: 768px) {
+      .mimica-stage { max-width: 820px; gap: 20px; }
+      .mimica-card { min-height: 290px; padding: 36px 28px; gap: 16px; }
+      .mimica-card-icon { font-size: 4.4rem; }
+      .mimica-card-text { font-size: clamp(2.2rem, 5vw, 3.2rem); }
+      .mimica-card-sub { font-size: 1.2rem; }
+      .mimica-btn { min-height: 64px; font-size: 1.18rem; }
+    }
+    @media (min-width: 768px) and (orientation: portrait) {
+      .mimica-card { min-height: 360px; }
+    }
+    @media (orientation: landscape) and (max-height: 500px) {
+      .mimica-stage { gap: 6px; padding: 4px 10px; max-width: 700px; }
+      .turn-pill { padding: 4px 12px; font-size: 0.9rem; }
+      .mimica-card { min-height: 76px; padding: 8px 14px; gap: 6px; flex-direction: row; }
+      .mimica-card-icon { font-size: 1.9rem; flex-shrink: 0; }
+      .mimica-card-text { font-size: 1.25rem; text-align: left; }
+      .mimica-card-sub { display: none; }
+      .mimica-actions { gap: 6px; flex-wrap: nowrap; }
+      .mimica-btn { min-height: 44px; padding: 0 10px; font-size: 0.88rem; flex: 1 1 0; min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <h1 class="sr-only">M&iacute;mica de Cada D&iacute;a</h1>
+  <section class="view-execution">
+    <header class="exec-header">
+      <img src="../../../../../assets/logo-ludovita-icon.png" alt="Ludovita" class="exec-header-logo">
+      <h2 style="color: var(--turquesa-400); font-family: var(--font-display); font-size: 1.5rem;">M&iacute;mica de Cada D&iacute;a</h2>
+      <div class="exec-header-actions">
+        <button class="btn-info" onclick="document.getElementById('infoModal').classList.add('active')" aria-label="Ayuda"><span class="material-symbols-sharp">help_outline</span></button>
+        <button class="btn-secondary" onclick="window.location.href='../../dashboard.html'" aria-label="Volver"><span class="material-symbols-sharp">arrow_back</span></button>
+      </div>
+    </header>
+    <div class="exec-toolbar">
+      <div class="control-group" data-session-hide data-prefix="Personas">
+        <select aria-label="Participantes" id="playersSelect" class="speed-select" onchange="tool.changePlayers(this.value)">
+          <option value="2" selected>2 personas</option>
+          <option value="3">3 personas</option>
+          <option value="4">4 personas</option>
+          <option value="group">Grupo</option>
+        </select>
+      </div>
+      <div class="control-group" data-session-hide data-prefix="Modo">
+        <select aria-label="Modo" id="modeSelect" class="speed-select" onchange="tool.changeMode(this.value)">
+          <option value="ambos" selected>Sentado y de pie</option>
+          <option value="sentado">Solo sentado</option>
+          <option value="pie">De pie suave</option>
+        </select>
+      </div>
+      <button id="btnPlayPause" class="btn-primary" onclick="tool.togglePlay()">
+        <span id="playIcon" class="material-symbols-sharp">play_arrow</span><span id="playText">INICIAR</span>
+      </button>
+      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar partida">
+        <span class="material-symbols-sharp">stop</span><span>FINALIZAR</span>
+      </button>
+    </div>
+    <div id="stimulusContainer" class="stimulus-area" style="flex-direction: column;">
+      <div class="mimica-stage">
+        <div id="turnPill" class="turn-pill">
+          <span class="material-symbols-sharp" aria-hidden="true">theater_comedy</span>
+          <span id="turnLabel">Turno de Jugador 1</span>
+        </div>
+        <div id="mimicaCard" class="mimica-card">
+          <span id="mimicaIcon" class="material-symbols-sharp mimica-card-icon" aria-hidden="true">style</span>
+          <div id="mimicaText" class="mimica-card-text">Pulsa INICIAR para repartir la primera tarjeta</div>
+          <div id="mimicaSub" class="mimica-card-sub">Sin reloj ni eliminaciones</div>
+        </div>
+        <div class="mimica-actions" id="mimicaActions" style="display: none;">
+          <button type="button" id="btnReveal" class="mimica-btn mimica-btn--primary" onclick="tool.revealCard()">
+            <span class="material-symbols-sharp" aria-hidden="true">visibility</span><span>Ver mi tarjeta</span>
+          </button>
+          <button type="button" id="btnHideAct" class="mimica-btn mimica-btn--primary" style="display: none;" onclick="tool.hideAndAct()">
+            <span class="material-symbols-sharp" aria-hidden="true">visibility_off</span><span>Ocultar y actuar</span>
+          </button>
+          <button type="button" id="btnSolved" class="mimica-btn mimica-btn--success" style="display: none;" onclick="tool.markSolved()">
+            <span class="material-symbols-sharp" aria-hidden="true">check_circle</span><span>&iexcl;Acertado!</span>
+          </button>
+          <button type="button" id="btnSwap" class="mimica-btn" onclick="tool.swapCard()">
+            <span class="material-symbols-sharp" aria-hidden="true">shuffle</span><span>Cambiar tarjeta</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="stats-bar" aria-live="polite" role="status">
+      <div class="stat-item"><span id="statGroupScore" class="stat-value" style="color: var(--turquesa-400);">0</span><span class="stat-label">Aciertos del grupo</span></div>
+      <div class="stat-item"><span id="statTurns" class="stat-value" style="color: white;">0</span><span class="stat-label">Turnos</span></div>
+    </div>
+  </section>
+
+  <div class="info-modal-overlay" id="infoModal" onclick="if(event.target===this)this.classList.remove('active')">
+    <div class="info-modal">
+      <div class="info-modal-header">
+        <h3>M&iacute;mica de Cada D&iacute;a</h3>
+        <button class="info-modal-close" onclick="document.getElementById('infoModal').classList.remove('active')" aria-label="Cerrar"><span class="material-symbols-sharp">close</span></button>
+      </div>
+      <div class="info-modal-body">
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp">info</span> En qu&eacute; consiste</h4>
+          <p>Sesenta escenas cotidianas en espa&ntilde;ol para representar sin palabras mientras el resto adivina. Todos sum&aacute;is al marcador compartido.</p>
+        </div>
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp">play_circle</span> C&oacute;mo se juega</h4>
+          <ol>
+            <li>Quien tiene el turno pulsa <strong>Ver mi tarjeta</strong> para leerla en secreto.</li>
+            <li>Pulsa <strong>Ocultar y actuar</strong> y representa la escena solo con gestos.</li>
+            <li>Cuando el grupo acierte, pulsa <strong>&iexcl;Acertado!</strong> y pasa el turno.</li>
+            <li>Si prefieres otra escena, usa <strong>Cambiar tarjeta</strong> sin penalizaci&oacute;n.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
+  <script src="../../../../../assets/js/session-stats.js?v=2.0.10"></script>
+  <script src="../../../../../assets/js/session-stats-ui.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/tool-config.js?v=2.1.0"></script>
+  <script src="mimica.js?v=2.1.0"></script>
+</body>
+</html>

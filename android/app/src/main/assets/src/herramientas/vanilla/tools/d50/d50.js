@@ -4,24 +4,28 @@ class D50Tool {
     this.pendingRestart = null;
     this.isPlaying = false;
     this.sessionActive = false;
-    this.currentSpeed = 3000;
+    this.currentSpeed = 4000;
+    this.isManual = false;
+    this.voiceEnabled = false;
     this.mode = 'suma';
     this.hits = 0;
     this.misses = 0;
     this.totalTrials = 0;
     this.currentAnswer = null;
-    this.currentDistance = 0;
     this.responded = false;
     this.trialStart = 0;
     this.reactionTimes = [];
-    // Slope por distancia numérica (|result - 50|)
-    this.rtByDistanceBin = {}; // bin -> array de RTs
     this.audioCtx = null;
   }
 
   changeMode(val) {
-    this.mode = val;
+    this.mode = ['suma', 'resta', 'mixto'].includes(val) ? val : 'suma';
     this.abortSessionIfRunning();
+  }
+
+  setVoiceEnabled(checked) {
+    this.voiceEnabled = !!checked;
+    if (!this.voiceEnabled && window.KinesisTTS) KinesisTTS.cancel();
   }
 
   abortSessionIfRunning() {
@@ -30,6 +34,7 @@ class D50Tool {
       if (window.SessionStats) SessionStats.session.abort();
       this.isPlaying = false;
       this.sessionActive = false;
+      if (window.KinesisSession) KinesisSession.set('idle');
       this.setFinalizeVisible(false);
       document.getElementById('playIcon').textContent = 'play_arrow';
       document.getElementById('playText').textContent = 'INICIAR';
@@ -44,24 +49,21 @@ class D50Tool {
     return this.audioCtx;
   }
 
-  beep(freq, dur) {
-    const ctx = this.getAudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.frequency.value = freq;
-    gain.gain.value = 0.25;
-    osc.start();
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur / 1000);
-    osc.stop(ctx.currentTime + dur / 1000);
-  }
-
-  // Bin de distancia numérica al 50: cerca (1-5), media (6-15), lejos (16+)
-  binForDistance(d) {
-    if (d <= 5) return 'cerca';
-    if (d <= 15) return 'media';
-    return 'lejos';
+  beep(freq, dur, volume = 0.13) {
+    try {
+      const ctx = this.getAudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.001, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(volume, ctx.currentTime + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur / 1000);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + dur / 1000 + 0.02);
+    } catch (_) {}
   }
 
   togglePlay() {
@@ -69,25 +71,29 @@ class D50Tool {
       this.sessionActive = true;
       this.setFinalizeVisible(true);
       this.resetStats();
+      if (this.voiceEnabled && window.KinesisTTS) KinesisTTS.warmup();
       if (window.SessionStats) {
         SessionStats.session.start('d50', {
           mode: this.mode,
-          cadence: this.currentSpeed
+          cadence: this.isManual ? 0 : this.currentSpeed
         });
       }
       this.isPlaying = true;
+      if (window.KinesisSession) KinesisSession.set('running');
       document.getElementById('playIcon').textContent = 'pause';
       document.getElementById('playText').textContent = 'PAUSA';
       this.startEngine();
       this.setButtonsEnabled(true);
     } else if (this.isPlaying) {
       this.isPlaying = false;
+      if (window.KinesisSession) KinesisSession.set('paused');
       document.getElementById('playIcon').textContent = 'play_arrow';
       document.getElementById('playText').textContent = 'REANUDAR';
       this.stopEngine();
       this.setButtonsEnabled(false);
     } else {
       this.isPlaying = true;
+      if (window.KinesisSession) KinesisSession.set('running');
       document.getElementById('playIcon').textContent = 'pause';
       document.getElementById('playText').textContent = 'PAUSA';
       this.startEngine();
@@ -99,29 +105,13 @@ class D50Tool {
     if (!this.sessionActive) return;
     this.isPlaying = false;
     this.sessionActive = false;
+    if (window.KinesisSession) KinesisSession.set('idle');
     this.stopEngine();
     this.setButtonsEnabled(false);
 
     let result = null;
-    let customFeedback = null;
     if (window.SessionStats) {
-      const bins = ['cerca', 'media', 'lejos'];
-      const avgs = bins.map(b => {
-        const arr = this.rtByDistanceBin[b] || [];
-        if (arr.length < 2) return null;
-        return Math.round(arr.reduce((a, c) => a + c, 0) / arr.length);
-      });
-      const validCount = avgs.filter(v => v != null).length;
-      let rtByDistance = null;
-      if (validCount >= 2) {
-        const parts = [];
-        bins.forEach((b, i) => {
-          if (avgs[i] != null) parts.push(`${b}: ${avgs[i]} ms`);
-        });
-        customFeedback = `Distancia numérica al 50: ${parts.join(' · ')}`;
-        rtByDistance = { cerca: avgs[0], media: avgs[1], lejos: avgs[2] };
-      }
-      result = SessionStats.session.end(rtByDistance ? { rtByDistance } : undefined);
+      result = SessionStats.session.end();
     }
 
     document.getElementById('playIcon').textContent = 'play_arrow';
@@ -129,7 +119,7 @@ class D50Tool {
     this.setFinalizeVisible(false);
 
     if (result && result.summary && result.summary.total >= 5 && window.SessionStatsUI) {
-      SessionStatsUI.showResults(result.summary, result.comparison, customFeedback ? { customFeedback } : {});
+      SessionStatsUI.showResults(result.summary, result.comparison);
     }
   }
 
@@ -139,8 +129,12 @@ class D50Tool {
   }
 
   startEngine() {
-    ScreenWakeLock.request();
+    if (window.ScreenWakeLock) ScreenWakeLock.request();
     this.showTrial();
+    if (this.isManual) {
+      if (this.scheduler) this.scheduler.stop();
+      return;
+    }
     if (!this.scheduler) {
       this.scheduler = new CadenceScheduler(() => this.evaluateAndNext(), this.currentSpeed);
     } else {
@@ -150,15 +144,26 @@ class D50Tool {
   }
 
   stopEngine() {
-    ScreenWakeLock.release();
+    if (window.ScreenWakeLock) ScreenWakeLock.release();
+    if (window.KinesisTTS) KinesisTTS.cancel();
     if (this.scheduler) this.scheduler.stop();
     if (this.pendingRestart) clearTimeout(this.pendingRestart);
     this.pendingRestart = null;
   }
 
-  changeSpeed(ms) {
-    this.currentSpeed = parseInt(ms, 10);
-    if (this.scheduler) this.scheduler.changeInterval(this.currentSpeed);
+  changeSpeed(val) {
+    if (val === 'manual') {
+      this.isManual = true;
+      if (this.scheduler) this.scheduler.stop();
+    } else {
+      this.isManual = false;
+      const parsed = parseInt(val, 10);
+      this.currentSpeed = Number.isFinite(parsed) && parsed > 0 ? parsed : 4000;
+      if (this.scheduler && this.isPlaying) {
+        this.scheduler.changeInterval(this.currentSpeed);
+        this.scheduler.start();
+      }
+    }
   }
 
   resetStats() {
@@ -166,7 +171,6 @@ class D50Tool {
     this.misses = 0;
     this.totalTrials = 0;
     this.reactionTimes = [];
-    this.rtByDistanceBin = {};
     this.updateStats();
   }
 
@@ -175,7 +179,7 @@ class D50Tool {
       ? (Math.random() < 0.5 ? 'suma' : 'resta')
       : this.mode;
 
-    let num1, num2, result, opSymbol;
+    let num1, num2, result, opSymbol, spokenOp;
     if (chosenOp === 'suma') {
       do {
         num1 = Math.floor(Math.random() * 40) + 5;
@@ -183,6 +187,7 @@ class D50Tool {
       } while (num1 + num2 === 50);
       result = num1 + num2;
       opSymbol = '+';
+      spokenOp = `${num1} más ${num2}`;
     } else {
       do {
         num1 = Math.floor(Math.random() * 85) + 15;
@@ -190,10 +195,10 @@ class D50Tool {
       } while (num1 - num2 === 50);
       result = num1 - num2;
       opSymbol = '−';
+      spokenOp = `${num1} menos ${num2}`;
     }
 
     this.currentAnswer = result > 50 ? 'mayor' : 'menor';
-    this.currentDistance = Math.abs(result - 50);
     this.responded = false;
     this.trialStart = performance.now();
     this.totalTrials++;
@@ -203,26 +208,34 @@ class D50Tool {
       btn.classList.remove('correct', 'wrong');
     });
 
+    if (this.voiceEnabled && window.KinesisTTS) {
+      if (typeof KinesisTTS.speakAndWait === 'function') {
+        KinesisTTS.speakAndWait(spokenOp).catch(() => {});
+      } else {
+        KinesisTTS.speak(spokenOp);
+      }
+    }
+
     this.updateStats();
   }
 
   evaluateAndNext() {
-    if (!this.isPlaying) return;
+    if (!this.isPlaying || this.isManual) return;
     if (!this.responded) {
       this.misses++;
       const correctBtn = document.querySelector(`.d50-answer-btn[data-answer="${this.currentAnswer}"]`);
       if (correctBtn) correctBtn.classList.add('correct');
-      this.recordTrial({ stimulus: this.currentAnswer, distance: this.currentDistance, correct: false, errorType: 'omission' });
+      this.recordTrial({ stimulus: this.currentAnswer, correct: false, errorType: 'omission' });
       this.updateStats();
       this.stopEngine();
       this.isPlaying = true;
-      ScreenWakeLock.request();
+      if (window.ScreenWakeLock) ScreenWakeLock.request();
       this.pendingRestart = setTimeout(() => {
         this.pendingRestart = null;
         if (!this.isPlaying) return;
         this.showTrial();
-        this.scheduler.start();
-      }, 800);
+        if (!this.isManual && this.scheduler) this.scheduler.start();
+      }, 900);
       return;
     }
     this.showTrial();
@@ -240,20 +253,25 @@ class D50Tool {
     if (correct) {
       this.hits++;
       this.reactionTimes.push(rt);
-      const bin = this.binForDistance(this.currentDistance);
-      if (!this.rtByDistanceBin[bin]) this.rtByDistanceBin[bin] = [];
-      this.rtByDistanceBin[bin].push(rt);
-      this.beep(880, 80);
+      this.beep(660, 95, 0.13);
       if (btn) btn.classList.add('correct');
-      this.recordTrial({ stimulus: this.currentAnswer, distance: this.currentDistance, rt, correct: true });
+      this.recordTrial({ stimulus: this.currentAnswer, rt, correct: true });
     } else {
       this.misses++;
-      this.beep(220, 200);
+      this.beep(310, 120, 0.08);
       if (btn) btn.classList.add('wrong');
-      if (navigator.vibrate) navigator.vibrate(100);
-      this.recordTrial({ stimulus: this.currentAnswer, distance: this.currentDistance, rt, correct: false, errorType: 'commission' });
+      const rightBtn = document.querySelector(`.d50-answer-btn[data-answer="${this.currentAnswer}"]`);
+      if (rightBtn) rightBtn.classList.add('correct');
+      this.recordTrial({ stimulus: this.currentAnswer, rt, correct: false, errorType: 'commission' });
     }
     this.updateStats();
+
+    if (this.isManual) {
+      this.pendingRestart = setTimeout(() => {
+        this.pendingRestart = null;
+        if (this.isPlaying) this.showTrial();
+      }, 1000);
+    }
   }
 
   recordTrial(trial) {
@@ -281,10 +299,30 @@ class D50Tool {
 
 const tool = new D50Tool();
 
+if (window.KinesisConfig) {
+  KinesisConfig.bind('d50', [
+    { key: 'operacion', selector: 'select[name="mode"]' },
+    { key: 'tiempo', selector: 'select[name="speed"]' },
+    { key: 'voz', selector: '#voiceToggle' }
+  ]);
+}
+
+if (window.KinesisSession) {
+  KinesisSession.onAutoPause(() => {
+    if (tool.isPlaying) tool.togglePlay();
+  });
+}
+
+if (window.KinesisTap) {
+  document.querySelectorAll('.d50-answer-btn').forEach(btn => {
+    KinesisTap.bind(btn, () => tool.handleAnswer(btn.dataset.answer));
+  });
+}
+
 if (window.SessionStatsUI) {
   SessionStatsUI.init({
     toolId: 'd50',
-    toolName: 'Decisión D50',
+    toolName: '¿Pasa de 50?',
     primaryMetric: 'rtMedian',
     onRepeat: () => tool.togglePlay(),
     onClose: () => {}

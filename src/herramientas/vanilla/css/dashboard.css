@@ -597,7 +597,7 @@ h1 {
   font-family: var(--font-display, 'Righteous', sans-serif);
   font-size: clamp(2rem, 6vw, 3rem);
   line-height: 1;
-  color: #ffffff;
+  color: var(--turquesa-400);
   letter-spacing: 0.5px;
 }
 
@@ -606,11 +606,11 @@ h1 {
 }
 
 .ludovita-lockup__accent {
-  color: var(--turquesa-400);
+  color: var(--tulip-tree-400);
 }
 
 .ludovita-lockup__dot {
-  color: var(--tulip-tree-400);
+  color: #ff2d78;
 }
 
 .ludovita-lockup__tagline {

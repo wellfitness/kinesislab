@@ -6,17 +6,16 @@ class MatrixTool {
       '5': { size: 5, count: 5 }
     };
     this.currentLevel = '3';
-    this.orderedMode = false;
-    this.suppressMode = false;
-    this.direction = 'forward';  // 'forward' | 'reverse'
-    this.scheduler = null;
+    this.orderMode = false;
+    this.trapMode = false;
+    this.direction = 'forward';
     this.pendingRestart = null;
     this.isPlaying = false;
     this.sessionActive = false;
-    this.currentSpeed = 6000;
+    this.currentSpeed = 2800;
     this.hideTimeout = null;
     this.activeCells = [];
-    this.suppressCell = null;   // celda trampa cuando suppressMode = true
+    this.suppressCell = null;
     this.playerSelection = [];
     this.phase = 'idle';
     this.hits = 0;
@@ -24,6 +23,11 @@ class MatrixTool {
     this.totalTrials = 0;
     this.audioCtx = null;
   }
+
+  get orderedMode() { return this.orderMode; }
+  set orderedMode(v) { this.orderMode = !!v; }
+  get suppressMode() { return this.trapMode; }
+  set suppressMode(v) { this.trapMode = !!v; }
 
   get gridSize() { return this.levels[this.currentLevel].size; }
   get cellCount() { return this.levels[this.currentLevel].count; }
@@ -35,73 +39,84 @@ class MatrixTool {
     return this.audioCtx;
   }
 
-  beep(freq, dur) {
-    const ctx = this.getAudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.frequency.value = freq;
-    gain.gain.value = 0.25;
-    osc.start();
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur / 1000);
-    osc.stop(ctx.currentTime + dur / 1000);
+  beep(freq, dur, volume = 0.14) {
+    try {
+      const ctx = this.getAudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.001, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(volume, ctx.currentTime + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur / 1000);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + dur / 1000 + 0.02);
+    } catch (_) {}
+  }
+
+  updateGridLayout() {
+    const grid = document.getElementById('matrixGrid');
+    if (!grid) return;
+    grid.style.gridTemplateColumns = 'repeat(' + this.gridSize + ', minmax(44px, 1fr))';
+
+    const isLandscapeCompact = window.innerHeight <= 500 && window.innerWidth > window.innerHeight;
+    const gapPx = isLandscapeCompact ? 0 : (window.innerWidth >= 768 ? 12 : 6);
+    const maxCap = window.innerWidth >= 768 ? (window.innerHeight >= 1000 ? 640 : 540) : 520;
+    const minNeeded = this.gridSize * 44 + (this.gridSize - 1) * gapPx + (isLandscapeCompact ? 0 : 16);
+    const maxAvail = Math.max(minNeeded, Math.min(window.innerWidth - 24, window.innerHeight * 0.6, maxCap));
+    grid.style.width = isLandscapeCompact ? 'auto' : (Math.min(maxAvail, maxCap) + 'px');
+    grid.style.gap = gapPx + 'px';
   }
 
   buildGrid() {
     const grid = document.getElementById('matrixGrid');
-    grid.style.gridTemplateColumns = 'repeat(' + this.gridSize + ', 1fr)';
-
-    const baseSize = Math.min(window.innerWidth * 0.8, window.innerHeight * 0.55, 600);
-    const gapPx = window.innerWidth >= 600 ? 12 : 8;
-    const gridPx = baseSize;
-    grid.style.width = gridPx + 'px';
-    grid.style.height = '';
-    grid.style.gap = gapPx + 'px';
+    if (!grid) return;
+    this.updateGridLayout();
 
     grid.innerHTML = '';
     for (let i = 0; i < this.totalCells; i++) {
-      const cell = document.createElement('div');
+      const cell = document.createElement('button');
+      cell.type = 'button';
       cell.className = 'matrix-cell';
       cell.id = 'cell-' + i;
+      cell.setAttribute('aria-label', 'Casilla ' + (i + 1));
       cell.onclick = () => this.handleCellTap(i);
       grid.appendChild(cell);
     }
   }
 
   changeLevel(level) {
-    this.currentLevel = level;
+    this.currentLevel = this.levels[level] ? String(level) : '3';
     this.abortSessionIfRunning();
     this.buildGrid();
     this.resetStats();
-    document.getElementById('matrixInstruction').textContent = this.baseInstruction();
-    document.getElementById('matrixInstruction').style.color = '';
+    this.setInstruction(this.baseInstruction(), '');
   }
 
   baseInstruction() {
-    const suffix = this.suppressMode ? ' · ignora la TRAMPA roja' : '';
-    if (!this.orderedMode) return 'Memoriza el patrón' + suffix;
+    const suffix = this.trapMode ? ' · evita la celda trampa roja' : '';
+    if (!this.orderMode) return 'Recuerda las luces encendidas y tócalas sin prisa' + suffix;
     return (this.direction === 'reverse'
-      ? 'Memoriza · responderás AL REVÉS'
-      : 'Memoriza el patrón Y el orden') + suffix;
+      ? 'Memoriza el orden y responde atrás'
+      : 'Memoriza las luces y el orden') + suffix;
   }
 
   toggleSuppress(checked) {
-    this.suppressMode = checked;
+    this.trapMode = !!checked;
     this.abortSessionIfRunning();
     this.resetStats();
     this.clearMatrix();
-    document.getElementById('matrixInstruction').textContent = this.baseInstruction();
-    document.getElementById('matrixInstruction').style.color = '';
+    this.setInstruction(this.baseInstruction(), '');
   }
 
   toggleOrdered(checked) {
-    this.orderedMode = checked;
-    // Sólo permitir backward cuando ordered esté activo
+    this.orderMode = !!checked;
     const dirSel = document.getElementById('directionSelect');
     if (dirSel) {
-      dirSel.disabled = !checked;
-      if (!checked) {
+      dirSel.disabled = !this.orderMode;
+      if (!this.orderMode) {
         dirSel.value = 'forward';
         this.direction = 'forward';
       }
@@ -109,17 +124,22 @@ class MatrixTool {
     this.abortSessionIfRunning();
     this.resetStats();
     this.clearMatrix();
-    document.getElementById('matrixInstruction').textContent = this.baseInstruction();
-    document.getElementById('matrixInstruction').style.color = '';
+    this.setInstruction(this.baseInstruction(), '');
   }
 
   changeDirection(val) {
-    this.direction = val;
+    this.direction = val === 'reverse' ? 'reverse' : 'forward';
     this.abortSessionIfRunning();
     this.resetStats();
     this.clearMatrix();
-    document.getElementById('matrixInstruction').textContent = this.baseInstruction();
-    document.getElementById('matrixInstruction').style.color = '';
+    this.setInstruction(this.baseInstruction(), '');
+  }
+
+  setInstruction(text, color) {
+    const el = document.getElementById('matrixInstruction');
+    if (!el) return;
+    el.textContent = text;
+    el.style.color = color || '';
   }
 
   abortSessionIfRunning() {
@@ -128,6 +148,7 @@ class MatrixTool {
       if (window.SessionStats) SessionStats.session.abort();
       this.isPlaying = false;
       this.sessionActive = false;
+      if (window.KinesisSession) KinesisSession.set('idle');
       this.setFinalizeVisible(false);
       this.setPlayButton('play_arrow', 'INICIAR');
     }
@@ -138,25 +159,28 @@ class MatrixTool {
       this.sessionActive = true;
       this.setFinalizeVisible(true);
       this.isPlaying = true;
+      if (window.KinesisSession) KinesisSession.set('running');
       this.setPlayButton('pause', 'PAUSA');
       this.resetStats();
       if (window.SessionStats) {
         SessionStats.session.start('matrix', {
           gridSize: this.gridSize,
           cellCount: this.cellCount,
-          ordered: this.orderedMode,
+          ordered: this.orderMode,
           direction: this.direction,
-          suppress: this.suppressMode,
+          suppress: this.trapMode,
           cadence: this.currentSpeed
         });
       }
       this.startEngine();
     } else if (this.isPlaying) {
       this.isPlaying = false;
+      if (window.KinesisSession) KinesisSession.set('paused');
       this.setPlayButton('play_arrow', 'REANUDAR');
       this.stopEngine();
     } else {
       this.isPlaying = true;
+      if (window.KinesisSession) KinesisSession.set('running');
       this.setPlayButton('pause', 'PAUSA');
       this.startEngine();
     }
@@ -166,13 +190,11 @@ class MatrixTool {
     if (!this.sessionActive) return;
     this.isPlaying = false;
     this.sessionActive = false;
+    if (window.KinesisSession) KinesisSession.set('idle');
     this.stopEngine();
 
     let result = null;
-    let customFeedback = null;
     if (window.SessionStats) {
-      const dirLabel = this.orderedMode ? (this.direction === 'reverse' ? 'orden inverso' : 'orden directo') : 'sin orden';
-      customFeedback = `${this.gridSize}×${this.gridSize} · ${this.cellCount} celdas · ${dirLabel}`;
       result = SessionStats.session.end({
         gridSize: this.gridSize,
         cellCount: this.cellCount,
@@ -185,11 +207,10 @@ class MatrixTool {
     this.setFinalizeVisible(false);
     this.resetStats();
     this.clearMatrix();
-    document.getElementById('matrixInstruction').textContent = this.baseInstruction();
-    document.getElementById('matrixInstruction').style.color = '';
+    this.setInstruction(this.baseInstruction(), '');
 
     if (result && result.summary && result.summary.total >= 3 && window.SessionStatsUI) {
-      SessionStatsUI.showResults(result.summary, result.comparison, customFeedback ? { customFeedback } : {});
+      SessionStatsUI.showResults(result.summary, result.comparison);
     }
   }
 
@@ -204,52 +225,23 @@ class MatrixTool {
   }
 
   startEngine() {
-    ScreenWakeLock.request();
-    this.showTrial();
-    if (!this.scheduler) {
-      this.scheduler = new CadenceScheduler(() => this.tick(), this.currentSpeed);
-    } else {
-      this.scheduler.changeInterval(this.currentSpeed);
-    }
-    this.scheduler.start();
-  }
-
-  tick() {
-    if (this.phase === 'respond') {
-      this.misses++;
-      document.getElementById('matrixInstruction').textContent = 'Tiempo agotado';
-      document.getElementById('matrixInstruction').style.color = 'var(--rosa-400)';
-      this.revealAnswer();
-      this.phase = 'feedback';
-      this.updateStats();
-      this.recordTrial({ span: this.cellCount, correct: false, errorType: 'omission' });
-      this.beep(220, 200);
-      if (navigator.vibrate) navigator.vibrate(100);
-      this.stopEngine();
-      this.isPlaying = true;
-      ScreenWakeLock.request();
-      this.pendingRestart = setTimeout(() => {
-        this.pendingRestart = null;
-        if (!this.isPlaying) return;
-        this.showTrial();
-        this.scheduler.start();
-      }, 800);
-      return;
-    }
+    if (window.ScreenWakeLock) ScreenWakeLock.request();
     this.showTrial();
   }
 
   stopEngine() {
-    ScreenWakeLock.release();
-    if (this.scheduler) this.scheduler.stop();
+    if (window.ScreenWakeLock) ScreenWakeLock.release();
     clearTimeout(this.hideTimeout);
-    if (this.pendingRestart) clearTimeout(this.pendingRestart);
-    this.pendingRestart = null;
+    this.hideTimeout = null;
+    if (this.pendingRestart) {
+      clearTimeout(this.pendingRestart);
+      this.pendingRestart = null;
+    }
   }
 
   changeSpeed(ms) {
-    this.currentSpeed = parseInt(ms, 10);
-    if (this.scheduler) this.scheduler.changeInterval(this.currentSpeed);
+    const parsed = parseInt(ms, 10);
+    this.currentSpeed = Number.isFinite(parsed) && parsed > 0 ? parsed : 2800;
   }
 
   resetStats() {
@@ -269,10 +261,7 @@ class MatrixTool {
     this.clearMatrix();
     this.phase = 'memorize';
     this.totalTrials++;
-
-    const instruction = document.getElementById('matrixInstruction');
-    instruction.textContent = 'MEMORIZA...';
-    instruction.style.color = 'white';
+    this.setInstruction('Fíjate bien...', 'white');
 
     this.activeCells = [];
     while (this.activeCells.length < this.cellCount) {
@@ -280,9 +269,8 @@ class MatrixTool {
       if (!this.activeCells.includes(r)) this.activeCells.push(r);
     }
 
-    // En modo trampa, seleccionar una celda extra distinta de las activas como "suppress"
     this.suppressCell = null;
-    if (this.suppressMode) {
+    if (this.trapMode) {
       let attempts = 0;
       while (attempts < 50) {
         const candidate = Math.floor(Math.random() * this.totalCells);
@@ -296,14 +284,14 @@ class MatrixTool {
 
     this.activeCells.forEach((idx, order) => {
       const cell = document.getElementById('cell-' + idx);
+      if (!cell) return;
       cell.classList.add('active');
-      if (this.orderedMode) {
-        cell.textContent = order + 1;
-      }
+      if (this.orderMode) cell.textContent = String(order + 1);
     });
 
     if (this.suppressCell != null) {
-      document.getElementById('cell-' + this.suppressCell).classList.add('suppress');
+      const trap = document.getElementById('cell-' + this.suppressCell);
+      if (trap) trap.classList.add('suppress');
     }
 
     this.setCellsClickable(false);
@@ -314,18 +302,28 @@ class MatrixTool {
       this.clearMatrix();
       this.phase = 'respond';
       this.playerSelection = [];
-      if (this.orderedMode) {
-        instruction.textContent = this.direction === 'reverse'
-          ? 'Toca AL REVÉS (' + this.cellCount + ' celdas)'
-          : 'Toca en ORDEN (' + this.cellCount + ' celdas)';
+      if (this.orderMode) {
+        this.setInstruction(
+          this.direction === 'reverse'
+            ? 'Toca en orden inverso (' + this.cellCount + ' casillas, sin prisa)'
+            : 'Toca en el mismo orden (' + this.cellCount + ' casillas, sin prisa)',
+          'var(--turquesa-400)'
+        );
       } else {
-        instruction.textContent = 'Toca las ' + this.cellCount + ' celdas';
+        this.setInstruction('Toca las ' + this.cellCount + ' casillas sin prisa', 'var(--turquesa-400)');
       }
-      instruction.style.color = 'var(--turquesa-400)';
       this.setCellsClickable(true);
-    }, this.currentSpeed * 0.25);
+    }, this.currentSpeed);
 
     this.updateStats();
+  }
+
+  scheduleNextRound() {
+    if (this.pendingRestart) clearTimeout(this.pendingRestart);
+    this.pendingRestart = setTimeout(() => {
+      this.pendingRestart = null;
+      if (this.isPlaying) this.showTrial();
+    }, 1500);
   }
 
   expectedActiveAt(index) {
@@ -337,33 +335,28 @@ class MatrixTool {
 
   handleCellTap(idx) {
     if (this.phase !== 'respond' || !this.isPlaying) return;
-
     const cell = document.getElementById('cell-' + idx);
-    if (cell.classList.contains('selected') || cell.classList.contains('wrong')) return;
+    if (!cell || cell.classList.contains('selected') || cell.classList.contains('wrong')) return;
 
-    if (navigator.vibrate) navigator.vibrate(30);
-
-    // Block-suppression: pulsar la celda trampa es error de comisión inmediato
-    if (this.suppressMode && idx === this.suppressCell) {
+    if (this.trapMode && idx === this.suppressCell) {
       cell.classList.add('wrong');
       this.setCellsClickable(false);
       this.misses++;
-      this.beep(220, 200);
-      if (navigator.vibrate) navigator.vibrate(100);
+      this.beep(320, 140, 0.08);
       this.revealAnswer();
-      document.getElementById('matrixInstruction').textContent = 'Trampa pulsada';
-      document.getElementById('matrixInstruction').style.color = 'var(--rosa-400)';
+      this.setInstruction('¡Casi! Esa era la celda trampa', 'var(--tulip-tree-300)');
       this.phase = 'feedback';
       this.recordTrial({ span: this.cellCount, correct: false, errorType: 'commission', stimulus: 'trap' });
       this.updateStats();
+      this.scheduleNextRound();
       return;
     }
 
-    if (this.orderedMode) {
+    if (this.orderMode) {
       const expectedIdx = this.expectedActiveAt(this.playerSelection.length);
       if (idx === expectedIdx) {
         cell.classList.add('selected');
-        cell.textContent = this.playerSelection.length + 1;
+        cell.textContent = String(this.playerSelection.length + 1);
         this.playerSelection.push(idx);
         if (this.playerSelection.length === this.cellCount) {
           this.setCellsClickable(false);
@@ -392,51 +385,50 @@ class MatrixTool {
 
   evaluateSuccess() {
     this.hits++;
-    this.beep(880, 80);
+    this.beep(660, 110, 0.13);
     this.revealAnswer();
-    document.getElementById('matrixInstruction').textContent = 'Correcto';
-    document.getElementById('matrixInstruction').style.color = '#10b981';
+    this.setInstruction('¡Muy bien! Vamos con la siguiente', '#34d399');
     this.phase = 'feedback';
     this.recordTrial({ span: this.cellCount, correct: true });
     this.updateStats();
+    this.scheduleNextRound();
   }
 
   evaluateFail() {
     this.misses++;
-    this.beep(220, 200);
-    if (navigator.vibrate) navigator.vibrate(100);
-
+    this.beep(320, 140, 0.08);
     this.playerSelection.forEach(idx => {
       if (!this.activeCells.includes(idx)) {
-        document.getElementById('cell-' + idx).classList.add('wrong');
+        const c = document.getElementById('cell-' + idx);
+        if (c) c.classList.add('wrong');
       }
     });
-
     this.revealAnswer();
-    document.getElementById('matrixInstruction').textContent = 'Incorrecto';
-    document.getElementById('matrixInstruction').style.color = 'var(--rosa-400)';
+    this.setInstruction('Casi. Mira cuáles eran y seguimos', 'var(--tulip-tree-300)');
     this.phase = 'feedback';
     this.recordTrial({ span: this.cellCount, correct: false, errorType: 'commission' });
     this.updateStats();
+    this.scheduleNextRound();
   }
 
   revealAnswer() {
     this.activeCells.forEach((idx, order) => {
       const cell = document.getElementById('cell-' + idx);
+      if (!cell) return;
       cell.classList.add('active');
-      if (this.orderedMode) {
-        cell.textContent = order + 1;
-      }
+      if (this.orderMode) cell.textContent = String(order + 1);
     });
     if (this.suppressCell != null) {
-      document.getElementById('cell-' + this.suppressCell).classList.add('suppress');
+      const trap = document.getElementById('cell-' + this.suppressCell);
+      if (trap) trap.classList.add('suppress');
     }
   }
 
   setCellsClickable(clickable) {
     for (let i = 0; i < this.totalCells; i++) {
       const cell = document.getElementById('cell-' + i);
-      cell.style.pointerEvents = clickable ? 'auto' : 'none';
+      if (!cell) continue;
+      cell.disabled = !clickable;
       cell.style.cursor = clickable ? 'pointer' : 'default';
     }
   }
@@ -444,6 +436,7 @@ class MatrixTool {
   clearMatrix() {
     for (let i = 0; i < this.totalCells; i++) {
       const cell = document.getElementById('cell-' + i);
+      if (!cell) continue;
       cell.classList.remove('active', 'selected', 'wrong', 'suppress');
       cell.textContent = '';
     }
@@ -457,12 +450,29 @@ class MatrixTool {
 }
 
 const tool = new MatrixTool();
+
+if (window.KinesisSession) {
+  KinesisSession.onAutoPause(() => {
+    if (tool.isPlaying) tool.togglePlay();
+  });
+}
 document.addEventListener('DOMContentLoaded', () => tool.buildGrid());
+window.addEventListener('resize', () => tool.updateGridLayout());
+
+if (window.KinesisConfig) {
+  KinesisConfig.bind('matrix', [
+    { key: 'cuadricula', selector: 'select[name="level"]' },
+    { key: 'tiempo', selector: 'select[name="speed"]' },
+    { key: 'orden', selector: '#orderedCheck' },
+    { key: 'direccion', selector: '#directionSelect' },
+    { key: 'trampa', selector: '#suppressCheck' }
+  ]);
+}
 
 if (window.SessionStatsUI) {
   SessionStatsUI.init({
     toolId: 'matrix',
-    toolName: 'Matriz Visoespacial',
+    toolName: 'Mapa de Luces',
     primaryMetric: 'accuracy',
     onRepeat: () => tool.togglePlay(),
     onClose: () => tool.clearMatrix()

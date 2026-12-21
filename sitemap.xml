@@ -2,118 +2,128 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <!-- Landing principal -->
   <url>
-    <loc>https://kinesislab.app/</loc>
+    <loc>https://ludovita.movimientofuncional.app/</loc>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
 
   <!-- Entrada a la suite -->
   <url>
-    <loc>https://kinesislab.app/src/herramientas/vanilla/index.html</loc>
+    <loc>https://ludovita.movimientofuncional.app/src/herramientas/vanilla/index.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
 
   <!-- Dashboard de herramientas -->
   <url>
-    <loc>https://kinesislab.app/src/herramientas/vanilla/dashboard.html</loc>
+    <loc>https://ludovita.movimientofuncional.app/src/herramientas/vanilla/dashboard.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
-  <!-- 19 juegos activos -->
+  <!-- 21 juegos activos -->
   <url>
-    <loc>https://kinesislab.app/src/herramientas/vanilla/tools/boxing/index.html</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://kinesislab.app/src/herramientas/vanilla/tools/colores/index.html</loc>
+    <loc>https://ludovita.movimientofuncional.app/src/herramientas/vanilla/tools/colores/index.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://kinesislab.app/src/herramientas/vanilla/tools/comba/index.html</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://kinesislab.app/src/herramientas/vanilla/tools/d50/index.html</loc>
+    <loc>https://ludovita.movimientofuncional.app/src/herramientas/vanilla/tools/d50/index.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://kinesislab.app/src/herramientas/vanilla/tools/flechas/index.html</loc>
+    <loc>https://ludovita.movimientofuncional.app/src/herramientas/vanilla/tools/director-orquesta/index.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://kinesislab.app/src/herramientas/vanilla/tools/fluency/index.html</loc>
+    <loc>https://ludovita.movimientofuncional.app/src/herramientas/vanilla/tools/estatua-son/index.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://kinesislab.app/src/herramientas/vanilla/tools/go-nogo/index.html</loc>
+    <loc>https://ludovita.movimientofuncional.app/src/herramientas/vanilla/tools/flechas/index.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://kinesislab.app/src/herramientas/vanilla/tools/list-sorting/index.html</loc>
+    <loc>https://ludovita.movimientofuncional.app/src/herramientas/vanilla/tools/fluency/index.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://kinesislab.app/src/herramientas/vanilla/tools/maleta/index.html</loc>
+    <loc>https://ludovita.movimientofuncional.app/src/herramientas/vanilla/tools/go-nogo/index.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://kinesislab.app/src/herramientas/vanilla/tools/matrix/index.html</loc>
+    <loc>https://ludovita.movimientofuncional.app/src/herramientas/vanilla/tools/list-sorting/index.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://kinesislab.app/src/herramientas/vanilla/tools/memoria/index.html</loc>
+    <loc>https://ludovita.movimientofuncional.app/src/herramientas/vanilla/tools/maleta/index.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://kinesislab.app/src/herramientas/vanilla/tools/mimica/index.html</loc>
+    <loc>https://ludovita.movimientofuncional.app/src/herramientas/vanilla/tools/manos-compas/index.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://kinesislab.app/src/herramientas/vanilla/tools/ojo-lince/index.html</loc>
+    <loc>https://ludovita.movimientofuncional.app/src/herramientas/vanilla/tools/matrix/index.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://kinesislab.app/src/herramientas/vanilla/tools/ritmo-dos/index.html</loc>
+    <loc>https://ludovita.movimientofuncional.app/src/herramientas/vanilla/tools/memoria/index.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://kinesislab.app/src/herramientas/vanilla/tools/search/index.html</loc>
+    <loc>https://ludovita.movimientofuncional.app/src/herramientas/vanilla/tools/mimica/index.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://kinesislab.app/src/herramientas/vanilla/tools/semaforo-mesa/index.html</loc>
+    <loc>https://ludovita.movimientofuncional.app/src/herramientas/vanilla/tools/mini-coreografia/index.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://kinesislab.app/src/herramientas/vanilla/tools/simon/index.html</loc>
+    <loc>https://ludovita.movimientofuncional.app/src/herramientas/vanilla/tools/ojo-lince/index.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://kinesislab.app/src/herramientas/vanilla/tools/sonidos/index.html</loc>
+    <loc>https://ludovita.movimientofuncional.app/src/herramientas/vanilla/tools/ritmo-dos/index.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://kinesislab.app/src/herramientas/vanilla/tools/trace/index.html</loc>
+    <loc>https://ludovita.movimientofuncional.app/src/herramientas/vanilla/tools/search/index.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ludovita.movimientofuncional.app/src/herramientas/vanilla/tools/semaforo-mesa/index.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ludovita.movimientofuncional.app/src/herramientas/vanilla/tools/simon/index.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ludovita.movimientofuncional.app/src/herramientas/vanilla/tools/sonidos/index.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ludovita.movimientofuncional.app/src/herramientas/vanilla/tools/trace/index.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

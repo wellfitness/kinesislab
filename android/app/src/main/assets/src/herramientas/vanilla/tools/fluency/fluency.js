@@ -1,26 +1,81 @@
 class FluencyTool {
   constructor() {
-    this.fluencyCategories = [
-      "Animales", "Comida", "Colores", "Ciudades",
-      "Nombres propios", "Transporte", "Herramientas",
-      "Deportes", "Profesiones", "Partes del cuerpo",
-      "Empieza por A", "Empieza por C", "Empieza por M",
-      "Empieza por S", "Empieza por P"
+    this.topicCategories = [
+      'Frutas',
+      'Verduras',
+      'Animales de granja',
+      'Animales del bosque',
+      'Animales del mar',
+      'Colores',
+      'Ciudades de España',
+      'Países de Europa',
+      'Cosas de la cocina',
+      'Cosas del baño',
+      'Prendas de ropa',
+      'Zapatos y accesorios',
+      'Profesiones',
+      'Deportes',
+      'Instrumentos musicales',
+      'Flores y plantas',
+      'Árboles',
+      'Platos de cuchara',
+      'Postres caseros',
+      'Desayunos',
+      'Bebidas',
+      'Quesos y lácteos',
+      'Hierbas y especias',
+      'Medios de transporte',
+      'Herramientas de casa',
+      'Muebles del salón',
+      'Objetos de una mochila',
+      'Cosas que llevas a la playa',
+      'Cosas que llevas a la montaña',
+      'Partes del cuerpo',
+      'Nombres de mujer',
+      'Nombres de hombre',
+      'Apellidos frecuentes',
+      'Juegos de mesa',
+      'Películas clásicas',
+      'Estaciones y tiempo',
+      'Cosas redondas',
+      'Cosas verdes',
+      'Cosas frías',
+      'Cosas que huelen bien',
+      'Cosas que se abren y cierran',
+      'Fiestas y celebraciones'
     ];
+    this.letterCategories = [
+      'Empieza por A',
+      'Empieza por B',
+      'Empieza por C',
+      'Empieza por D',
+      'Empieza por E',
+      'Empieza por F',
+      'Empieza por G',
+      'Empieza por L',
+      'Empieza por M',
+      'Empieza por P',
+      'Empieza por R',
+      'Empieza por S'
+    ];
+    this.filter = 'todo';
     this.scheduler = null;
     this.isPlaying = false;
     this.sessionActive = false;
-    this.currentSpeed = 6000;
-    this.totalTrials = 0;     // nº de categorías mostradas
-    this.totalWords = 0;       // nº total de palabras tapeadas
+    this.currentSpeed = 30000;
+    this.isManual = false;
+    this.voiceEnabled = true;
+    this.totalTrials = 0;
+    this.totalWords = 0;
     this.currentCategoryWords = 0;
     this.lastCategory = null;
-    this.lastTapTime = 0;
-    this.categoryStartTime = 0;
-    // Tracking de interval times para clusters/switches
-    this.intraCategoryIntervals = []; // dentro de misma categoría
-    this.switchIntervals = [];        // primer tap tras cambio de categoría
     this.audioCtx = null;
+  }
+
+  getActivePool() {
+    if (this.filter === 'temas') return this.topicCategories;
+    if (this.filter === 'letras') return this.letterCategories;
+    return [...this.topicCategories, ...this.letterCategories];
   }
 
   getAudioCtx() {
@@ -29,17 +84,31 @@ class FluencyTool {
     return this.audioCtx;
   }
 
-  beep(freq, dur) {
-    const ctx = this.getAudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.frequency.value = freq;
-    gain.gain.value = 0.25;
-    osc.start();
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur / 1000);
-    osc.stop(ctx.currentTime + dur / 1000);
+  beep(freq, dur, volume = 0.12) {
+    try {
+      const ctx = this.getAudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.001, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(volume, ctx.currentTime + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur / 1000);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + dur / 1000 + 0.02);
+    } catch (_) {}
+  }
+
+  changeFilter(val) {
+    this.filter = ['todo', 'temas', 'letras'].includes(val) ? val : 'todo';
+    if (this.isPlaying) this.runFluency();
+  }
+
+  setVoiceEnabled(checked) {
+    this.voiceEnabled = !!checked;
+    if (!this.voiceEnabled && window.KinesisTTS) KinesisTTS.cancel();
   }
 
   togglePlay() {
@@ -47,68 +116,60 @@ class FluencyTool {
       this.sessionActive = true;
       this.setFinalizeVisible(true);
       this.resetStats();
+      if (this.voiceEnabled && window.KinesisTTS) KinesisTTS.warmup();
       if (window.SessionStats) {
-        SessionStats.session.start('fluency', { cadence: this.currentSpeed });
+        SessionStats.session.start('fluency', {
+          filter: this.filter,
+          cadence: this.isManual ? 0 : this.currentSpeed
+        });
       }
       this.isPlaying = true;
+      if (window.KinesisSession) KinesisSession.set('running');
       document.getElementById('playIcon').textContent = 'pause';
       document.getElementById('playText').textContent = 'PAUSA';
       this.startEngine();
-      ScreenWakeLock.request();
+      if (window.ScreenWakeLock) ScreenWakeLock.request();
     } else if (this.isPlaying) {
       this.isPlaying = false;
+      if (window.KinesisSession) KinesisSession.set('paused');
       document.getElementById('playIcon').textContent = 'play_arrow';
       document.getElementById('playText').textContent = 'REANUDAR';
       this.stopEngine();
-      ScreenWakeLock.release();
+      if (window.ScreenWakeLock) ScreenWakeLock.release();
     } else {
       this.isPlaying = true;
+      if (window.KinesisSession) KinesisSession.set('running');
       document.getElementById('playIcon').textContent = 'pause';
       document.getElementById('playText').textContent = 'PAUSA';
       this.startEngine();
-      ScreenWakeLock.request();
+      if (window.ScreenWakeLock) ScreenWakeLock.request();
     }
+    this.updateNextButton();
   }
 
   finalize() {
     if (!this.sessionActive) return;
     this.isPlaying = false;
     this.sessionActive = false;
+    if (window.KinesisSession) KinesisSession.set('idle');
     this.stopEngine();
-    ScreenWakeLock.release();
+    if (window.ScreenWakeLock) ScreenWakeLock.release();
     this.setFinalizeVisible(false);
 
     let result = null;
-    let customFeedback = null;
     if (window.SessionStats) {
-      const intra = this.intraCategoryIntervals;
-      const sw = this.switchIntervals;
-      const avgIntra = intra.length > 0 ? Math.round(intra.reduce((a, b) => a + b, 0) / intra.length) : null;
-      const avgSwitch = sw.length > 0 ? Math.round(sw.reduce((a, b) => a + b, 0) / sw.length) : null;
-      const wordsPerCat = this.totalTrials > 0 ? (this.totalWords / this.totalTrials).toFixed(1) : 0;
-      let extra = {
+      result = SessionStats.session.end({
         totalWords: this.totalWords,
-        wordsPerCategory: wordsPerCat,
         minTrials: 3
-      };
-      if (avgIntra != null && avgSwitch != null) {
-        const switchCost = avgSwitch - avgIntra;
-        const sign = switchCost >= 0 ? '+' : '';
-        customFeedback = `${this.totalWords} palabras (${wordsPerCat}/categoría) · coste de cambio: ${sign}${switchCost} ms`;
-        extra.switchCost = switchCost;
-        extra.avgIntraInterval = avgIntra;
-        extra.avgSwitchInterval = avgSwitch;
-      } else if (this.totalWords > 0) {
-        customFeedback = `${this.totalWords} palabras en ${this.totalTrials} categorías`;
-      }
-      result = SessionStats.session.end(extra);
+      });
     }
 
     document.getElementById('playIcon').textContent = 'play_arrow';
     document.getElementById('playText').textContent = 'INICIAR';
+    this.updateNextButton();
 
     if (result && result.summary && result.summary.total >= 3 && window.SessionStatsUI) {
-      SessionStatsUI.showResults(result.summary, result.comparison, customFeedback ? { customFeedback } : {});
+      SessionStatsUI.showResults(result.summary, result.comparison);
     }
   }
 
@@ -117,8 +178,17 @@ class FluencyTool {
     if (btn) btn.classList.toggle('visible', visible);
   }
 
+  updateNextButton() {
+    const btn = document.getElementById('btnNextTopic');
+    if (btn) btn.style.display = this.isPlaying ? 'inline-flex' : 'none';
+  }
+
   startEngine() {
     this.runFluency();
+    if (this.isManual) {
+      if (this.scheduler) this.scheduler.stop();
+      return;
+    }
     if (!this.scheduler) {
       this.scheduler = new CadenceScheduler(() => this.runFluency(), this.currentSpeed);
     } else {
@@ -128,84 +198,70 @@ class FluencyTool {
   }
 
   stopEngine() {
+    if (window.KinesisTTS) KinesisTTS.cancel();
     if (this.scheduler) this.scheduler.stop();
   }
 
-  changeSpeed(ms) {
-    this.currentSpeed = parseInt(ms, 10);
-    if (this.scheduler) this.scheduler.changeInterval(this.currentSpeed);
+  changeSpeed(val) {
+    if (val === 'manual') {
+      this.isManual = true;
+      if (this.scheduler) this.scheduler.stop();
+    } else {
+      this.isManual = false;
+      const parsed = parseInt(val, 10);
+      this.currentSpeed = Number.isFinite(parsed) && parsed > 0 ? parsed : 30000;
+      if (this.scheduler && this.isPlaying) {
+        this.scheduler.changeInterval(this.currentSpeed);
+        this.scheduler.start();
+      }
+    }
+    this.updateNextButton();
   }
 
   resetStats() {
     this.totalTrials = 0;
     this.totalWords = 0;
     this.currentCategoryWords = 0;
-    this.lastTapTime = 0;
-    this.categoryStartTime = 0;
-    this.intraCategoryIntervals = [];
-    this.switchIntervals = [];
     this.lastCategory = null;
     this.updateStats();
   }
 
   runFluency() {
+    const pool = this.getActivePool();
     let cat;
     do {
-      cat = this.fluencyCategories[Math.floor(Math.random() * this.fluencyCategories.length)];
-    } while (cat === this.lastCategory && this.fluencyCategories.length > 1);
+      cat = pool[Math.floor(Math.random() * pool.length)];
+    } while (cat === this.lastCategory && pool.length > 1);
     this.lastCategory = cat;
-    this.categoryStartTime = performance.now();
     this.currentCategoryWords = 0;
     document.getElementById('fluencyText').textContent = cat;
-    document.getElementById('fluencyCounter').textContent = '0 palabras';
+    document.getElementById('fluencyCounter').textContent = '0 ideas';
+    this.beep(560, 75, 0.11);
 
-    this.beep(600, 60);
-    if (navigator.vibrate) navigator.vibrate(30);
+    if (this.voiceEnabled && window.KinesisTTS) {
+      KinesisTTS.cancel();
+      KinesisTTS.speak(cat);
+    }
 
     this.totalTrials++;
-    // El "lastTapTime" se resetea para que el primer tap se contabilice como switch interval.
-    this.lastTapTime = 0;
+    if (this.sessionActive && window.SessionStats) {
+      SessionStats.session.recordTrial({ stimulus: cat, correct: true });
+    }
     this.updateStats();
   }
 
   handleTap() {
     if (!this.isPlaying) return;
-    const now = performance.now();
     this.currentCategoryWords++;
     this.totalWords++;
 
-    // Si es el primer tap de esta categoría → es un "switch interval" (desde que apareció la categoría)
-    if (this.lastTapTime === 0) {
-      const switchInterval = Math.round(now - this.categoryStartTime);
-      this.switchIntervals.push(switchInterval);
-      if (this.sessionActive && window.SessionStats) {
-        SessionStats.session.recordTrial({
-          stimulus: 'first_word',
-          category: this.lastCategory,
-          rt: switchInterval,
-          correct: true
-        });
-      }
-    } else {
-      const intra = Math.round(now - this.lastTapTime);
-      this.intraCategoryIntervals.push(intra);
-      if (this.sessionActive && window.SessionStats) {
-        SessionStats.session.recordTrial({
-          stimulus: 'word',
-          category: this.lastCategory,
-          rt: intra,
-          correct: true
-        });
-      }
-    }
-    this.lastTapTime = now;
-
-    // Feedback visual
     const area = document.getElementById('fluencyTapArea');
-    area.classList.add('tap-flash');
-    setTimeout(() => area.classList.remove('tap-flash'), 80);
-
-    document.getElementById('fluencyCounter').textContent = this.currentCategoryWords + (this.currentCategoryWords === 1 ? ' palabra' : ' palabras');
+    if (area) {
+      area.classList.add('tap-flash');
+      setTimeout(() => area.classList.remove('tap-flash'), 90);
+    }
+    document.getElementById('fluencyCounter').textContent =
+      this.currentCategoryWords + (this.currentCategoryWords === 1 ? ' idea' : ' ideas');
     this.updateStats();
   }
 
@@ -218,11 +274,25 @@ class FluencyTool {
 
 const tool = new FluencyTool();
 
+if (window.KinesisConfig) {
+  KinesisConfig.bind('fluency', [
+    { key: 'filtro', selector: '#filterSelect' },
+    { key: 'tiempo', selector: 'select[name="speed"]' },
+    { key: 'voz', selector: '#voiceToggle' }
+  ]);
+}
+
+if (window.KinesisSession) {
+  KinesisSession.onAutoPause(() => {
+    if (tool.isPlaying) tool.togglePlay();
+  });
+}
+
 if (window.SessionStatsUI) {
   SessionStatsUI.init({
     toolId: 'fluency',
-    toolName: 'Fluencia Verbal',
-    primaryMetric: 'rtMedian',
+    toolName: 'Dime Cosas de...',
+    primaryMetric: 'total',
     onRepeat: () => tool.togglePlay(),
     onClose: () => {}
   });

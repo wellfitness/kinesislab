@@ -6,171 +6,212 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#00bec8">
-  <title>B&uacute;squeda Visual — KinesisLab</title>
-  <link rel="stylesheet" href="../../css/tool-base.css?v=2.0.12">
+  <title>Encuentra al Intruso · Ludovita</title>
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.1.1">
   <style>
-    .search-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
-      gap: 6px;
-      width: 100%;
-      padding: var(--space-2);
-      background: var(--gris-800);
-      border-radius: 12px;
-      text-align: center;
-    }
-    @media (min-width: 768px) {
-      .search-grid {
-        grid-template-columns: repeat(6, 1fr);
-        gap: 8px;
-      }
-    }
-    .search-item {
-      padding: 4px;
-      font-size: clamp(2.2rem, 7vw, 3.6rem);
-      font-weight: bold;
-      color: var(--gris-400);
-      cursor: pointer;
-      border-radius: 8px;
-      transition: background 150ms;
-      user-select: none;
-      min-width: 56px;
-      min-height: 56px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .search-item:active { background: rgba(255,255,255,0.1); }
-    .stats-bar {
-      display: flex; gap: var(--space-3); justify-content: center; flex-wrap: nowrap;
-      padding: var(--space-1) var(--space-2); background: rgba(0,0,0,0.3); border-radius: 8px;
-      margin-top: auto; flex-shrink: 0; width: 100%;
-    }
-    .stat-item { display: flex; flex-direction: column; align-items: center; min-width: 0; flex: 1; }
-    .stat-value { font-size: 1.5rem; font-weight: bold; font-family: var(--font-display); }
-    .stat-label { font-size: 0.7rem; color: var(--gris-400); text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; }
     .search-main {
       flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 12px;
       width: 100%;
+      max-width: 680px;
       min-height: 0;
     }
-    @media (max-width: 600px) {
-      .stats-bar { gap: 4px; padding: var(--space-1) 6px; }
-      .stat-value { font-size: 1.1rem; }
-      .stat-label { font-size: 0.55rem; letter-spacing: 0.3px; }
+    .search-grid {
+      display: grid;
+      gap: 8px;
+      width: 100%;
+      max-width: 560px;
+      padding: var(--space-2);
+      background: var(--gris-800);
+      border-radius: 14px;
+      border: 1px solid var(--gris-700);
     }
-
-    @media (min-width: 1280px) {
-      .search-main { max-width: 1100px; margin: 0 auto; }
-      .search-grid { grid-template-columns: repeat(9, 1fr); gap: 10px; padding: var(--space-3); }
-      .search-item { font-size: clamp(2.6rem, 4.5vw, 4rem); min-width: 72px; min-height: 72px; }
-      .stat-value { font-size: 2rem; }
-      .stat-label { font-size: 0.9rem; }
-      .stimulus-instruction { font-size: 1.6rem; }
+    .search-item {
+      padding: 6px;
+      color: white;
+      background: var(--gris-900);
+      border: 2px solid var(--gris-700);
+      cursor: pointer;
+      border-radius: 12px;
+      transition: background 150ms, border-color 150ms, transform 120ms;
+      user-select: none;
+      min-width: 48px;
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-</style>
+    .search-item .material-symbols-sharp {
+      font-size: clamp(2rem, 7vw, 3.2rem);
+      color: white;
+    }
+    @media (min-width: 768px) {
+      .search-main { max-width: 860px; }
+      .search-grid { max-width: 760px; gap: 12px; padding: 18px; }
+      .search-item { min-height: 82px; border-radius: 16px; }
+      .search-item .material-symbols-sharp { font-size: clamp(2.6rem, 4.5vw, 3.6rem); }
+    }
+    .search-item:active { transform: scale(0.95); }
+    .search-item:focus-visible {
+      outline: 3px solid var(--turquesa-400);
+      outline-offset: 2px;
+    }
+    @media (hover: hover) {
+      .search-item:hover {
+        border-color: var(--turquesa-400);
+        background: var(--gris-700);
+      }
+    }
+    .search-item.is-hint-row {
+      border-color: var(--tulip-tree-400);
+      background: rgba(234, 179, 8, 0.16);
+    }
+    .search-item.is-hit {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.28);
+    }
+    .search-item.is-miss {
+      border-color: var(--rosa-400);
+      background: rgba(225, 29, 72, 0.22);
+    }
+    .search-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .search-aux-btn {
+      min-height: 48px;
+      padding: 0 20px;
+      border-radius: 12px;
+      border: 2px solid var(--turquesa-400);
+      background: rgba(6, 214, 224, 0.12);
+      color: var(--turquesa-100);
+      font-family: var(--font-display);
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .search-aux-btn:focus-visible {
+      outline: 3px solid var(--turquesa-400);
+      outline-offset: 2px;
+    }
+    @media (hover: hover) {
+      .search-aux-btn:hover {
+        background: rgba(6, 214, 224, 0.24);
+      }
+    }
+    .target-preview {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      color: var(--turquesa-400);
+      font-size: 1.5em;
+      margin: 0 4px;
+    }
+    @media (orientation: landscape) and (max-height: 500px) {
+      #stimulusContainer { padding: 2px 8px; gap: 2px; }
+      #searchTargetText { font-size: 0.9rem; margin: 0; line-height: 1.15; }
+      .search-main {
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        max-width: 100%;
+      }
+      .search-grid { gap: 3px; padding: 4px; max-width: 460px; flex: 0 1 auto; }
+      .search-item { min-width: 48px; min-height: 44px; padding: 2px; border-radius: 8px; }
+      .search-item .material-symbols-sharp { font-size: 1.5rem; }
+      .search-actions { flex-direction: column; flex-shrink: 0; gap: 8px; }
+      .search-aux-btn { min-height: 44px; padding: 0 14px; font-size: 0.9rem; }
+    }
+  </style>
 </head>
 <body>
-  <h1 class="sr-only">B&uacute;squeda Visual</h1>
+  <h1 class="sr-only">Encuentra al Intruso</h1>
   <section class="view-execution">
     <header class="exec-header">
-      <img src="../../../../../assets/logo-negro.webp" alt="KinesisLab" class="exec-header-logo">
-      <h2 style="color: var(--turquesa-400); font-family: var(--font-display); font-size: 1.5rem;">B&uacute;squeda Visual</h2>
+      <img src="../../../../../assets/logo-ludovita-icon.png" alt="Ludovita" class="exec-header-logo">
+      <h2 style="color: var(--turquesa-400); font-family: var(--font-display); font-size: 1.5rem;">Encuentra al Intruso</h2>
       <div class="exec-header-actions">
         <button class="btn-info" onclick="document.getElementById('infoModal').classList.add('active')" aria-label="Ayuda"><span class="material-symbols-sharp">help_outline</span></button>
         <button class="btn-secondary" onclick="window.location.href='../../dashboard.html'" aria-label="Volver"><span class="material-symbols-sharp">arrow_back</span></button>
       </div>
     </header>
     <div class="exec-toolbar">
-      <div class="control-group" data-prefix="Tiempo">
-        <select aria-label="Tiempo" name="speed" class="speed-select" onchange="tool.changeSpeed(this.value)">
-          <option value="6000">6s</option>
-          <option value="4500" selected>4.5s</option>
-          <option value="3000">3s</option>
+      <div class="control-group" data-session-hide data-prefix="Cuadr&iacute;cula">
+        <select aria-label="Cuadrícula" id="gridSelect" class="speed-select" onchange="tool.changeGrid(this.value)">
+          <option value="3x3" selected>3&times;3</option>
+          <option value="4x4">4&times;4</option>
+          <option value="5x4">5&times;4</option>
         </select>
       </div>
-      <button id="btnJitter" class="btn-jitter" onclick="tool.toggleJitter()" aria-label="Cadencia variable" title="Cadencia variable (intervalos impredecibles)">
-        <span class="material-symbols-sharp">shuffle</span><span>Variable</span>
-      </button>
-      <button id="btnSlope" class="btn-jitter" onclick="tool.toggleSlope()" aria-label="Modo pendiente" title="Modo pendiente: cicla 12/24/48 estímulos y calcula tu eficiencia de búsqueda (ms por item)">
-        <span class="material-symbols-sharp">query_stats</span><span>Pendiente</span>
-      </button>
+      <div class="control-group" data-session-hide data-prefix="Ritmo">
+        <select aria-label="Ritmo" name="speed" class="speed-select" onchange="tool.changeSpeed(this.value)">
+          <option value="manual" selected>Sin prisa</option>
+          <option value="10000">Tranquilo (10 s)</option>
+          <option value="6000">C&oacute;modo (6 s)</option>
+        </select>
+      </div>
       <button id="btnPlayPause" class="btn-primary" onclick="tool.togglePlay()">
         <span id="playIcon" class="material-symbols-sharp">play_arrow</span><span id="playText">INICIAR</span>
       </button>
-      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar sesión">
+      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar partida">
         <span class="material-symbols-sharp">stop</span><span>FINALIZAR</span>
       </button>
     </div>
     <div id="stimulusContainer" class="stimulus-area" style="flex-direction: column; align-items: center;">
-      <p class="stimulus-instruction" id="searchTargetText">Busca la letra distinta</p>
+      <p class="stimulus-instruction" id="searchTargetText">Encuentra el dibujo distinto</p>
       <div class="search-main">
         <div id="searchGrid" class="search-grid"></div>
+        <div class="search-actions">
+          <button type="button" id="btnHint" class="search-aux-btn" style="display: none;" onclick="tool.giveHint()">
+            <span class="material-symbols-sharp" aria-hidden="true">lightbulb</span>Dame una pista
+          </button>
+          <button type="button" id="btnNextBoard" class="search-aux-btn" style="display: none;" onclick="tool.showTrial()">
+            <span class="material-symbols-sharp" aria-hidden="true">arrow_forward</span>Siguiente
+          </button>
+        </div>
       </div>
-      <div class="stats-bar" role="status" aria-live="polite">
-        <div class="stat-item"><span id="statHits" class="stat-value" style="color: var(--turquesa-400);">0</span><span class="stat-label">Aciertos</span></div>
-        <div class="stat-item"><span id="statMisses" class="stat-value" style="color: var(--rosa-400);">0</span><span class="stat-label">Errores</span></div>
-        <div class="stat-item"><span id="statTotal" class="stat-value" style="color: white;">0</span><span class="stat-label">Rondas</span></div>
-        <div class="stat-item"><span id="statRT" class="stat-value" style="color: var(--tulip-tree-400);">--</span><span class="stat-label">TR medio</span></div>
-      </div>
+    </div>
+    <div class="stats-bar" role="status" aria-live="polite">
+      <div class="stat-item"><span id="statHits" class="stat-value" style="color: var(--turquesa-400);">0</span><span class="stat-label">Aciertos</span></div>
+      <div class="stat-item"><span id="statMisses" class="stat-value" style="color: var(--rosa-400);">0</span><span class="stat-label">Despistes</span></div>
+      <div class="stat-item"><span id="statTotal" class="stat-value" style="color: white;">0</span><span class="stat-label">Rondas</span></div>
     </div>
   </section>
   <div class="info-modal-overlay" id="infoModal" onclick="if(event.target===this)this.classList.remove('active')">
     <div class="info-modal">
       <div class="info-modal-header">
-        <h3>B&uacute;squeda Visual</h3>
+        <h3>Encuentra al Intruso</h3>
         <button class="info-modal-close" onclick="document.getElementById('infoModal').classList.remove('active')" aria-label="Cerrar"><span class="material-symbols-sharp">close</span></button>
       </div>
       <div class="info-modal-body">
         <div class="info-section">
-          <h4><span class="material-symbols-sharp">info</span> Qu&eacute; es</h4>
-          <p>Un ejercicio de <strong>atenci&oacute;n visual</strong>. Tienes que encontrar una letra diferente escondida entre muchas letras parecidas. Entrena tu velocidad de rastreo visual y tu capacidad de filtrar distracciones.</p>
+          <h4><span class="material-symbols-sharp">info</span> En qu&eacute; consiste</h4>
+          <p>En la cuadr&iacute;cula hay un dibujo repetido y un solo intruso diferente. Los iconos son grandes, blancos y de alto contraste para mirar con comodidad.</p>
         </div>
         <div class="info-section">
-          <h4><span class="material-symbols-sharp">play_circle</span> C&oacute;mo funciona</h4>
+          <h4><span class="material-symbols-sharp">play_circle</span> C&oacute;mo se juega</h4>
           <ol>
-            <li>Pulsa <strong>INICIAR</strong>. Aparece una cuadr&iacute;cula llena de letras.</li>
-            <li>Encuentra la letra diferente y t&oacute;cala lo m&aacute;s r&aacute;pido posible.</li>
-            <li>Arriba te dice cu&aacute;l es la letra que buscas.</li>
-            <li>Si no la encuentras a tiempo, cuenta como error.</li>
+            <li>Elige el tama&ntilde;o (<strong>3&times;3</strong>, <strong>4&times;4</strong> o <strong>5&times;4</strong>) y el ritmo.</li>
+            <li>En <strong>Sin prisa</strong> no hay reloj y puedes pulsar <strong>Dame una pista</strong> para iluminar la fila donde est&aacute; el intruso.</li>
+            <li>Toca el dibujo distinto para pasar al siguiente tablero.</li>
           </ol>
         </div>
         <div class="info-section">
-          <h4><span class="material-symbols-sharp">lightbulb</span> Consejos</h4>
+          <h4><span class="material-symbols-sharp">lightbulb</span> Ideas para disfrutarlo</h4>
           <ul>
-            <li>No escanees letra por letra &mdash; intenta ver la cuadr&iacute;cula entera.</li>
-            <li>Empieza en cadencia lenta para coger el truco.</li>
-            <li>Combina con ejercicio: busca la letra mientras caminas o pedaleas.</li>
-            <li>Si los errores suben, tu vista o tu cerebro est&aacute;n cansados.</li>
+            <li>Empieza en <strong>3&times;3</strong> y prueba <strong>5&times;4</strong> cuando quieras un reto mayor.</li>
+            <li>En grupo, deja que se&ntilde;ale primero una persona y turnaos tablero a tablero.</li>
           </ul>
-        </div>
-        <div class="info-section">
-          <h4><span class="material-symbols-sharp">fitness_center</span> Cu&aacute;ndo aplicar</h4>
-          <ul>
-            <li>En deportes con alta demanda visual (raqueta, porter&iacute;a).</li>
-            <li>Como doble tarea: buscar mientras haces ejercicio.</li>
-            <li>Para medir fatiga visual durante sesiones largas.</li>
-            <li>Como calentamiento cognitivo antes de actividades de precisi&oacute;n.</li>
-          </ul>
-        </div>
-        <div class="info-section">
-          <h4><span class="material-symbols-sharp">sports_gymnastics</span> Ejemplos en sala</h4>
-          <ul>
-            <li><strong>Bici est&aacute;tica + b&uacute;squeda:</strong> pedaleo aerobio moderado. Cada vez que aparece una nueva cuadr&iacute;cula, encuentra la letra distinta. Combina cardio + atenci&oacute;n visual.</li>
-            <li><strong>Sentadilla isom&eacute;trica + b&uacute;squeda:</strong> aguanta abajo con la tablet apoyada. Busca y toca. Sostiene la postura mientras filtra distractores.</li>
-            <li><strong>Equilibrio unipodal:</strong> de pie en una pierna. La b&uacute;squeda visual reta el sistema vestibular bajo carga atencional.</li>
-            <li><strong>Tras esprint:</strong> 30 s de saltos al m&aacute;ximo, luego 4-5 cuadr&iacute;culas seguidas. Trabaja atenci&oacute;n bajo fatiga cardiovascular.</li>
-            <li><strong>Modo Pendiente para evaluaci&oacute;n:</strong> usa este modo al inicio y al final de la sesi&oacute;n. Compara la pendiente. Diferencias claras = se&ntilde;al de fatiga visual o cognitiva.</li>
-          </ul>
-        </div>
-        <div class="info-section">
-          <h4><span class="material-symbols-sharp">query_stats</span> Modo Pendiente</h4>
-          <p>Modo cient&iacute;fico: la app cicla autom&aacute;ticamente entre cuadr&iacute;culas de <strong>12, 24 y 48 estímulos</strong>. Al finalizar, calcula tu <strong>pendiente</strong> (ms por item extra): cu&aacute;nto m&aacute;s tardas por cada estímulo adicional. Pendiente baja = b&uacute;squeda eficiente; pendiente alta = b&uacute;squeda lenta y serial.</p>
         </div>
       </div>
     </div>
@@ -179,7 +220,10 @@
   <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
   <script src="../../../../../assets/js/cadence-scheduler.js?v=2.0.7"></script>
   <script src="../../../../../assets/js/session-stats.js?v=2.0.10"></script>
-  <script src="../../../../../assets/js/session-stats-ui.js?v=2.0.12"></script>
-  <script src="search.js?v=2.0.7"></script>
+  <script src="../../../../../assets/js/session-stats-ui.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/tap.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/tool-config.js?v=2.1.0"></script>
+  <script src="search.js?v=2.1.0"></script>
 </body>
 </html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/fonts/local-fonts.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#00bec8">
+  <title>Manos al Comp&aacute;s · Ludovita</title>
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.1.1">
+  <style>
+    .man-stage {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 12px;
+      text-align: center;
+      min-height: 0;
+    }
+    .man-status {
+      font-family: var(--font-display);
+      font-size: clamp(1.25rem, 4vw, 1.85rem);
+      color: var(--turquesa-200);
+    }
+    .man-hands {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(12px, 3vw, 24px);
+      width: min(94vw, 600px);
+    }
+    .man-card {
+      padding: clamp(18px, 4vw, 30px) 12px;
+      min-height: 180px;
+      border-radius: 24px;
+      background: var(--gris-800);
+      border: 4px solid var(--gris-700);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .man-card.is-pulse {
+      transform: scale(1.04);
+      border-color: white;
+    }
+    .man-card--left.is-pulse {
+      background: rgba(6, 214, 224, 0.2);
+      box-shadow: 0 0 26px rgba(6, 214, 224, 0.35);
+    }
+    .man-card--right.is-pulse {
+      background: rgba(251, 191, 36, 0.2);
+      box-shadow: 0 0 26px rgba(251, 191, 36, 0.35);
+    }
+    .man-side {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--gris-300);
+    }
+    .man-icon {
+      font-size: clamp(2.8rem, 9vw, 4.4rem);
+      color: white;
+    }
+    .man-label {
+      font-family: var(--font-display);
+      font-size: clamp(1.2rem, 4vw, 1.75rem);
+      color: white;
+      line-height: 1.15;
+    }
+    .man-hint {
+      color: var(--gris-300);
+      font-size: 0.96rem;
+      max-width: 520px;
+      line-height: 1.45;
+    }
+    @media (orientation: landscape) and (max-height: 500px) {
+      .man-stage { gap: 8px; padding: 6px; }
+      .man-card { min-height: 120px; padding: 12px; }
+      .man-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <h1 class="sr-only">Manos al Comp&aacute;s</h1>
+  <section class="view-execution">
+    <header class="exec-header">
+      <img src="../../../../../assets/logo-ludovita-icon.png" alt="Ludovita" class="exec-header-logo">
+      <h2 style="color: #ff2d78; font-family: var(--font-display); font-size: 1.45rem;">Manos al Comp&aacute;s</h2>
+      <div class="exec-header-actions">
+        <button class="btn-info" onclick="document.getElementById('infoModal').classList.add('active')" aria-label="Ayuda"><span class="material-symbols-sharp">help_outline</span></button>
+        <button class="btn-secondary" onclick="window.location.href='../../dashboard.html'" aria-label="Volver"><span class="material-symbols-sharp">arrow_back</span></button>
+      </div>
+    </header>
+    <div class="exec-toolbar">
+      <div class="control-group" data-session-hide data-prefix="Modo">
+        <select aria-label="Modo" id="modeSelect" class="speed-select" onchange="tool.changeMode(this.value)">
+          <option value="iguales" selected>Iguales</option>
+          <option value="alternas">Alternas</option>
+          <option value="mixto">Sorpresa</option>
+        </select>
+      </div>
+      <div class="control-group" data-session-hide data-prefix="Ritmo">
+        <select aria-label="Ritmo" id="speedSelect" class="speed-select" onchange="tool.changeSpeed(this.value)">
+          <option value="1800">Tranquilo</option>
+          <option value="1300" selected>C&oacute;modo</option>
+          <option value="900">Vivo</option>
+          <option value="650">Reto</option>
+        </select>
+      </div>
+      <button id="btnPlayPause" class="btn-primary" onclick="tool.togglePlay()">
+        <span id="playIcon" class="material-symbols-sharp">play_arrow</span><span id="playText">INICIAR</span>
+      </button>
+      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar partida">
+        <span class="material-symbols-sharp">stop</span><span>FINALIZAR</span>
+      </button>
+    </div>
+
+    <div id="stimulusContainer" class="stimulus-area">
+      <div class="man-stage">
+        <div id="manStatus" class="man-status" aria-live="polite">Pulsa INICIAR y coloca las manos c&oacute;modas</div>
+        <div class="man-hands">
+          <div id="handLeft" class="man-card man-card--left">
+            <span class="man-side">Izquierda</span>
+            <span id="iconLeft" class="material-symbols-sharp man-icon" aria-hidden="true">front_hand</span>
+            <span id="labelLeft" class="man-label">PALMA</span>
+          </div>
+          <div id="handRight" class="man-card man-card--right">
+            <span class="man-side">Derecha</span>
+            <span id="iconRight" class="material-symbols-sharp man-icon" aria-hidden="true">front_hand</span>
+            <span id="labelRight" class="man-label">PALMA</span>
+          </div>
+        </div>
+        <p class="man-hint">Juego de mesa para coordinar ambas manos sin esfuerzo. En <strong>Alternas</strong>, cada mano hace un gesto distinto en el mismo pulso.</p>
+      </div>
+    </div>
+
+    <div class="stats-bar" aria-live="polite" role="status">
+      <div class="stat-item"><span id="statChanges" class="stat-value" style="color: var(--turquesa-400);">0</span><span class="stat-label">Cambios</span></div>
+    </div>
+  </section>
+
+  <div class="info-modal-overlay" id="infoModal" onclick="if(event.target===this)this.classList.remove('active')">
+    <div class="info-modal">
+      <div class="info-modal-header">
+        <h3>Manos al Comp&aacute;s</h3>
+        <button class="info-modal-close" onclick="document.getElementById('infoModal').classList.remove('active')" aria-label="Cerrar"><span class="material-symbols-sharp">close</span></button>
+      </div>
+      <div class="info-modal-body">
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp">info</span> En qu&eacute; consiste</h4>
+          <p>Coordina la mano izquierda y la derecha siguiendo un pulso suave sentado en cualquier mesa. Ideal para despertar destreza y concentraci&oacute;n con calma.</p>
+        </div>
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp">tune</span> Tres modos</h4>
+          <ul>
+            <li><strong>Iguales.</strong> Las dos manos cambian a la vez a la misma figura.</li>
+            <li><strong>Alternas.</strong> Cada mano pide una figura distinta para re&iacute;rse con el reto de coordinarlas juntas.</li>
+            <li><strong>Sorpresa.</strong> Mezcla pulsos iguales y alternos sin avisar para obligarte a mirar bien ambas manos.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
+  <script src="../../../../../assets/js/session-stats.js?v=2.0.10"></script>
+  <script src="../../../../../assets/js/session-stats-ui.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/tool-config.js?v=2.1.0"></script>
+  <script src="manos-compas.js?v=2.1.0"></script>
+</body>
+</html>

@@ -6,154 +6,173 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#00bec8">
-  <title>Decisi&oacute;n D50 — KinesisLab</title>
-  <link rel="stylesheet" href="../../css/tool-base.css?v=2.0.12">
+  <title>&iquest;Pasa de 50? · Ludovita</title>
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.1.1">
   <style>
-    .d50-answers { display: flex; gap: 24px; justify-content: center; margin-top: var(--space-4); width: 100%; padding: 0 var(--space-2); }
+    .d50-answers {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      margin-top: var(--space-3);
+      width: 100%;
+      max-width: 680px;
+      box-sizing: border-box;
+      padding: 0 var(--space-2);
+    }
     .d50-answer-btn {
-      padding: 20px 40px; border-radius: 16px; border: 3px solid var(--gris-600);
-      background: var(--gris-800); color: white; font-family: var(--font-display);
-      font-size: 1.5rem; letter-spacing: 2px; cursor: pointer; flex: 1; max-width: 300px;
-      min-height: 72px; transition: all 150ms; text-transform: uppercase;
+      padding: 18px 32px;
+      border-radius: 16px;
+      border: 3px solid var(--gris-600);
+      background: var(--gris-800);
+      color: white;
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: 280px;
+      min-height: 68px;
+      box-sizing: border-box;
+      transition: transform 150ms, background 150ms, border-color 150ms;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
-    @media (min-width: 768px) {
-      .d50-answer-btn { font-size: 1.8rem; min-height: 80px; }
-      .d50-answers { gap: 32px; }
+    .d50-answer-btn:focus-visible {
+      outline: 3px solid var(--turquesa-400);
+      outline-offset: 2px;
     }
-    .d50-answer-btn:active { transform: scale(0.95); }
-    .d50-answer-btn:disabled { opacity: 0.3; cursor: default; }
-    .d50-answer-btn.correct { border-color: #10b981; background: rgba(16, 185, 129, 0.2); }
-    .d50-answer-btn.wrong { border-color: var(--rosa-400); background: rgba(225, 29, 72, 0.2); }
-    .d50-answer-btn[data-answer="mayor"] { border-color: var(--turquesa-600); color: var(--turquesa-400); }
-    .d50-answer-btn[data-answer="menor"] { border-color: var(--rosa-600); color: var(--rosa-400); }
-    .stats-bar {
-      display: flex; gap: var(--space-3); justify-content: center; flex-wrap: nowrap;
-      padding: var(--space-1) var(--space-2); background: rgba(0,0,0,0.3); border-radius: 8px;
-      margin-top: auto; flex-shrink: 0; width: 100%;
+    @media (hover: hover) {
+      .d50-answer-btn:not(:disabled):hover {
+        background: var(--gris-700);
+      }
     }
-    .stat-item { display: flex; flex-direction: column; align-items: center; min-width: 0; flex: 1; }
-    .stat-value { font-size: 1.5rem; font-weight: bold; font-family: var(--font-display); }
-    .stat-label { font-size: 0.7rem; color: var(--gris-400); text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; }
+    .d50-answer-btn:active { transform: scale(0.96); }
+    .d50-answer-btn:disabled { opacity: 0.35; cursor: default; }
+    .d50-answer-btn.correct { border-color: #10b981; background: rgba(16, 185, 129, 0.22); }
+    .d50-answer-btn.wrong { border-color: var(--tulip-tree-400); background: rgba(234, 179, 8, 0.2); }
+    .d50-answer-btn[data-answer="mayor"] { border-color: var(--turquesa-500); color: var(--turquesa-300); }
+    .d50-answer-btn[data-answer="menor"] { border-color: var(--rosa-400); color: #f9a8d4; }
+    .toolbar-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--gris-700);
+      background: var(--gris-900);
+      color: var(--gris-200);
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .toolbar-check input {
+      width: 20px;
+      height: 20px;
+      font-size: 1rem;
+      accent-color: var(--turquesa-400);
+    }
+    @media (min-width: 768px) and (min-height: 600px) {
+      .d50-answers { max-width: 820px; gap: 28px; }
+      .d50-answer-btn { max-width: 380px; min-height: 82px; font-size: 1.6rem; }
+    }
     @media (max-width: 600px) {
-      .stats-bar { gap: 4px; padding: var(--space-1) 6px; }
-      .stat-value { font-size: 1.1rem; }
-      .stat-label { font-size: 0.55rem; letter-spacing: 0.3px; }
       #d50Text {
-        font-size: clamp(3rem, 16vw, 6rem);
+        font-size: clamp(2.8rem, 15vw, 5.5rem);
         padding: 0 var(--space-2);
-        overflow-wrap: normal;
       }
       .d50-answer-btn {
         padding: 14px 12px;
-        font-size: 1.1rem;
-        letter-spacing: 1px;
+        font-size: 1.05rem;
+        min-height: 60px;
       }
-      .d50-answers {
-        gap: 12px;
-        margin-top: var(--space-3);
-      }
+      .d50-answers { gap: 12px; }
     }
-</style>
+    @media (orientation: landscape) and (max-height: 500px) {
+      #d50Text { font-size: min(14vw, 22vh) !important; }
+      .d50-answer-btn { padding: 8px 20px; min-height: 50px; font-size: 1.05rem; }
+      .d50-answers { gap: 12px; margin-top: var(--space-2); }
+    }
+  </style>
 </head>
 <body>
-  <h1 class="sr-only">Decisi&oacute;n D50</h1>
+  <h1 class="sr-only">&iquest;Pasa de 50?</h1>
   <section class="view-execution">
     <header class="exec-header">
-      <img src="../../../../../assets/logo-negro.webp" alt="KinesisLab" class="exec-header-logo">
-      <h2 style="color: var(--turquesa-400); font-family: var(--font-display); font-size: 1.5rem;">Decisi&oacute;n D50</h2>
+      <img src="../../../../../assets/logo-ludovita-icon.png" alt="Ludovita" class="exec-header-logo">
+      <h2 style="color: var(--turquesa-400); font-family: var(--font-display); font-size: 1.5rem;">&iquest;Pasa de 50?</h2>
       <div class="exec-header-actions">
         <button class="btn-info" onclick="document.getElementById('infoModal').classList.add('active')" aria-label="Ayuda"><span class="material-symbols-sharp">help_outline</span></button>
         <button class="btn-secondary" onclick="window.location.href='../../dashboard.html'" aria-label="Volver"><span class="material-symbols-sharp">arrow_back</span></button>
       </div>
     </header>
     <div class="exec-toolbar">
-      <div class="control-group" data-prefix="Operaci&oacute;n">
-        <select aria-label="Modo" name="mode" class="speed-select" onchange="tool.changeMode(this.value)">
+      <div class="control-group" data-session-hide data-prefix="Cuenta">
+        <select aria-label="Operación" name="mode" class="speed-select" onchange="tool.changeMode(this.value)">
           <option value="suma" selected>Suma</option>
           <option value="resta">Resta</option>
           <option value="mixto">Mixto</option>
         </select>
       </div>
-      <div class="control-group" data-prefix="Tiempo">
-        <select aria-label="Tiempo" name="speed" class="speed-select" onchange="tool.changeSpeed(this.value)">
-          <option value="4000">4s</option>
-          <option value="3000" selected>3s</option>
-          <option value="2000">2s</option>
+      <div class="control-group" data-session-hide data-prefix="Ritmo">
+        <select aria-label="Ritmo" name="speed" class="speed-select" onchange="tool.changeSpeed(this.value)">
+          <option value="manual">Sin prisa</option>
+          <option value="7000">Tranquilo (7 s)</option>
+          <option value="4000" selected>C&oacute;modo (4 s)</option>
+          <option value="2500">Vivo (2,5 s)</option>
         </select>
       </div>
+      <label class="toolbar-check" data-session-hide>
+        <input type="checkbox" id="voiceToggle" onchange="tool.setVoiceEnabled(this.checked)">
+        <span>Voz</span>
+      </label>
       <button id="btnPlayPause" class="btn-primary" onclick="tool.togglePlay()">
         <span id="playIcon" class="material-symbols-sharp">play_arrow</span><span id="playText">INICIAR</span>
       </button>
-      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar sesión">
+      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar partida">
         <span class="material-symbols-sharp">stop</span><span>FINALIZAR</span>
       </button>
     </div>
     <div id="stimulusContainer" class="stimulus-area" style="flex-direction: column;">
-      <p class="stimulus-instruction">Calcula mentalmente<br>&iquest;Mayor o menor que 50?</p>
-      <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0;">
+      <p class="stimulus-instruction">Mira o escucha la cuenta y decide si se queda corta o pasa de 50</p>
+      <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; width: 100%;">
         <div id="d50Text" class="text-giant">? + ?</div>
         <div class="d50-answers">
-          <button class="d50-answer-btn" data-answer="menor" onclick="tool.handleAnswer('menor')" disabled>
-            <span class="material-symbols-sharp" style="vertical-align: middle;">arrow_downward</span> Menor
+          <button type="button" class="d50-answer-btn" data-answer="menor" disabled>
+            <span class="material-symbols-sharp" aria-hidden="true">arrow_downward</span> Menor
           </button>
-          <button class="d50-answer-btn" data-answer="mayor" onclick="tool.handleAnswer('mayor')" disabled>
-            <span class="material-symbols-sharp" style="vertical-align: middle;">arrow_upward</span> Mayor
+          <button type="button" class="d50-answer-btn" data-answer="mayor" disabled>
+            <span class="material-symbols-sharp" aria-hidden="true">arrow_upward</span> Mayor
           </button>
         </div>
       </div>
-      <div class="stats-bar" aria-live="polite" role="status">
-        <div class="stat-item"><span id="statHits" class="stat-value" style="color: var(--turquesa-400);">0</span><span class="stat-label">Aciertos</span></div>
-        <div class="stat-item"><span id="statMisses" class="stat-value" style="color: var(--rosa-400);">0</span><span class="stat-label">Errores</span></div>
-        <div class="stat-item"><span id="statTotal" class="stat-value" style="color: white;">0</span><span class="stat-label">Rondas</span></div>
-        <div class="stat-item"><span id="statRT" class="stat-value" style="color: var(--tulip-tree-400);">--</span><span class="stat-label">TR medio</span></div>
-      </div>
+    </div>
+    <div class="stats-bar" aria-live="polite" role="status">
+      <div class="stat-item"><span id="statHits" class="stat-value" style="color: var(--turquesa-400);">0</span><span class="stat-label">Aciertos</span></div>
+      <div class="stat-item"><span id="statMisses" class="stat-value" style="color: var(--rosa-400);">0</span><span class="stat-label">Despistes</span></div>
+      <div class="stat-item"><span id="statTotal" class="stat-value" style="color: white;">0</span><span class="stat-label">Rondas</span></div>
+      <div class="stat-item"><span id="statRT" class="stat-value" style="color: var(--tulip-tree-400);">--</span><span class="stat-label">Tiempo</span></div>
     </div>
   </section>
   <div class="info-modal-overlay" id="infoModal" onclick="if(event.target===this)this.classList.remove('active')">
     <div class="info-modal">
       <div class="info-modal-header">
-        <h3>Decisi&oacute;n D50</h3>
+        <h3>&iquest;Pasa de 50?</h3>
         <button class="info-modal-close" onclick="document.getElementById('infoModal').classList.remove('active')" aria-label="Cerrar"><span class="material-symbols-sharp">close</span></button>
       </div>
       <div class="info-modal-body">
         <div class="info-section">
-          <h4><span class="material-symbols-sharp">info</span> Qu&eacute; es</h4>
-          <p>Un ejercicio de <strong>c&aacute;lculo mental r&aacute;pido</strong>. Aparecen dos n&uacute;meros, los sumas mentalmente y decides si el resultado es mayor o menor que 50. F&aacute;cil de entender, dif&iacute;cil bajo presi&oacute;n.</p>
+          <h4><span class="material-symbols-sharp">info</span> En qu&eacute; consiste</h4>
+          <p>No hace falta sacar el resultado exacto, solo estimar si la suma o la resta queda por debajo de 50 o lo supera.</p>
         </div>
         <div class="info-section">
-          <h4><span class="material-symbols-sharp">play_circle</span> C&oacute;mo funciona</h4>
-          <ol>
-            <li>Pulsa <strong>INICIAR</strong>. Aparecen dos n&uacute;meros.</li>
-            <li>S&uacute;malos mentalmente.</li>
-            <li>Pulsa <strong>MAYOR</strong> si la suma supera 50, o <strong>MENOR</strong> si no llega.</li>
-          </ol>
-        </div>
-        <div class="info-section">
-          <h4><span class="material-symbols-sharp">lightbulb</span> Consejos</h4>
+          <h4><span class="material-symbols-sharp">lightbulb</span> Ideas para disfrutarlo</h4>
           <ul>
-            <li>Solo necesitas saber sumar &mdash; es un buen ejercicio para empezar.</li>
-            <li>Combina con caminata, bici o steps para a&ntilde;adir dificultad.</li>
-            <li>Sube la velocidad cuando te sientas c&oacute;modo.</li>
-            <li>En grupo: todos responden en voz alta (&ldquo;Mayor&rdquo; / &ldquo;Menor&rdquo;).</li>
-          </ul>
-        </div>
-        <div class="info-section">
-          <h4><span class="material-symbols-sharp">fitness_center</span> Cu&aacute;ndo aplicar</h4>
-          <ul>
-            <li>Como calentamiento cognitivo r&aacute;pido y accesible.</li>
-            <li>Como doble tarea: calcula mientras haces ejercicio.</li>
-            <li>Para mantener el c&aacute;lculo mental activo.</li>
-            <li>Para medir tu estado cognitivo antes y despu&eacute;s de entrenar.</li>
-          </ul>
-        </div>
-        <div class="info-section">
-          <h4><span class="material-symbols-sharp">sports_gymnastics</span> Ejemplos en sala</h4>
-          <ul>
-            <li><strong>Bici est&aacute;tica + c&aacute;lculo:</strong> pedaleo aerobio + responder mayor/menor con la mano. Trabaja c&aacute;lculo en zona aerobia.</li>
-            <li><strong>Boxeo con respuesta:</strong> golpea el saco con directo si la suma supera 50, con cruzado si no. Vincula respuesta cognitiva con patr&oacute;n motor distinto.</li>
-            <li><strong>Sentadilla isom&eacute;trica + decisi&oacute;n:</strong> aguanta abajo. Sube en cada acierto, mant&eacute;n abajo en cada fallo. Carga muscular contingente al desempe&ntilde;o.</li>
-            <li><strong>Caminata cronometrada:</strong> camina 5 min respondiendo continuamente. Trabaja c&aacute;lculo mental ligero y sostenido.</li>
-            <li><strong>Antes y despu&eacute;s del entrenamiento:</strong> 2 min de D50 al principio y al final. Compara aciertos y velocidad: la fatiga cognitiva se ve clara.</li>
+            <li>Elige <strong>Sin prisa</strong> si prefieres comentar la cuenta con calma antes de tocar.</li>
+            <li>Activa <strong>Voz</strong> para escuchar cada operaci&oacute;n en voz alta.</li>
           </ul>
         </div>
       </div>
@@ -161,9 +180,13 @@
   </div>
 
   <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
+  <script src="../../../../../assets/js/tts-bridge.js?v=2.1.0"></script>
   <script src="../../../../../assets/js/cadence-scheduler.js?v=2.0.7"></script>
   <script src="../../../../../assets/js/session-stats.js?v=2.0.10"></script>
-  <script src="../../../../../assets/js/session-stats-ui.js?v=2.0.12"></script>
-  <script src="d50.js?v=2.0.7"></script>
+  <script src="../../../../../assets/js/session-stats-ui.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/tool-config.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/tap.js?v=2.1.0"></script>
+  <script src="d50.js?v=2.1.0"></script>
 </body>
 </html>

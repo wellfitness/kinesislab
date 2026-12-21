@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ludovita-cache-v12';
+const CACHE_NAME = 'ludovita-cache-v13';
 
 const PRECACHE_URLS = [
   './',
@@ -18,15 +18,15 @@ const PRECACHE_URLS = [
   './src/herramientas/vanilla/dashboard.html',
   './src/herramientas/vanilla/css/dashboard.css',
   './src/herramientas/vanilla/css/tool-base.css',
-  // Herramientas (19 juegos activos)
-  './src/herramientas/vanilla/tools/boxing/index.html',
-  './src/herramientas/vanilla/tools/boxing/boxing.js',
+  // Herramientas (21 juegos activos)
   './src/herramientas/vanilla/tools/colores/index.html',
   './src/herramientas/vanilla/tools/colores/colores.js',
-  './src/herramientas/vanilla/tools/comba/index.html',
-  './src/herramientas/vanilla/tools/comba/comba.js',
   './src/herramientas/vanilla/tools/d50/index.html',
   './src/herramientas/vanilla/tools/d50/d50.js',
+  './src/herramientas/vanilla/tools/director-orquesta/index.html',
+  './src/herramientas/vanilla/tools/director-orquesta/director-orquesta.js',
+  './src/herramientas/vanilla/tools/estatua-son/index.html',
+  './src/herramientas/vanilla/tools/estatua-son/estatua-son.js',
   './src/herramientas/vanilla/tools/flechas/index.html',
   './src/herramientas/vanilla/tools/flechas/flechas.js',
   './src/herramientas/vanilla/tools/fluency/index.html',
@@ -37,12 +37,16 @@ const PRECACHE_URLS = [
   './src/herramientas/vanilla/tools/list-sorting/list-sorting.js',
   './src/herramientas/vanilla/tools/maleta/index.html',
   './src/herramientas/vanilla/tools/maleta/maleta.js',
+  './src/herramientas/vanilla/tools/manos-compas/index.html',
+  './src/herramientas/vanilla/tools/manos-compas/manos-compas.js',
   './src/herramientas/vanilla/tools/matrix/index.html',
   './src/herramientas/vanilla/tools/matrix/matrix.js',
   './src/herramientas/vanilla/tools/memoria/index.html',
   './src/herramientas/vanilla/tools/memoria/memoria.js',
   './src/herramientas/vanilla/tools/mimica/index.html',
   './src/herramientas/vanilla/tools/mimica/mimica.js',
+  './src/herramientas/vanilla/tools/mini-coreografia/index.html',
+  './src/herramientas/vanilla/tools/mini-coreografia/mini-coreografia.js',
   './src/herramientas/vanilla/tools/ojo-lince/index.html',
   './src/herramientas/vanilla/tools/ojo-lince/ojo-lince.js',
   './src/herramientas/vanilla/tools/ritmo-dos/index.html',

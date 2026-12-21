@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/fonts/local-fonts.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#00bec8">
+  <title>Ojo de Lince en Mesa · Ludovita</title>
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.1.1">
+  <style>
+    .lince-status {
+      font-family: var(--font-display);
+      font-size: clamp(1.05rem, 3.2vw, 1.4rem);
+      color: var(--tulip-tree-300);
+      text-align: center;
+      min-height: 1.8rem;
+      padding: 0 8px;
+    }
+    .lince-boards {
+      flex: 1;
+      width: 100%;
+      max-width: 1180px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      align-items: center;
+      justify-items: center;
+      padding: 4px;
+      min-height: 0;
+    }
+    .lince-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--gris-800);
+      border: 3px solid var(--gris-600);
+      border-radius: 20px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .lince-card-label {
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      color: var(--turquesa-300);
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+    .lince-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .lince-grid--8 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .lince-grid--10 {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .lince-item-btn {
+      min-height: 56px;
+      min-width: 44px;
+      border-radius: 12px;
+      border: 2px solid var(--gris-700);
+      background: var(--gris-900);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 4px;
+      transition: transform 120ms, border-color 120ms, background 120ms;
+    }
+    .lince-item-btn .material-symbols-sharp {
+      font-size: clamp(1.75rem, 6vw, 2.5rem);
+    }
+    .lince-item-btn:focus-visible {
+      outline: 3px solid var(--turquesa-400);
+      outline-offset: 2px;
+    }
+    @media (hover: hover) {
+      .lince-item-btn:hover {
+        border-color: var(--turquesa-400);
+        background: var(--gris-700);
+      }
+    }
+    @media (min-width: 768px) {
+      .lince-boards {
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+      .lince-card {
+        max-width: 560px;
+        padding: 20px;
+        gap: 14px;
+      }
+      .lince-card-label { font-size: 1.1rem; }
+      .lince-grid { gap: 10px; }
+      .lince-item-btn { min-height: 76px; border-radius: 16px; }
+      .lince-item-btn .material-symbols-sharp { font-size: clamp(2.2rem, 4.2vw, 3.3rem); }
+    }
+    @media (min-width: 768px) and (orientation: portrait) {
+      .lince-boards { grid-template-columns: 1fr; gap: 20px; }
+      .lince-card { max-width: 680px; }
+      .lince-item-btn { min-height: 82px; }
+    }
+    @media (orientation: landscape) and (max-height: 500px) {
+      .lince-status { font-size: 0.88rem; min-height: 1.1rem; }
+      .duel-bar { gap: 4px; }
+      .duel-claim-btn { min-height: 44px; padding: 0 10px; font-size: 0.82rem; }
+      .lince-boards { grid-template-columns: 1fr 1fr; gap: 8px; padding: 2px; }
+      .lince-card { max-width: none; padding: 6px; gap: 4px; border-radius: 14px; }
+      .lince-card-label { font-size: 0.875rem; line-height: 1.1; }
+      .lince-grid { gap: 4px; }
+      .lince-item-btn { min-height: 44px; padding: 2px; border-radius: 8px; }
+      .lince-item-btn .material-symbols-sharp { font-size: 1.45rem; }
+    }
+    .lince-item-btn.is-match {
+      border-color: #34d399;
+      background: rgba(16, 185, 129, 0.25);
+    }
+    .lince-item-btn.is-nope {
+      border-color: var(--tulip-tree-400);
+      background: rgba(234, 179, 8, 0.18);
+    }
+    .duel-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .duel-claim-btn {
+      min-height: 46px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 2px solid var(--gris-600);
+      background: var(--gris-800);
+      color: white;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .duel-claim-btn.is-active {
+      border-color: var(--turquesa-400);
+      background: rgba(6, 214, 224, 0.18);
+      color: var(--turquesa-100);
+    }
+    .duel-claim-btn:focus-visible {
+      outline: 3px solid var(--turquesa-400);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <h1 class="sr-only">Ojo de Lince en Mesa</h1>
+  <section class="view-execution">
+    <header class="exec-header">
+      <img src="../../../../../assets/logo-ludovita-icon.png" alt="Ludovita" class="exec-header-logo">
+      <h2 style="color: var(--turquesa-400); font-family: var(--font-display); font-size: 1.5rem;">Ojo de Lince en Mesa</h2>
+      <div class="exec-header-actions">
+        <button class="btn-info" onclick="document.getElementById('infoModal').classList.add('active')" aria-label="Ayuda"><span class="material-symbols-sharp">help_outline</span></button>
+        <button class="btn-secondary" onclick="window.location.href='../../dashboard.html'" aria-label="Volver"><span class="material-symbols-sharp">arrow_back</span></button>
+      </div>
+    </header>
+    <div class="exec-toolbar">
+      <div class="control-group" data-session-hide data-prefix="Modo">
+        <select aria-label="Modo" id="modeSelect" class="speed-select" onchange="tool.changeMode(this.value)">
+          <option value="cooperativo" selected>Cooperativo</option>
+          <option value="duelo">Duelo amable</option>
+        </select>
+      </div>
+      <div class="control-group" data-session-hide data-prefix="Iconos">
+        <select aria-label="Cantidad de iconos" id="sizeSelect" class="speed-select" onchange="tool.changeSize(this.value)">
+          <option value="6" selected>6 por tarjeta</option>
+          <option value="8">8 por tarjeta</option>
+          <option value="10">10 por tarjeta</option>
+        </select>
+      </div>
+      <div id="playersGroup" class="control-group" data-session-hide data-prefix="Personas" style="display: none;">
+        <select aria-label="Jugadores" id="playersSelect" class="speed-select" onchange="tool.changePlayers(this.value)">
+          <option value="2" selected>2 jugadores</option>
+          <option value="3">3 jugadores</option>
+          <option value="4">4 jugadores</option>
+        </select>
+      </div>
+      <button id="btnPlayPause" class="btn-primary" onclick="tool.togglePlay()">
+        <span id="playIcon" class="material-symbols-sharp">play_arrow</span><span id="playText">INICIAR</span>
+      </button>
+      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar partida">
+        <span class="material-symbols-sharp">stop</span><span>FINALIZAR</span>
+      </button>
+    </div>
+
+    <div id="stimulusContainer" class="stimulus-area" style="flex-direction: column; gap: 8px;">
+      <p id="linceStatus" class="lince-status">Entre las dos tarjetas hay un solo dibujo repetido. &iexcl;Encu&eacute;ntralo!</p>
+      <div id="duelBar" class="duel-bar" style="display: none;"></div>
+      <div class="lince-boards">
+        <div class="lince-card">
+          <div class="lince-card-label">TARJETA A</div>
+          <div id="linceCardA" class="lince-grid"></div>
+        </div>
+        <div class="lince-card">
+          <div class="lince-card-label">TARJETA B</div>
+          <div id="linceCardB" class="lince-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-bar" aria-live="polite" role="status">
+      <div class="stat-item"><span id="statHits" class="stat-value" style="color: var(--turquesa-400);">0</span><span id="statHitsLabel" class="stat-label">Parejas</span></div>
+      <div class="stat-item"><span id="statRounds" class="stat-value" style="color: white;">0</span><span id="statRoundsLabel" class="stat-label">Rondas</span></div>
+    </div>
+  </section>
+
+  <div class="info-modal-overlay" id="infoModal" onclick="if(event.target===this)this.classList.remove('active')">
+    <div class="info-modal">
+      <div class="info-modal-header">
+        <h3>Ojo de Lince en Mesa</h3>
+        <button class="info-modal-close" onclick="document.getElementById('infoModal').classList.remove('active')" aria-label="Cerrar"><span class="material-symbols-sharp">close</span></button>
+      </div>
+      <div class="info-modal-body">
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp">info</span> En qu&eacute; consiste</h4>
+          <p>Cada par de tarjetas comparte siempre exactamente un dibujo. T&oacute;calo en cualquiera de las dos tarjetas para celebrar el acierto y pasar a la siguiente pareja.</p>
+        </div>
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp">tune</span> Duelo amable</h4>
+          <p>En modo <strong>Duelo amable</strong>, si alguien saca dos o m&aacute;s puntos de ventaja, el juego le invita con cari&ntilde;o a descansar una ronda para dar emoci&oacute;n al resto.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
+  <script src="../../../../../assets/js/session-stats.js?v=2.0.10"></script>
+  <script src="../../../../../assets/js/session-stats-ui.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/tool-config.js?v=2.1.0"></script>
+  <script src="ojo-lince.js?v=2.1.0"></script>
+</body>
+</html>

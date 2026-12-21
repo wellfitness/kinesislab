@@ -9,4 +9,4 @@ Disallow: /.well-known/
 Disallow: /.claude/
 Disallow: /generate-icons.html
 
-Sitemap: https://kinesislab.movimientofuncional.app/sitemap.xml
+Sitemap: https://ludovita.movimientofuncional.app/sitemap.xml

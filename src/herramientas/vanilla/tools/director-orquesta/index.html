@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#00bec8">
+  <link rel="manifest" href="../../../../../manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../../assets/favicon-32x32.png?v=5">
+  <link rel="apple-touch-icon" href="../../../../../assets/apple-touch-icon.png?v=5">
+  <title>El Director de Orquesta · Ludovita</title>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Righteous&family=ABeeZee&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.1.1">
+  <style>
+    .dir-stage {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 12px;
+      min-height: 0;
+      text-align: center;
+    }
+    .dir-prompt {
+      font-family: var(--font-display);
+      font-size: clamp(1.3rem, 4.5vw, 2rem);
+      color: var(--turquesa-200);
+      min-height: 1.4em;
+    }
+    .dir-beats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      justify-content: center;
+      gap: clamp(10px, 2.5vw, 18px);
+      width: 100%;
+      max-width: 720px;
+    }
+    .dir-beat {
+      flex: 1 1 120px;
+      max-width: 165px;
+      min-height: 128px;
+      padding: 14px 10px;
+      border-radius: 20px;
+      background: var(--gris-800);
+      border: 3px solid var(--gris-700);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+    }
+    .dir-beat__num {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      color: var(--gris-400);
+    }
+    .dir-beat__icon {
+      font-size: clamp(2.2rem, 7vw, 3.2rem);
+      color: var(--gris-200);
+    }
+    .dir-beat__label {
+      font-family: var(--font-display);
+      font-size: clamp(1rem, 3.2vw, 1.25rem);
+      color: white;
+      line-height: 1.15;
+    }
+    .dir-beat.is-active {
+      background: var(--turquesa-600);
+      border-color: white;
+      transform: scale(1.06);
+      box-shadow: 0 0 28px rgba(6, 214, 224, 0.45);
+    }
+    .dir-beat.is-active .dir-beat__num,
+    .dir-beat.is-active .dir-beat__icon,
+    .dir-beat.is-active .dir-beat__label {
+      color: var(--gris-900);
+    }
+    .dir-beat.is-silence.is-active {
+      background: var(--rosa-600);
+      box-shadow: 0 0 28px rgba(225, 29, 72, 0.45);
+    }
+    .dir-beat.is-silence.is-active .dir-beat__num,
+    .dir-beat.is-silence.is-active .dir-beat__icon,
+    .dir-beat.is-silence.is-active .dir-beat__label {
+      color: white;
+    }
+    .dir-hint {
+      color: var(--gris-300);
+      font-size: 0.98rem;
+      max-width: 520px;
+      line-height: 1.45;
+    }
+    .dir-tap-btn {
+      min-height: 58px;
+      padding: 0 28px;
+      border-radius: 16px;
+      border: 2px solid var(--tulip-tree-400);
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--tulip-tree-200);
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .dir-tap-btn:focus-visible {
+      outline: 3px solid var(--tulip-tree-400);
+      outline-offset: 2px;
+    }
+    @media (hover: hover) {
+      .dir-tap-btn:hover {
+        background: rgba(251, 191, 36, 0.25);
+      }
+    }
+    @media (max-width: 480px) {
+      .dir-beat {
+        flex: 1 1 42%;
+        min-height: 108px;
+        padding: 10px 6px;
+      }
+    }
+    @media (orientation: landscape) and (max-height: 500px) {
+      .dir-stage { gap: 10px; padding: 6px; }
+      .dir-beat { min-height: 92px; padding: 8px; }
+      .dir-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <h1 class="sr-only">El Director de Orquesta</h1>
+  <section class="view-execution">
+    <header class="exec-header">
+      <img src="../../../../../assets/logo-ludovita-icon.png" alt="Ludovita" class="exec-header-logo">
+      <h2 style="color: #ff2d78; font-family: var(--font-display); font-size: 1.45rem;">El Director de Orquesta</h2>
+      <div class="exec-header-actions">
+        <button class="btn-info" onclick="document.getElementById('infoModal').classList.add('active')" aria-label="Ayuda"><span class="material-symbols-sharp">help_outline</span></button>
+        <button class="btn-secondary" onclick="window.location.href='../../dashboard.html'" aria-label="Volver"><span class="material-symbols-sharp">arrow_back</span></button>
+      </div>
+    </header>
+    <div class="exec-toolbar">
+      <div class="control-group" data-session-hide data-prefix="Compás">
+        <select aria-label="Compás" id="meterSelect" class="speed-select" onchange="tool.changeMeter(this.value)">
+          <option value="2">2 tiempos</option>
+          <option value="3">3 tiempos</option>
+          <option value="4" selected>4 tiempos</option>
+        </select>
+      </div>
+      <div class="control-group" data-session-hide data-prefix="Modo">
+        <select aria-label="Modo" id="modeSelect" class="speed-select" onchange="tool.changeMode(this.value)">
+          <option value="fijo" selected>Comp&aacute;s fijo</option>
+          <option value="sorpresa">Silencio sorpresa</option>
+          <option value="cambio">Cambio continuo</option>
+        </select>
+      </div>
+      <div class="control-group" data-session-hide data-prefix="Ritmo">
+        <select aria-label="Ritmo" id="speedSelect" class="speed-select" onchange="tool.changeSpeed(this.value)">
+          <option value="1200">Tranquilo</option>
+          <option value="900" selected>C&oacute;modo</option>
+          <option value="650">Vivo</option>
+          <option value="480">Reto</option>
+        </select>
+      </div>
+      <button id="btnPlayPause" class="btn-primary" onclick="tool.togglePlay()">
+        <span id="playIcon" class="material-symbols-sharp">play_arrow</span><span id="playText">INICIAR</span>
+      </button>
+      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar partida">
+        <span class="material-symbols-sharp">stop</span><span>FINALIZAR</span>
+      </button>
+    </div>
+
+    <div id="stimulusContainer" class="stimulus-area">
+      <div class="dir-stage">
+        <div id="dirPrompt" class="dir-prompt" aria-live="polite">Pulsa INICIAR y sigue el comp&aacute;s</div>
+        <div id="dirBeats" class="dir-beats"></div>
+        <button type="button" id="btnNewPattern" class="dir-tap-btn" onclick="tool.shufflePattern()">
+          <span class="material-symbols-sharp" aria-hidden="true">shuffle</span>Cambiar gestos
+        </button>
+        <p class="dir-hint">Haz cada gesto al encenderse su tarjeta. En <strong>Silencio sorpresa</strong>, el comp&aacute;s mete un tiempo de &laquo;&iexcl;Shhh!&raquo; para pillar despistes con humor.</p>
+      </div>
+    </div>
+
+    <div class="stats-bar" aria-live="polite" role="status">
+      <div class="stat-item"><span id="statBars" class="stat-value" style="color: var(--turquesa-400);">0</span><span class="stat-label">Compases</span></div>
+      <div class="stat-item"><span id="statBeats" class="stat-value" style="color: white;">0</span><span class="stat-label">Tiempos</span></div>
+    </div>
+  </section>
+
+  <div class="info-modal-overlay" id="infoModal" onclick="if(event.target===this)this.classList.remove('active')">
+    <div class="info-modal">
+      <div class="info-modal-header">
+        <h3>El Director de Orquesta</h3>
+        <button class="info-modal-close" onclick="document.getElementById('infoModal').classList.remove('active')" aria-label="Cerrar"><span class="material-symbols-sharp">close</span></button>
+      </div>
+      <div class="info-modal-body">
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp">info</span> En qu&eacute; consiste</h4>
+          <p>Sigue el pulso musical con gestos sencillos desde la silla o en el sof&aacute;. Cada tiempo del comp&aacute;s se ilumina con un sonido suave y el gesto que toca hacer.</p>
+        </div>
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp">tune</span> Tres modos</h4>
+          <ul>
+            <li><strong>Comp&aacute;s fijo.</strong> Repite la misma secuencia para coger el ritmo con calma. Pulsa &laquo;Cambiar gestos&raquo; cuando quieras variar.</li>
+            <li><strong>Silencio sorpresa.</strong> Cada dos compases se cuela un tiempo en silencio (&laquo;&iexcl;Shhh!&raquo;) donde toca quedarse quieto.</li>
+            <li><strong>Cambio continuo.</strong> En cada comp&aacute;s cambia un gesto nuevo para mantener la atenci&oacute;n viva.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
+  <script src="../../../../../assets/js/session-stats.js?v=2.0.10"></script>
+  <script src="../../../../../assets/js/session-stats-ui.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/tool-config.js?v=2.1.0"></script>
+  <script src="director-orquesta.js?v=2.1.0"></script>
+</body>
+</html>

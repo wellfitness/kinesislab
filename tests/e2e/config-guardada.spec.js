@@ -43,27 +43,6 @@ test('go-nogo: recuerda modo, nivel y tiempo al recargar', async ({ page }) => {
   expect(estado.tiempo).toBe(1200);
 });
 
-test('boxing: recuerda los golpes y los defensivos al recargar', async ({ page }) => {
-  await prepare(page);
-  await page.goto('/src/herramientas/vanilla/tools/boxing/index.html');
-
-  await cambiarCampo(page, '#punchCount', '8');
-  await page.check('#includeDefensive');
-
-  await page.reload();
-
-  await expect(page.locator('#punchCount')).toHaveValue('8');
-  await expect(page.locator('#includeDefensive')).toBeChecked();
-  await expect(page.locator('#lblPunch')).toHaveText('8');
-
-  const estado = await page.evaluate(() => ({
-    golpes: tool.settings.punchCount,
-    defensivos: tool.settings.includeDefensive
-  }));
-  expect(estado.golpes).toBe(8);
-  expect(estado.defensivos).toBe(true);
-});
-
 test('go-nogo: un valor guardado que ya no existe usa el valor por defecto', async ({ page }) => {
   await prepare(page);
   await page.goto('/src/herramientas/vanilla/tools/go-nogo/index.html');
@@ -81,9 +60,9 @@ test('go-nogo: un valor guardado que ya no existe usa el valor por defecto', asy
 });
 
 const HERRAMIENTAS = [
-  'boxing', 'colores', 'comba', 'd50', 'flechas', 'fluency', 'go-nogo',
-  'list-sorting', 'maleta', 'matrix', 'memoria', 'mimica', 'ojo-lince',
-  'ritmo-dos', 'search', 'semaforo-mesa', 'simon', 'sonidos', 'trace'
+  'colores', 'd50', 'director-orquesta', 'estatua-son', 'flechas', 'fluency', 'go-nogo',
+  'list-sorting', 'maleta', 'manos-compas', 'matrix', 'memoria', 'mimica', 'mini-coreografia',
+  'ojo-lince', 'ritmo-dos', 'search', 'semaforo-mesa', 'simon', 'sonidos', 'trace'
 ];
 
 function valoresDeConfiguracion(page) {

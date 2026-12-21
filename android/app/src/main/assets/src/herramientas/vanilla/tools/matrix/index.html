@@ -6,208 +6,219 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#00bec8">
-  <title>Matriz Visoespacial — KinesisLab</title>
-  <link rel="stylesheet" href="../../css/tool-base.css?v=2.0.12">
+  <title>Mapa de Luces · Ludovita</title>
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.1.1">
   <style>
     .matrix-grid {
       display: grid;
-      gap: 8px;
+      gap: 6px;
       background: rgba(255,255,255,0.05);
-      padding: 10px;
-      border-radius: 12px;
+      padding: 8px;
+      border-radius: 14px;
+      max-width: 100%;
     }
     .matrix-cell {
-      background: rgba(255,255,255,0.15);
-      border-radius: 8px;
-      border: 2px solid rgba(255,255,255,0.1);
-      transition: all 0.15s;
+      background: rgba(255,255,255,0.14);
+      border-radius: 10px;
+      border: 2px solid rgba(255,255,255,0.12);
+      transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
       cursor: default;
       display: flex;
       align-items: center;
       justify-content: center;
       font-family: var(--font-display);
-      font-size: 1.4rem;
+      font-size: 1.3rem;
       color: white;
       min-height: 44px;
       min-width: 44px;
       aspect-ratio: 1;
     }
+    .matrix-cell:focus-visible {
+      outline: 3px solid var(--turquesa-400);
+      outline-offset: 2px;
+    }
     .matrix-cell.active {
       background: var(--rosa-400);
-      box-shadow: 0 0 20px var(--rosa-400);
+      border-color: var(--rosa-200);
+      box-shadow: 0 0 18px rgba(244, 114, 182, 0.7);
     }
     .matrix-cell.selected {
-      background: var(--turquesa-400);
-      box-shadow: 0 0 15px var(--turquesa-400);
+      background: var(--turquesa-500);
+      border-color: var(--turquesa-200);
+      color: var(--gris-900);
+      box-shadow: 0 0 14px rgba(6, 214, 224, 0.65);
     }
     .matrix-cell.wrong {
       background: var(--tulip-tree-400);
-      box-shadow: 0 0 15px var(--tulip-tree-400);
+      border-color: var(--tulip-tree-200);
+      color: var(--gris-900);
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.65);
     }
     .matrix-cell.suppress {
-      background: var(--rosa-600);
-      box-shadow: 0 0 15px var(--rosa-400);
-      border-color: var(--rosa-700);
+      background: var(--rosa-700);
+      border-color: var(--rosa-300);
       position: relative;
     }
     .matrix-cell.suppress::after {
       content: '×';
       color: white;
       font-family: var(--font-display);
-      font-size: 1.8rem;
+      font-size: 1.6rem;
       font-weight: bold;
       position: absolute;
       pointer-events: none;
     }
     .ordered-toggle {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
+      justify-content: center;
       gap: 8px;
       margin-top: var(--space-2);
-      padding: 8px 16px;
+      padding: 8px 12px;
       background: rgba(0,0,0,0.3);
-      border-radius: 8px;
+      border-radius: 10px;
+      max-width: 100%;
     }
     .ordered-toggle label {
-      font-size: 0.85rem;
-      color: var(--gris-300);
+      font-size: 0.9rem;
+      color: var(--gris-200);
       cursor: pointer;
       user-select: none;
-      /* La etiqueta es la zona de toque real del checkbox: debe llegar al
-         mínimo de 44px. */
       display: inline-flex;
       align-items: center;
+      gap: 6px;
       min-height: 44px;
-      padding: 0 4px;
+      padding: 0 6px;
     }
     .ordered-toggle input[type="checkbox"] {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       font-size: 1rem;
       accent-color: var(--turquesa-400);
       cursor: pointer;
     }
-    .stats-bar {
-      display: flex; gap: var(--space-3); justify-content: center; flex-wrap: nowrap;
-      padding: var(--space-1) var(--space-2); background: rgba(0,0,0,0.3); border-radius: 8px;
-      margin-top: auto; flex-shrink: 0; width: 100%;
+    @media (min-width: 768px) {
+      .matrix-cell { font-size: 1.8rem; border-radius: 14px; }
     }
-    .stat-item { display: flex; flex-direction: column; align-items: center; min-width: 0; flex: 1; }
-    .stat-value { font-size: 1.5rem; font-weight: bold; font-family: var(--font-display); }
-    .stat-label { font-size: 0.7rem; color: var(--gris-400); text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; }
-    @media (max-width: 600px) {
-      .stats-bar { gap: 4px; padding: var(--space-1) 6px; }
-      .stat-value { font-size: 1.1rem; }
-      .stat-label { font-size: 0.55rem; letter-spacing: 0.3px; }
+    @media (orientation: landscape) and (max-height: 500px) {
+      #stimulusContainer { padding: 0 6px; }
+      #stimulusContainer > div {
+        flex-direction: row !important;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-2);
+      }
+      #matrixInstruction {
+        display: none;
+      }
+      .matrix-grid {
+        gap: 0 !important;
+        padding: 0;
+        width: auto !important;
+        background: transparent;
+      }
+      .matrix-cell {
+        min-width: 44px;
+        min-height: 44px;
+        width: 44px;
+        height: 44px;
+        box-sizing: border-box;
+        aspect-ratio: auto;
+        font-size: 1.05rem;
+        border-radius: 6px;
+      }
+      .ordered-toggle {
+        flex-direction: column;
+        margin-top: 0;
+        padding: 4px 8px;
+        gap: 2px;
+      }
     }
-</style>
+  </style>
 </head>
 <body>
-  <h1 class="sr-only">Matriz Visoespacial</h1>
+  <h1 class="sr-only">Mapa de Luces</h1>
   <section class="view-execution">
     <header class="exec-header">
-      <img src="../../../../../assets/logo-negro.webp" alt="KinesisLab" class="exec-header-logo">
-      <h2 style="color: var(--turquesa-400); font-family: var(--font-display); font-size: 1.5rem;">Matriz Visoespacial</h2>
+      <img src="../../../../../assets/logo-ludovita-icon.png" alt="Ludovita" class="exec-header-logo">
+      <h2 style="color: var(--turquesa-400); font-family: var(--font-display); font-size: 1.5rem;">Mapa de Luces</h2>
       <div class="exec-header-actions">
         <button class="btn-info" onclick="document.getElementById('infoModal').classList.add('active')" aria-label="Ayuda"><span class="material-symbols-sharp">help_outline</span></button>
         <button class="btn-secondary" onclick="window.location.href='../../dashboard.html'" aria-label="Volver"><span class="material-symbols-sharp">arrow_back</span></button>
       </div>
     </header>
     <div class="exec-toolbar">
-      <div class="control-group" data-prefix="Cuadr&iacute;cula">
-        <select aria-label="Nivel" name="level" class="speed-select" onchange="tool.changeLevel(this.value)">
+      <div class="control-group" data-session-hide data-prefix="Cuadr&iacute;cula">
+        <select aria-label="Cuadrícula" name="level" class="speed-select" onchange="tool.changeLevel(this.value)">
           <option value="3" selected>3&times;3</option>
           <option value="4">4&times;4</option>
           <option value="5">5&times;5</option>
         </select>
       </div>
-      <div class="control-group" data-prefix="Tiempo">
-        <select aria-label="Tiempo" name="speed" class="speed-select" onchange="tool.changeSpeed(this.value)">
-          <option value="8000">8s</option>
-          <option value="6000" selected>6s</option>
-          <option value="4000">4s</option>
+      <div class="control-group" data-session-hide data-prefix="Muestra">
+        <select aria-label="Tiempo de muestra" name="speed" class="speed-select" onchange="tool.changeSpeed(this.value)">
+          <option value="2800" selected>Tranquilo (2,8 s)</option>
+          <option value="1800">C&oacute;modo (1,8 s)</option>
+          <option value="1200">Vivo (1,2 s)</option>
         </select>
       </div>
       <button id="btnPlayPause" class="btn-primary" onclick="tool.togglePlay()">
         <span id="playIcon" class="material-symbols-sharp">play_arrow</span><span id="playText">INICIAR</span>
       </button>
-      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar sesión">
+      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar partida">
         <span class="material-symbols-sharp">stop</span><span>FINALIZAR</span>
       </button>
     </div>
     <div id="stimulusContainer" class="stimulus-area" style="flex-direction: column;">
-      <p class="stimulus-instruction" id="matrixInstruction">Memoriza el patr&oacute;n</p>
+      <p class="stimulus-instruction" id="matrixInstruction">Recuerda las luces encendidas y t&oacute;calas sin prisa</p>
       <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 0;">
         <div class="matrix-grid" id="matrixGrid"></div>
-        <div class="ordered-toggle">
-          <input type="checkbox" id="orderedCheck" onchange="tool.toggleOrdered(this.checked)">
-          <label for="orderedCheck">Modo orden</label>
-          <select id="directionSelect" class="speed-select" onchange="tool.changeDirection(this.value)" style="margin-left:12px;" disabled>
-            <option value="forward" selected>&#9654; Adelante</option>
-            <option value="reverse">&#9664; Atr&aacute;s</option>
+        <div class="ordered-toggle" data-session-hide>
+          <label for="orderedCheck">
+            <input type="checkbox" id="orderedCheck" onchange="tool.toggleOrdered(this.checked)">
+            Modo orden
+          </label>
+          <select id="directionSelect" aria-label="Dirección" class="speed-select" onchange="tool.changeDirection(this.value)" disabled>
+            <option value="forward" selected>Adelante</option>
+            <option value="reverse">Atr&aacute;s</option>
           </select>
-          <input type="checkbox" id="suppressCheck" onchange="tool.toggleSuppress(this.checked)" style="margin-left:12px;">
-          <label for="suppressCheck" title="Una celda roja aparece como trampa: memorízala pero NO la pulses">Trampa</label>
+          <label for="suppressCheck" title="Una casilla roja marcada con una cruz que no debes tocar">
+            <input type="checkbox" id="suppressCheck" onchange="tool.toggleSuppress(this.checked)">
+            Celda trampa
+          </label>
         </div>
       </div>
-      <div class="stats-bar" aria-live="polite" role="status">
-        <div class="stat-item"><span id="statHits" class="stat-value" style="color: var(--turquesa-400);">0</span><span class="stat-label">Aciertos</span></div>
-        <div class="stat-item"><span id="statMisses" class="stat-value" style="color: var(--rosa-400);">0</span><span class="stat-label">Errores</span></div>
-        <div class="stat-item"><span id="statTotal" class="stat-value" style="color: white;">0</span><span class="stat-label">Rondas</span></div>
-      </div>
+    </div>
+    <div class="stats-bar" aria-live="polite" role="status">
+      <div class="stat-item"><span id="statHits" class="stat-value" style="color: var(--turquesa-400);">0</span><span class="stat-label">Aciertos</span></div>
+      <div class="stat-item"><span id="statMisses" class="stat-value" style="color: var(--rosa-400);">0</span><span class="stat-label">Despistes</span></div>
+      <div class="stat-item"><span id="statTotal" class="stat-value" style="color: white;">0</span><span class="stat-label">Rondas</span></div>
     </div>
   </section>
   <div class="info-modal-overlay" id="infoModal" onclick="if(event.target===this)this.classList.remove('active')">
     <div class="info-modal">
       <div class="info-modal-header">
-        <h3>Matriz Visoespacial</h3>
+        <h3>Mapa de Luces</h3>
         <button class="info-modal-close" onclick="document.getElementById('infoModal').classList.remove('active')" aria-label="Cerrar"><span class="material-symbols-sharp">close</span></button>
       </div>
       <div class="info-modal-body">
         <div class="info-section">
-          <h4><span class="material-symbols-sharp">info</span> Qu&eacute; es</h4>
-          <p>Un ejercicio de <strong>memoria visoespacial</strong>. Se iluminan celdas en una cuadr&iacute;cula y tienes que recordar cu&aacute;les eran. Entrena tu capacidad de retener posiciones en el espacio.</p>
+          <h4><span class="material-symbols-sharp">info</span> En qu&eacute; consiste</h4>
+          <p>Se encienden varias casillas durante un momento y despu&eacute;s las tocas <strong>sin reloj ni presi&oacute;n</strong>. Cuando completas el tablero o hay un despiste, ves la soluci&oacute;n suave y avanza solo.</p>
         </div>
         <div class="info-section">
-          <h4><span class="material-symbols-sharp">play_circle</span> C&oacute;mo funciona</h4>
-          <ol>
-            <li>Elige el tama&ntilde;o de la cuadr&iacute;cula (3x3, 4x4 o 5x5).</li>
-            <li>Pulsa <strong>INICIAR</strong>. Se iluminan varias celdas un momento.</li>
-            <li>Cuando te pida respuesta, toca las celdas que recuerdes.</li>
-            <li>Con &ldquo;Modo orden&rdquo; activado, tienes que tocarlas en el mismo orden en que aparecieron.</li>
-          </ol>
-        </div>
-        <div class="info-section">
-          <h4><span class="material-symbols-sharp">lightbulb</span> Consejos</h4>
+          <h4><span class="material-symbols-sharp">tune</span> Opciones extra</h4>
           <ul>
-            <li>Empieza en 3x3 sin modo orden para coger el ritmo.</li>
-            <li>El modo orden es mucho m&aacute;s dif&iacute;cil &mdash; pru&eacute;balo cuando domines el b&aacute;sico.</li>
-            <li>Combina con equilibrio o sentadillas durante la memorizaci&oacute;n.</li>
-            <li>5x5 con modo orden es un reto extremo &mdash; no te frustres.</li>
+            <li><strong>Modo orden.</strong> Aparecen numeradas para que las toques en secuencia <strong>Adelante</strong> o <strong>Atr&aacute;s</strong>.</li>
+            <li><strong>Celda trampa.</strong> Se ilumina una casilla roja con una cruz que debes esquivar al responder.</li>
           </ul>
         </div>
         <div class="info-section">
-          <h4><span class="material-symbols-sharp">swap_horiz</span> Modo Atr&aacute;s</h4>
-          <p>Disponible solo con &laquo;Modo orden&raquo; activado. Tienes que tocar las celdas en <strong>orden inverso</strong> al que se mostraron. Es bastante m&aacute;s exigente: no s&oacute;lo memorizas, tu cerebro tiene que <strong>manipular mentalmente</strong> la secuencia y darle la vuelta.</p>
-        </div>
-        <div class="info-section">
-          <h4><span class="material-symbols-sharp">fitness_center</span> Cu&aacute;ndo aplicar</h4>
+          <h4><span class="material-symbols-sharp">lightbulb</span> Ideas para disfrutarlo</h4>
           <ul>
-            <li>Para entrenar la memoria espacial (posiciones, ubicaciones).</li>
-            <li>Como doble tarea con carga espacial durante ejercicio f&iacute;sico.</li>
-            <li>En rehabilitaci&oacute;n cognitiva.</li>
-            <li>Para mantener la mente activa (cualquier edad).</li>
-          </ul>
-        </div>
-        <div class="info-section">
-          <h4><span class="material-symbols-sharp">sports_gymnastics</span> Ejemplos en sala</h4>
-          <ul>
-            <li><strong>Memoriza arriba, responde abajo:</strong> el cliente est&aacute; sentado. Memoriza el patr&oacute;n. Hace 5 sentadillas. Vuelve y toca el patr&oacute;n. Trabaja WM espacial bajo carga.</li>
-            <li><strong>Equilibrio + memoria:</strong> de pie en una pierna mirando la pantalla. Memoriza, mant&eacute;n el equilibrio durante el intervalo, responde. Propiocepci&oacute;n + WM visuoespacial.</li>
-            <li><strong>Patr&oacute;n trasladado al suelo:</strong> en lugar de tocar la pantalla, marca el patr&oacute;n con conos en el suelo (3&times;3) y el cliente recorre las posiciones caminando o saltando.</li>
-            <li><strong>Modo orden directo + plancha:</strong> el cliente est&aacute; en plancha. La tablet est&aacute; debajo de la cabeza. Memoriza y toca con una mano libre. Core + memoria secuencial.</li>
-            <li><strong>Modo Atr&aacute;s con sentadilla isom&eacute;trica:</strong> el cliente memoriza la secuencia mientras aguanta abajo en la sentadilla. Cuando se le pide, sube y responde al rev&eacute;s. Triple desaf&iacute;o.</li>
-            <li><strong>En pareja:</strong> A memoriza, B replica (con instrucci&oacute;n del entrenador). Ambos hacen 10 sentadillas entre intentos. Trabajo cooperativo.</li>
+            <li>Empieza en <strong>3&times;3</strong> con tiempo de muestra <strong>Tranquilo</strong>.</li>
+            <li>En compa&ntilde;&iacute;a, cada persona puede se&ntilde;alar una casilla antes de tocar.</li>
           </ul>
         </div>
       </div>
@@ -215,9 +226,10 @@
   </div>
 
   <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
-  <script src="../../../../../assets/js/cadence-scheduler.js?v=2.0.5"></script>
   <script src="../../../../../assets/js/session-stats.js?v=2.0.10"></script>
-  <script src="../../../../../assets/js/session-stats-ui.js?v=2.0.12"></script>
-  <script src="matrix.js?v=2.0.7"></script>
+  <script src="../../../../../assets/js/session-stats-ui.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/tool-config.js?v=2.1.0"></script>
+  <script src="matrix.js?v=2.1.2"></script>
 </body>
 </html>

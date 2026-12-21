@@ -6,8 +6,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#00bec8">
-  <title>Ranking — KinesisLab</title>
-  <link rel="stylesheet" href="css/tool-base.css?v=2.0.12">
+  <title>Ranking &mdash; Ludovita</title>
+  <link rel="stylesheet" href="css/tool-base.css?v=2.1.1">
   <style>
     body {
       background: var(--gris-900);
@@ -68,14 +68,19 @@
       color: var(--gris-400);
     }
     .ranking-control select {
+      color-scheme: dark;
       background: var(--gris-800);
-      color: white;
+      color: var(--gris-50);
       border: 1px solid var(--gris-700);
       border-radius: 8px;
       padding: 12px;
       font-size: 1rem;
       font-family: inherit;
       min-height: 44px;
+    }
+    .ranking-control select option {
+      background-color: var(--gris-900);
+      color: var(--gris-50);
     }
     .ranking-control select:focus {
       outline: none;
@@ -228,7 +233,7 @@
 <body>
   <div class="ranking-page">
     <header class="ranking-page-header">
-      <img src="../../../assets/logo-negro.webp" alt="KinesisLab">
+      <img src="../../../assets/logo-ludovita-icon.png" alt="Ludovita">
       <h1>Ranking del centro</h1>
       <button class="btn-secondary" onclick="window.location.href='dashboard.html'" aria-label="Volver">
         <span class="material-symbols-sharp">arrow_back</span>
@@ -277,7 +282,6 @@
       'd50': 'Decisión D50',
       'fluency': 'Fluencia Verbal',
       'clock': 'Reloj Auditivo',
-      'timers': 'Temporizador',
       'comba': 'Comba Reactiva',
       'boxing': 'Boxeo Reactivo'
     };

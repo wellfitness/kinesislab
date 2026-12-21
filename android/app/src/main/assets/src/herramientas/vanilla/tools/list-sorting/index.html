@@ -6,17 +6,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#00bec8">
-  <title>Listas de Objetos — KinesisLab</title>
-  <link rel="stylesheet" href="../../css/tool-base.css?v=2.0.12">
+  <title>&iquest;Iban en Orden? · Ludovita</title>
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.1.1">
   <style>
-    /* === LAYOUT === */
     #stimulusContainer.stimulus-area {
       display: flex;
       align-items: stretch;
       justify-content: stretch;
       padding: 0;
     }
-
     .ls-content {
       display: flex;
       flex-direction: column;
@@ -26,12 +24,11 @@
       min-height: 0;
       padding: var(--space-2);
     }
-
     .ls-instruction {
       flex-shrink: 0;
       padding: var(--space-1) 0;
+      text-align: center;
     }
-
     .ls-main {
       flex: 1;
       display: flex;
@@ -43,69 +40,93 @@
       gap: var(--space-3);
       position: relative;
     }
-
     #presentZone,
     #questionPhase,
     #feedbackPhase {
       width: 100%;
     }
-
-    /* === FASE PRESENTACIÓN: un ítem a la vez === */
     .present-zone {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       width: 100%;
+      gap: var(--space-2);
     }
     .present-item {
       font-family: var(--font-display);
-      font-size: clamp(3.5rem, 12vw, 7rem);
+      font-size: clamp(2.6rem, 10vw, 6.2rem);
       font-weight: bold;
       color: white;
-      text-shadow: 2px 4px 8px rgba(0,0,0,0.5);
-      letter-spacing: 2px;
+      text-shadow: 2px 4px 8px rgba(0,0,0,0.45);
+      letter-spacing: 1px;
       opacity: 0;
       transition: opacity 250ms ease;
       line-height: 1.1;
+      text-align: center;
+      padding: 0 var(--space-2);
     }
     .present-item.fade-in { opacity: 1; }
     .present-cat {
       font-family: var(--font-display);
       font-size: 1rem;
-      letter-spacing: 3px;
+      letter-spacing: 2px;
       text-transform: uppercase;
-      margin-top: var(--space-1);
-      opacity: 0.8;
+      color: var(--turquesa-300);
     }
     .present-counter {
-      font-size: 0.85rem;
-      color: var(--gris-400);
-      margin-top: var(--space-2);
+      font-size: 0.95rem;
+      color: var(--gris-300);
     }
-    .cat-animal { color: var(--turquesa-400); }
-    .cat-food { color: var(--tulip-tree-400); }
-
-    /* === FASE PREGUNTA: icono interrogación === */
+    .cat-animals { color: var(--turquesa-300); }
+    .cat-home { color: var(--tulip-tree-300); }
+    .cat-numbers { color: white; }
+    .manual-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: var(--space-1);
+    }
+    .manual-btn {
+      min-height: 56px;
+      padding: 0 24px;
+      border-radius: 14px;
+      border: 2px solid var(--turquesa-400);
+      background: rgba(6, 214, 224, 0.14);
+      color: var(--turquesa-100);
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .manual-btn:focus-visible {
+      outline: 3px solid var(--turquesa-400);
+      outline-offset: 2px;
+    }
+    @media (hover: hover) {
+      .manual-btn:hover {
+        background: rgba(6, 214, 224, 0.24);
+      }
+    }
     .question-prompt {
       display: flex;
       align-items: center;
       justify-content: center;
     }
     .question-icon {
-      font-size: clamp(4rem, 12vw, 8rem);
+      font-size: clamp(3.5rem, 11vw, 7rem);
       color: var(--tulip-tree-400);
-      text-shadow: 0 0 40px rgba(234, 179, 8, 0.3);
     }
-
-    /* === FASE FEEDBACK: orden correcto === */
     .correct-items {
       display: flex;
       gap: var(--space-2);
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
-      font-size: clamp(1.8rem, 5vw, 3rem);
+      font-size: clamp(1.4rem, 4.5vw, 2.6rem);
       text-align: center;
       max-width: 100%;
       padding: 0 var(--space-1);
@@ -113,17 +134,12 @@
     .correct-name {
       font-family: var(--font-display);
       font-weight: bold;
-      white-space: nowrap;
     }
-    .correct-name.cat-animal { color: var(--turquesa-400); }
-    .correct-name.cat-food { color: var(--tulip-tree-400); }
     .correct-arrow {
-      color: var(--gris-500);
-      font-size: 0.5em;
+      color: var(--gris-400);
+      font-size: 0.7em;
       flex-shrink: 0;
     }
-
-    /* === BOTONES VERDADERO / FALSO === */
     .answer-btns {
       display: flex;
       gap: 16px;
@@ -135,267 +151,218 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 16px 28px;
+      padding: 16px 24px;
       border-radius: 14px;
       border: 3px solid;
       background: var(--gris-800);
       font-family: var(--font-display);
       font-size: 1.2rem;
-      letter-spacing: 2px;
+      letter-spacing: 1px;
       cursor: pointer;
       flex: 1;
-      max-width: 220px;
-      min-height: 56px;
+      max-width: 240px;
+      min-height: 60px;
       justify-content: center;
-      transition: all 150ms;
-      -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
+      transition: transform 150ms, background 150ms, border-color 150ms;
     }
-    .answer-btn:active { transform: scale(0.95); }
+    .answer-btn:active { transform: scale(0.96); }
     .answer-btn:disabled { opacity: 0.3; cursor: default; transform: none; }
     .answer-btn:focus-visible {
       outline: 3px solid var(--turquesa-400);
       outline-offset: 2px;
     }
     .btn-true {
-      border-color: rgba(16, 185, 129, 0.5);
-      color: #10b981;
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #34d399;
     }
-@media (hover: hover) {
-  .btn-true:not(:disabled):hover {
-    background: rgba(16, 185, 129, 0.1);
-    border-color: #10b981;
-  }
-}
-
-    .btn-false {
-      border-color: rgba(225, 29, 72, 0.5);
-      color: var(--rosa-400);
-    }
-@media (hover: hover) {
-  .btn-false:not(:disabled):hover {
-    background: rgba(225, 29, 72, 0.1);
-    border-color: var(--rosa-400);
-  }
-}
-
-    /* === FEEDBACK ICON === */
-    .feedback-icon {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      font-size: 5rem;
-      z-index: 5;
-      pointer-events: none;
-      text-shadow: 0 0 40px currentColor;
-    }
-
-    /* === STATS BAR === */
-    .stats-bar {
-      display: flex;
-      gap: var(--space-3);
-      justify-content: center;
-      flex-wrap: wrap;
-      padding: var(--space-1) var(--space-2);
-      background: rgba(0,0,0,0.3);
-      border-radius: 8px;
-      margin-top: auto;
-      flex-shrink: 0;
-      width: 100%;
-    }
-    .stat-item { display: flex; flex-direction: column; align-items: center; min-width: 56px; }
-    .stat-value { font-size: 1.5rem; font-weight: bold; font-family: var(--font-display); }
-    .stat-label { font-size: 0.7rem; color: var(--gris-400); text-transform: uppercase; letter-spacing: 1px; }
-
-    /* === MOBILE (<480px) === */
-    @media (max-width: 480px) {
-      .correct-items { font-size: clamp(1.4rem, 6vw, 2.2rem); gap: var(--space-1); }
-      .answer-btn { padding: 14px 16px; font-size: 1rem; min-height: 52px; }
-      .answer-btns { gap: 12px; }
-      .feedback-icon { font-size: 4rem; }
-      .stat-value { font-size: 1.1rem; }
-      .ls-content { padding: var(--space-1); }
-      .present-item { font-size: clamp(3rem, 14vw, 5rem); }
-    }
-
-    /* === TABLET (768px+) === */
-    @media (min-width: 768px) {
-      .answer-btn {
-        max-width: 300px;
-        min-height: 72px;
-        padding: 20px 40px;
-        font-size: 1.6rem;
-        border-radius: 16px;
+    @media (hover: hover) {
+      .btn-true:not(:disabled):hover {
+        background: rgba(16, 185, 129, 0.14);
+        border-color: #10b981;
       }
-      .answer-btns { gap: 28px; }
-      .correct-items { font-size: clamp(3rem, 6vw, 4rem); }
-      .feedback-icon { font-size: 6rem; }
-      .present-item { font-size: clamp(6rem, 12vw, 9rem); }
-      .present-cat { font-size: 1.3rem; }
     }
-
-    /* === DESKTOP (1024px+) === */
-    @media (min-width: 1024px) {
-      .answer-btn { max-width: 260px; min-height: 72px; font-size: 1.6rem; }
-      .correct-items { font-size: clamp(3rem, 4vw, 4rem); }
+    .btn-false {
+      border-color: rgba(244, 114, 182, 0.55);
+      color: #f9a8d4;
     }
-
-    /* === LANDSCAPE COMPACTO === */
+    @media (hover: hover) {
+      .btn-false:not(:disabled):hover {
+        background: rgba(225, 29, 72, 0.14);
+        border-color: var(--rosa-400);
+      }
+    }
+    .feedback-icon {
+      font-size: 4rem;
+      pointer-events: none;
+    }
+    .toolbar-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--gris-700);
+      background: var(--gris-900);
+      color: var(--gris-200);
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .toolbar-check input {
+      width: 20px;
+      height: 20px;
+      font-size: 1rem;
+      accent-color: var(--turquesa-400);
+    }
+    @media (min-width: 768px) and (min-height: 600px) {
+      .answer-btn {
+        min-height: 72px;
+        max-width: 300px;
+        font-size: 1.4rem;
+      }
+      .manual-btn {
+        min-height: 64px;
+        padding: 0 32px;
+        font-size: 1.2rem;
+      }
+      .present-cat { font-size: 1.15rem; }
+      .present-counter { font-size: 1.05rem; }
+    }
     @media (orientation: landscape) and (max-height: 500px) {
       .ls-content { padding: 0 var(--space-2); }
-      .ls-instruction { padding: 2px 0; }
-      .ls-main { gap: var(--space-1); }
-      .correct-items { font-size: clamp(1.2rem, 4vw, 2rem); }
-      .answer-btn { min-height: 44px; padding: 8px 20px; font-size: 1rem; }
-      .answer-btns { gap: 12px; }
-      .feedback-icon { font-size: 2.5rem; }
-      .stats-bar { padding: 4px var(--space-1); margin-top: var(--space-1); }
-      .stat-value { font-size: 1rem; }
-      .present-item { font-size: clamp(2rem, 8vw, 3.5rem); }
+      .ls-instruction { padding: 2px 0; font-size: 0.9rem; margin: 0; }
+      .ls-main { gap: 6px; }
+      .present-zone { gap: 4px; }
+      .present-item { font-size: clamp(1.9rem, 7vw, 2.8rem); }
+      .question-icon { font-size: clamp(2.4rem, 11vh, 3.6rem); }
+      .feedback-icon { font-size: 2.6rem; }
+      .correct-items { font-size: clamp(1.1rem, 4.5vw, 1.8rem); }
+      .answer-btn { min-height: 44px; padding: 6px 16px; font-size: 1rem; }
+      .manual-controls { margin-top: 2px; gap: 8px; }
+      .manual-btn { min-height: 44px; padding: 0 16px; font-size: 1rem; }
     }
-</style>
+  </style>
 </head>
 <body>
-  <h1 class="sr-only">Listas de Objetos</h1>
+  <h1 class="sr-only">&iquest;Iban en Orden?</h1>
   <section class="view-execution">
     <header class="exec-header">
-      <img src="../../../../../assets/logo-negro.webp" alt="KinesisLab" class="exec-header-logo">
-      <h2 style="color: var(--turquesa-400); font-family: var(--font-display); font-size: 1.5rem;">Listas de Objetos</h2>
+      <img src="../../../../../assets/logo-ludovita-icon.png" alt="Ludovita" class="exec-header-logo">
+      <h2 style="color: var(--turquesa-400); font-family: var(--font-display); font-size: 1.5rem;">&iquest;Iban en Orden?</h2>
       <div class="exec-header-actions">
         <button class="btn-info" onclick="document.getElementById('infoModal').classList.add('active')" aria-label="Ayuda"><span class="material-symbols-sharp">help_outline</span></button>
         <button class="btn-secondary" onclick="window.location.href='../../dashboard.html'" aria-label="Volver"><span class="material-symbols-sharp">arrow_back</span></button>
       </div>
     </header>
     <div class="exec-toolbar">
-      <div class="control-group" data-prefix="Nivel">
+      <div class="control-group" data-session-hide data-prefix="Tema">
+        <select aria-label="Tema" id="topicSelect" class="speed-select" onchange="tool.changeTopic(this.value)">
+          <option value="animals" selected>Animales</option>
+          <option value="home">Cosas de casa</option>
+          <option value="numbers">N&uacute;meros sencillos</option>
+        </select>
+      </div>
+      <div class="control-group" data-session-hide data-prefix="Nivel">
         <select aria-label="Nivel" name="level" class="speed-select" onchange="tool.changeLevel(this.value)">
-          <option value="1" selected>1 Lista</option>
-          <option value="2">2 Listas</option>
-          <option value="3">Inverso</option>
+          <option value="easy" selected>3 de menor a mayor</option>
+          <option value="challenge">4 o mayor a menor</option>
         </select>
       </div>
-      <div class="control-group" data-prefix="&Iacute;tems">
-        <select aria-label="Ítems" name="count" class="speed-select" onchange="tool.changeCount(this.value)">
-          <option value="3" selected>3</option>
-          <option value="4">4</option>
-          <option value="5">5</option>
+      <div class="control-group" data-session-hide data-prefix="Ritmo">
+        <select aria-label="Ritmo" name="speed" class="speed-select" onchange="tool.changeSpeed(this.value)">
+          <option value="manual">Sin prisa</option>
+          <option value="3500" selected>Tranquilo (3,5 s)</option>
+          <option value="2500">C&oacute;modo (2,5 s)</option>
         </select>
       </div>
-      <div class="control-group" data-prefix="Tiempo">
-        <select aria-label="Tiempo" name="speed" class="speed-select" onchange="tool.changeSpeed(this.value)">
-          <option value="3000">3s</option>
-          <option value="2000" selected>2s</option>
-          <option value="1500">1.5s</option>
-        </select>
-      </div>
+      <label class="toolbar-check" data-session-hide>
+        <input type="checkbox" id="voiceToggle" onchange="tool.setVoiceEnabled(this.checked)">
+        <span>Voz</span>
+      </label>
       <button id="btnPlayPause" class="btn-primary" onclick="tool.togglePlay()">
         <span id="playIcon" class="material-symbols-sharp">play_arrow</span><span id="playText">INICIAR</span>
       </button>
-      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar sesión">
+      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar partida">
         <span class="material-symbols-sharp">stop</span><span>FINALIZAR</span>
       </button>
     </div>
+
     <div id="stimulusContainer" class="stimulus-area">
       <div class="ls-content">
-        <p id="instruction" class="stimulus-instruction ls-instruction">Memoriza los objetos</p>
+        <p id="instruction" class="stimulus-instruction ls-instruction">Recuerda los elementos y di si aparecieron en orden</p>
 
         <div class="ls-main">
-          <!-- Fase 1: Presentación uno a uno -->
           <div id="presentZone" class="present-zone">
             <div id="presentItem" class="present-item" style="display:none;"></div>
             <div id="presentCat" class="present-cat" style="display:none;"></div>
             <div id="presentCounter" class="present-counter" style="display:none;"></div>
-          </div>
-
-          <!-- Fase 2: Pregunta — solo icono ? -->
-          <div id="questionPhase" style="display:none;">
-            <div class="question-prompt">
-              <span class="material-symbols-sharp question-icon">help</span>
+            <div id="manualControls" class="manual-controls" style="display:none;">
+              <button type="button" id="btnReplayItems" class="manual-btn" onclick="tool.replayPresentation()">
+                <span class="material-symbols-sharp" aria-hidden="true">replay</span>Ver de nuevo
+              </button>
+              <button type="button" id="btnNextItem" class="manual-btn" onclick="tool.advanceManual()">
+                <span class="material-symbols-sharp" aria-hidden="true">arrow_forward</span>Siguiente
+              </button>
             </div>
           </div>
 
-          <!-- Fase 3: Feedback error — orden correcto -->
+          <div id="questionPhase" style="display:none;">
+            <div class="question-prompt">
+              <span class="material-symbols-sharp question-icon" aria-hidden="true">help</span>
+            </div>
+          </div>
+
           <div id="feedbackPhase" style="display:none;">
             <div id="correctItems" class="correct-items"></div>
           </div>
 
-          <span id="feedbackIcon" class="material-symbols-sharp feedback-icon" style="display:none;"></span>
+          <span id="feedbackIcon" class="material-symbols-sharp feedback-icon" style="display:none;" aria-hidden="true"></span>
 
           <div id="answerBtns" class="answer-btns" style="display:none">
-            <button id="btnTrue" class="answer-btn btn-true" onclick="tool.handleAnswer('true')" disabled>
-              <span class="material-symbols-sharp">check</span> VERDADERO
+            <button id="btnTrue" class="answer-btn btn-true" disabled>
+              <span class="material-symbols-sharp" aria-hidden="true">check</span> S&Iacute;
             </button>
-            <button id="btnFalse" class="answer-btn btn-false" onclick="tool.handleAnswer('false')" disabled>
-              <span class="material-symbols-sharp">close</span> FALSO
+            <button id="btnFalse" class="answer-btn btn-false" disabled>
+              <span class="material-symbols-sharp" aria-hidden="true">close</span> NO
             </button>
           </div>
-
-        </div>
-        <div class="stats-bar" aria-live="polite" role="status">
-          <div class="stat-item"><span id="statHits" class="stat-value" style="color: var(--turquesa-400);">0</span><span class="stat-label">Aciertos</span></div>
-          <div class="stat-item"><span id="statMisses" class="stat-value" style="color: var(--rosa-400);">0</span><span class="stat-label">Errores</span></div>
-          <div class="stat-item"><span id="statTotal" class="stat-value" style="color: white;">0</span><span class="stat-label">Rondas</span></div>
-          <div class="stat-item"><span id="statRT" class="stat-value" style="color: var(--tulip-tree-400);">--</span><span class="stat-label">TR medio</span></div>
         </div>
       </div>
+    </div>
+
+    <div class="stats-bar" aria-live="polite" role="status">
+      <div class="stat-item"><span id="statHits" class="stat-value" style="color: var(--turquesa-400);">0</span><span class="stat-label">Aciertos</span></div>
+      <div class="stat-item"><span id="statMisses" class="stat-value" style="color: var(--rosa-400);">0</span><span class="stat-label">Despistes</span></div>
+      <div class="stat-item"><span id="statTotal" class="stat-value" style="color: white;">0</span><span class="stat-label">Rondas</span></div>
     </div>
   </section>
 
   <div class="info-modal-overlay" id="infoModal" onclick="if(event.target===this)this.classList.remove('active')">
     <div class="info-modal">
       <div class="info-modal-header">
-        <h3>Listas de Objetos</h3>
+        <h3>&iquest;Iban en Orden?</h3>
         <button class="info-modal-close" onclick="document.getElementById('infoModal').classList.remove('active')" aria-label="Cerrar"><span class="material-symbols-sharp">close</span></button>
       </div>
       <div class="info-modal-body">
         <div class="info-section">
-          <h4><span class="material-symbols-sharp">info</span> Qu&eacute; es</h4>
-          <p>Un ejercicio de <strong>memoria de trabajo</strong>. Van apareciendo objetos (animales o alimentos) uno a uno. Cuando desaparecen, tienes que recordar si estaban ordenados por tama&ntilde;o.</p>
+          <h4><span class="material-symbols-sharp">info</span> En qu&eacute; consiste</h4>
+          <p>Van saliendo uno a uno animales, objetos de casa o n&uacute;meros sencillos. Cuando terminan, solo tienes que responder si aparecieron en orden o no.</p>
         </div>
         <div class="info-section">
-          <h4><span class="material-symbols-sharp">tune</span> Niveles</h4>
+          <h4><span class="material-symbols-sharp">tune</span> Temas y niveles</h4>
           <ul>
-            <li><strong>1 Lista:</strong> objetos de una sola categor&iacute;a. &iquest;Iban de menor a mayor tama&ntilde;o?</li>
-            <li><strong>2 Listas:</strong> objetos mezclados de dos categor&iacute;as. &iquest;Iban primero los alimentos y luego los animales, ambos de menor a mayor?</li>
-            <li><strong>Inverso:</strong> como 2 Listas, pero el orden va de mayor a menor. El m&aacute;s dif&iacute;cil.</li>
+            <li><strong>Animales.</strong> De hormiga hasta elefante, sin tama&ntilde;os dudosos.</li>
+            <li><strong>Cosas de casa.</strong> Objetos cotidianos ordenados claramente de peque&ntilde;o a grande.</li>
+            <li><strong>N&uacute;meros sencillos.</strong> Series breves de n&uacute;meros del 1 al 99 para recordar y comparar.</li>
+            <li><strong>3 de menor a mayor</strong> o <strong>4 o mayor a menor</strong> para a&ntilde;adir un poco de chispa.</li>
           </ul>
         </div>
         <div class="info-section">
-          <h4><span class="material-symbols-sharp">play_circle</span> C&oacute;mo funciona</h4>
-          <ol>
-            <li>Elige nivel, cantidad de objetos (3-5) y cadencia.</li>
-            <li>Pulsa <strong>INICIAR</strong>. Los objetos aparecen uno a uno &mdash; mem&oacute;rizalos.</li>
-            <li>Desaparecen. &iquest;Estaban en el orden correcto?</li>
-            <li>Pulsa <strong>VERDADERO</strong> o <strong>FALSO</strong>.</li>
-          </ol>
-        </div>
-        <div class="info-section">
-          <h4><span class="material-symbols-sharp">lightbulb</span> Consejos</h4>
+          <h4><span class="material-symbols-sharp">lightbulb</span> Ideas para disfrutarlo</h4>
           <ul>
-            <li>Empieza con 1 Lista y 3 objetos para coger el ritmo.</li>
-            <li>2 Listas es mucho m&aacute;s dif&iacute;cil &mdash; tienes que clasificar y ordenar a la vez.</li>
-            <li>Combina con marcha, equilibrio o sentadillas durante la memorizaci&oacute;n.</li>
-            <li>Mira tu tiempo de reacci&oacute;n medio para ver si mejoras.</li>
-          </ul>
-        </div>
-        <div class="info-section">
-          <h4><span class="material-symbols-sharp">fitness_center</span> Cu&aacute;ndo aplicar</h4>
-          <ul>
-            <li>Para entrenar memoria de trabajo y capacidad de ordenaci&oacute;n mental.</li>
-            <li>Como doble tarea: memoriza mientras haces ejercicio aer&oacute;bico.</li>
-            <li>Para mantener la memoria activa (especialmente en adultos mayores).</li>
-            <li>En rehabilitaci&oacute;n cognitiva: retenci&oacute;n y categorizaci&oacute;n.</li>
-          </ul>
-        </div>
-        <div class="info-section">
-          <h4><span class="material-symbols-sharp">sports_gymnastics</span> Ejemplos en sala</h4>
-          <ul>
-            <li><strong>Marcha lenta + clasificar:</strong> marcha a ritmo c&oacute;modo. Mira la lista, clasifica mentalmente, responde. Doble tarea ligera ideal para mayores.</li>
-            <li><strong>Equilibrio bipodal con base reducida:</strong> de pie con pies juntos o tand&eacute;m. Mira y responde. Reta el equilibrio mientras categorizas.</li>
-            <li><strong>Pesa rusa en una mano:</strong> caminata cargando una pesa rusa unilateral. La carga as&iacute;mietrica + la categorizaci&oacute;n mental crean exigencia integral.</li>
-            <li><strong>Sentadilla baja con apoyo:</strong> aguanta agachado con la espalda en la pared. Mira la lista, responde. Resistencia muscular + WM categorial.</li>
-            <li><strong>Vuelta a la calma:</strong> sentado en colchoneta, respiraci&oacute;n profunda + lista de objetos. Acabar la sesi&oacute;n bajando activaci&oacute;n con tarea cognitiva ligera.</li>
+            <li>Activa <strong>Voz</strong> si prefieres escuchar cada palabra mientras miras o conversas.</li>
+            <li>Elige <strong>Sin prisa</strong> para pasar cada elemento con el bot&oacute;n <strong>Siguiente</strong> y usar <strong>Ver de nuevo</strong> cuando haga falta.</li>
+            <li>En compa&ntilde;&iacute;a, votad entre todos antes de pulsar <strong>S&iacute;</strong> o <strong>No</strong>.</li>
           </ul>
         </div>
       </div>
@@ -403,8 +370,12 @@
   </div>
 
   <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
+  <script src="../../../../../assets/js/tts-bridge.js?v=2.1.0"></script>
   <script src="../../../../../assets/js/session-stats.js?v=2.0.10"></script>
-  <script src="../../../../../assets/js/session-stats-ui.js?v=2.0.12"></script>
-  <script src="list-sorting.js?v=2.0.7"></script>
+  <script src="../../../../../assets/js/session-stats-ui.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/tap.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/tool-config.js?v=2.1.0"></script>
+  <script src="list-sorting.js?v=2.1.0"></script>
 </body>
 </html>
