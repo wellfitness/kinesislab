@@ -7,7 +7,6 @@ import { test, expect } from '@playwright/test';
  */
 const HERRAMIENTAS = [
   { id: 'colores', accion: 'coloresAction', leyenda: 'coloresLegend', asociaciones: 4 },
-  { id: 'reactive', accion: 'reactiveAction', leyenda: 'reactiveLegend', asociaciones: 4 },
   { id: 'sonidos', accion: 'sonidosAction', leyenda: 'sonidosLegend', asociaciones: 3 }
 ];
 

@@ -2,10 +2,9 @@ import { test, expect } from '@playwright/test';
 import { spawn } from 'node:child_process';
 
 const TOOLS = [
-  'arrows', 'boxing', 'clock', 'colores', 'comba', 'd50',
-  'flechas', 'fluency', 'go-nogo', 'list-sorting', 'matrix',
-  'memoria', 'nback', 'reactive', 'search', 'simon', 'sonidos',
-  'sort', 'timers', 'trace', 'tracking'
+  'boxing', 'colores', 'comba', 'd50', 'flechas', 'fluency', 'go-nogo',
+  'list-sorting', 'maleta', 'matrix', 'memoria', 'mimica', 'ojo-lince',
+  'ritmo-dos', 'search', 'semaforo-mesa', 'simon', 'sonidos', 'trace'
 ];
 
 const PAGES = [
@@ -137,7 +136,7 @@ test('sin conexión, una herramienta que no se ha abierto carga sus estilos y su
         if (!nombres.length) return false;
         const claves = await (await caches.open(nombres[0])).keys();
         return claves.some(r => r.url.includes('tool-base.css')) &&
-               claves.some(r => r.url.includes('logo-negro.webp'));
+               claves.some(r => r.url.includes('logo-ludovita-icon.png'));
       });
       if (!precacheCompleta) await new Promise(r => setTimeout(r, 200));
     }

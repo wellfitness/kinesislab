@@ -43,28 +43,6 @@ test('go-nogo: recuerda modo, nivel y tiempo al recargar', async ({ page }) => {
   expect(estado.tiempo).toBe(1200);
 });
 
-test('clock: recuerda la variante y el tiempo al recargar', async ({ page }) => {
-  await prepare(page);
-  await page.goto('/src/herramientas/vanilla/tools/clock/index.html');
-
-  await page.selectOption('select[name="variant"]', 'tb-24h');
-  await page.selectOption('select[name="speed"]', '3000');
-
-  await page.reload();
-
-  await expect(page.locator('select[name="variant"]')).toHaveValue('tb-24h');
-  await expect(page.locator('select[name="speed"]')).toHaveValue('3000');
-
-  const estado = await page.evaluate(() => ({
-    modo: tool.mode,
-    formato: tool.format,
-    tiempo: tool.currentSpeed
-  }));
-  expect(estado.modo).toBe('tb');
-  expect(estado.formato).toBe('24h');
-  expect(estado.tiempo).toBe(3000);
-});
-
 test('boxing: recuerda los golpes y los defensivos al recargar', async ({ page }) => {
   await prepare(page);
   await page.goto('/src/herramientas/vanilla/tools/boxing/index.html');
@@ -86,38 +64,6 @@ test('boxing: recuerda los golpes y los defensivos al recargar', async ({ page }
   expect(estado.defensivos).toBe(true);
 });
 
-test('timers: recuerda la duración y las rondas de los temporizadores al recargar', async ({ page }) => {
-  await prepare(page);
-  await page.goto('/src/herramientas/vanilla/tools/timers/index.html');
-
-  await cambiarCampo(page, '#cfgEmomInterval', '90');
-  await cambiarCampo(page, '#cfgEmomRounds', '6');
-  await cambiarCampo(page, '#cfgIntWork', '40');
-  await cambiarCampo(page, '#cfgAmrapMin', '20');
-
-  await page.reload();
-
-  await expect(page.locator('#cfgEmomInterval')).toHaveValue('90');
-  await expect(page.locator('#cfgEmomRounds')).toHaveValue('6');
-  await expect(page.locator('#cfgIntWork')).toHaveValue('40');
-  await expect(page.locator('#cfgAmrapMin')).toHaveValue('20');
-
-  // La configuración recuperada es la que usa la herramienta al arrancar.
-  const config = await page.evaluate(() => {
-    tool.syncConfig();
-    return {
-      emomInterval: tool.config.emomInterval,
-      emomRounds: tool.config.emomRounds,
-      intervalWork: tool.config.intervalWork,
-      amrapMinutes: tool.config.amrapMinutes
-    };
-  });
-  expect(config.emomInterval).toBe(90);
-  expect(config.emomRounds).toBe(6);
-  expect(config.intervalWork).toBe(40);
-  expect(config.amrapMinutes).toBe(20);
-});
-
 test('go-nogo: un valor guardado que ya no existe usa el valor por defecto', async ({ page }) => {
   await prepare(page);
   await page.goto('/src/herramientas/vanilla/tools/go-nogo/index.html');
@@ -135,9 +81,9 @@ test('go-nogo: un valor guardado que ya no existe usa el valor por defecto', asy
 });
 
 const HERRAMIENTAS = [
-  'arrows', 'boxing', 'clock', 'colores', 'comba', 'd50', 'flechas', 'fluency',
-  'go-nogo', 'list-sorting', 'matrix', 'memoria', 'nback', 'reactive', 'search',
-  'simon', 'sonidos', 'sort', 'timers', 'trace', 'tracking'
+  'boxing', 'colores', 'comba', 'd50', 'flechas', 'fluency', 'go-nogo',
+  'list-sorting', 'maleta', 'matrix', 'memoria', 'mimica', 'ojo-lince',
+  'ritmo-dos', 'search', 'semaforo-mesa', 'simon', 'sonidos', 'trace'
 ];
 
 function valoresDeConfiguracion(page) {

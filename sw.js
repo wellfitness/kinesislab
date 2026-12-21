@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kinesislab-cache-v19';
+const CACHE_NAME = 'ludovita-cache-v9';
 
 const PRECACHE_URLS = [
   './',
@@ -14,17 +14,13 @@ const PRECACHE_URLS = [
   './assets/js/tap.js',
   './assets/js/tool-config.js',
   './assets/css/design-tokens.css',
-  './assets/logo-negro.webp',
+  './assets/logo-ludovita-icon.png',
   './src/herramientas/vanilla/dashboard.html',
   './src/herramientas/vanilla/css/dashboard.css',
   './src/herramientas/vanilla/css/tool-base.css',
-  // Herramientas
-  './src/herramientas/vanilla/tools/arrows/index.html',
-  './src/herramientas/vanilla/tools/arrows/arrows.js',
+  // Herramientas (19 juegos activos)
   './src/herramientas/vanilla/tools/boxing/index.html',
   './src/herramientas/vanilla/tools/boxing/boxing.js',
-  './src/herramientas/vanilla/tools/clock/index.html',
-  './src/herramientas/vanilla/tools/clock/clock.js',
   './src/herramientas/vanilla/tools/colores/index.html',
   './src/herramientas/vanilla/tools/colores/colores.js',
   './src/herramientas/vanilla/tools/comba/index.html',
@@ -37,30 +33,30 @@ const PRECACHE_URLS = [
   './src/herramientas/vanilla/tools/fluency/fluency.js',
   './src/herramientas/vanilla/tools/go-nogo/index.html',
   './src/herramientas/vanilla/tools/go-nogo/go-nogo.js',
+  './src/herramientas/vanilla/tools/list-sorting/index.html',
+  './src/herramientas/vanilla/tools/list-sorting/list-sorting.js',
+  './src/herramientas/vanilla/tools/maleta/index.html',
+  './src/herramientas/vanilla/tools/maleta/maleta.js',
   './src/herramientas/vanilla/tools/matrix/index.html',
   './src/herramientas/vanilla/tools/matrix/matrix.js',
   './src/herramientas/vanilla/tools/memoria/index.html',
   './src/herramientas/vanilla/tools/memoria/memoria.js',
-  './src/herramientas/vanilla/tools/nback/index.html',
-  './src/herramientas/vanilla/tools/nback/nback.js',
-  './src/herramientas/vanilla/tools/reactive/index.html',
-  './src/herramientas/vanilla/tools/reactive/reactive.js',
+  './src/herramientas/vanilla/tools/mimica/index.html',
+  './src/herramientas/vanilla/tools/mimica/mimica.js',
+  './src/herramientas/vanilla/tools/ojo-lince/index.html',
+  './src/herramientas/vanilla/tools/ojo-lince/ojo-lince.js',
+  './src/herramientas/vanilla/tools/ritmo-dos/index.html',
+  './src/herramientas/vanilla/tools/ritmo-dos/ritmo-dos.js',
   './src/herramientas/vanilla/tools/search/index.html',
   './src/herramientas/vanilla/tools/search/search.js',
+  './src/herramientas/vanilla/tools/semaforo-mesa/index.html',
+  './src/herramientas/vanilla/tools/semaforo-mesa/semaforo-mesa.js',
   './src/herramientas/vanilla/tools/simon/index.html',
   './src/herramientas/vanilla/tools/simon/simon.js',
   './src/herramientas/vanilla/tools/sonidos/index.html',
   './src/herramientas/vanilla/tools/sonidos/sonidos.js',
-  './src/herramientas/vanilla/tools/sort/index.html',
-  './src/herramientas/vanilla/tools/sort/sort.js',
-  './src/herramientas/vanilla/tools/list-sorting/index.html',
-  './src/herramientas/vanilla/tools/list-sorting/list-sorting.js',
-  './src/herramientas/vanilla/tools/timers/index.html',
-  './src/herramientas/vanilla/tools/timers/timers.js',
   './src/herramientas/vanilla/tools/trace/index.html',
-  './src/herramientas/vanilla/tools/trace/trace.js',
-  './src/herramientas/vanilla/tools/tracking/index.html',
-  './src/herramientas/vanilla/tools/tracking/tracking.js'
+  './src/herramientas/vanilla/tools/trace/trace.js'
 ];
 
 self.addEventListener('install', event => {

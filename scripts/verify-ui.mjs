@@ -49,9 +49,9 @@ function blend(fg, bg) {
   return fg.rgb.map((v, i) => v * fg.a + bg[i] * (1 - fg.a));
 }
 
-const TOOLS = ['arrows', 'boxing', 'clock', 'colores', 'comba', 'd50', 'flechas', 'fluency',
-  'go-nogo', 'list-sorting', 'matrix', 'memoria', 'nback', 'reactive', 'search', 'simon',
-  'sonidos', 'sort', 'timers', 'trace', 'tracking'];
+const TOOLS = ['boxing', 'colores', 'comba', 'd50', 'flechas', 'fluency', 'go-nogo',
+  'list-sorting', 'maleta', 'matrix', 'memoria', 'mimica', 'ojo-lince', 'ritmo-dos',
+  'search', 'semaforo-mesa', 'simon', 'sonidos', 'trace'];
 
 // Las 25 pantallas de la auditoría, más legal y privacy, que verify-ui ya
 // revisaba antes.
@@ -449,9 +449,7 @@ async function main() {
     const browser2 = await chromium.launch();
     const TOUCH_PAGES = ['/legal.html', '/privacy.html', '/index.html',
       '/src/herramientas/vanilla/dashboard.html',
-      '/src/herramientas/vanilla/tools/boxing/index.html',
-      '/src/herramientas/vanilla/tools/matrix/index.html',
-      '/src/herramientas/vanilla/tools/timers/index.html'];
+      ...TOOLS.map(t => `/src/herramientas/vanilla/tools/${t}/index.html`)];
 
     console.log('=== HOVER EN CONTEXTO TÁCTIL (hover: none) ===\n');
     for (const url of TOUCH_PAGES) {

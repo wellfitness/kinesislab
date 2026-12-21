@@ -134,9 +134,9 @@ test.describe('Pausa al salir de la app', () => {
     expect(final.ensayo).toBe(antes.ensayo);
   });
 
-  test('sort: al ocultar la app la sesión queda en pausa', async ({ page }) => {
+  test('list-sorting: al ocultar la app la sesión queda en pausa', async ({ page }) => {
     await prepare(page);
-    await page.goto('/src/herramientas/vanilla/tools/sort/index.html');
+    await page.goto('/src/herramientas/vanilla/tools/list-sorting/index.html');
     await page.click('#btnPlayPause');
     await page.waitForTimeout(300);
 
@@ -176,12 +176,12 @@ test.describe('Pausa al salir de la app', () => {
   });
 });
 
-// Todas las herramientas que ya tienen pausa: las 17 con togglePlay() más
-// timers, que tiene togglePause(). Comba, boxing y memoria no cambian.
+// Todas las herramientas con pausa automática y togglePlay(). Comba, boxing y
+// memoria no usan pausa automática por visibilidad.
 const HERRAMIENTAS_CON_PAUSA = [
-  'arrows', 'clock', 'colores', 'd50', 'flechas', 'fluency', 'go-nogo',
-  'list-sorting', 'matrix', 'nback', 'reactive', 'search', 'simon', 'sonidos',
-  'sort', 'trace', 'tracking'
+  'colores', 'd50', 'flechas', 'fluency', 'go-nogo', 'list-sorting',
+  'maleta', 'matrix', 'mimica', 'ojo-lince', 'ritmo-dos', 'search',
+  'semaforo-mesa', 'simon', 'sonidos', 'trace'
 ];
 
 const CONTADORES = ['hits', 'misses', 'rounds', 'totalTrials', 'falseAlarms', 'trialStart', 'roundStart'];
@@ -221,83 +221,3 @@ for (const herramienta of HERRAMIENTAS_CON_PAUSA) {
     expect(await contadores(page)).toEqual(antes);
   });
 }
-
-test('timers: al ocultar la app el temporizador queda en pausa', async ({ page }) => {
-  await prepare(page);
-  await page.goto('/src/herramientas/vanilla/tools/timers/index.html');
-
-  await page.evaluate(() => {
-    tool.selectTimer('EMOM');
-    tool.startTimer('EMOM');
-  });
-  await page.waitForFunction(() => typeof KinesisSession !== 'undefined' && KinesisSession.get() === 'running');
-
-  const antes = await page.evaluate(() => tool.timeLeft);
-
-  await page.evaluate(() => {
-    Object.defineProperty(document, 'hidden', { value: true, configurable: true });
-    document.dispatchEvent(new Event('visibilitychange'));
-  });
-
-  const despues = await page.evaluate(() => ({
-    estado: KinesisSession.get(),
-    enPausa: tool.isPaused,
-    restante: tool.timeLeft
-  }));
-
-  expect(despues.estado).toBe('paused');
-  expect(despues.enPausa).toBe(true);
-  expect(despues.restante).toBe(antes);
-
-  // El reloj no avanza mientras está en pausa.
-  await page.waitForTimeout(2000);
-  const final = await page.evaluate(() => tool.timeLeft);
-  expect(final).toBe(antes);
-});
-
-test('timers: si la app se oculta durante la preparación se puede reanudar', async ({ page }) => {
-  await prepare(page);
-  await page.goto('/src/herramientas/vanilla/tools/timers/index.html');
-
-  await page.evaluate(() => {
-    // Preparación larga para que la cuenta atrás se vea mover sin que la
-    // fase de preparación termine durante la prueba.
-    document.getElementById('cfgPrep').value = '20';
-    tool.selectTimer('EMOM');
-    tool.startTimer('EMOM');
-  });
-  await page.waitForFunction(() => typeof tool !== 'undefined' && tool.phase === 'prep');
-
-  await page.evaluate(() => {
-    Object.defineProperty(document, 'hidden', { value: true, configurable: true });
-    document.dispatchEvent(new Event('visibilitychange'));
-  });
-
-  const pausado = await page.evaluate(() => ({
-    enPausa: tool.isPaused,
-    sesion: KinesisSession.get(),
-    visible: document.getElementById('btnPause').style.display !== 'none',
-    texto: document.getElementById('btnPause').textContent.trim()
-  }));
-
-  expect(pausado.enPausa).toBe(true);
-  expect(pausado.sesion).toBe('paused');
-  // Sin botón visible el temporizador quedaría congelado sin salida.
-  expect(pausado.visible).toBe(true);
-  expect(pausado.texto).toContain('Reanudar');
-
-  await page.click('#btnPause');
-
-  const reanudado = await page.evaluate(() => ({
-    enPausa: tool.isPaused,
-    sesion: KinesisSession.get()
-  }));
-  expect(reanudado.enPausa).toBe(false);
-  expect(reanudado.sesion).toBe('running');
-
-  // Y el reloj sigue corriendo, sin contar el tiempo en pausa.
-  const elapsedAntes = await page.evaluate(() => tool.getPhaseElapsedMs());
-  await page.waitForTimeout(1200);
-  const elapsedDespues = await page.evaluate(() => tool.getPhaseElapsedMs());
-  expect(elapsedDespues).toBeGreaterThan(elapsedAntes);
-});
