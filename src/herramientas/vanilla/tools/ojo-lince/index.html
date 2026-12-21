@@ -23,7 +23,7 @@
     .lince-boards {
       flex: 1;
       width: 100%;
-      max-width: 960px;
+      max-width: 1180px;
       display: grid;
       grid-template-columns: 1fr;
       gap: 12px;
@@ -31,12 +31,6 @@
       justify-items: center;
       padding: 4px;
       min-height: 0;
-    }
-    @media (min-width: 768px) {
-      .lince-boards {
-        grid-template-columns: 1fr 1fr;
-        gap: 20px;
-      }
     }
     .lince-card {
       width: 100%;
@@ -68,7 +62,7 @@
       grid-template-columns: repeat(5, minmax(0, 1fr));
     }
     .lince-item-btn {
-      min-height: 52px;
+      min-height: 56px;
       min-width: 44px;
       border-radius: 12px;
       border: 2px solid var(--gris-700);
@@ -82,7 +76,7 @@
       transition: transform 120ms, border-color 120ms, background 120ms;
     }
     .lince-item-btn .material-symbols-sharp {
-      font-size: clamp(1.6rem, 5.5vw, 2.35rem);
+      font-size: clamp(1.75rem, 6vw, 2.5rem);
     }
     .lince-item-btn:focus-visible {
       outline: 3px solid var(--turquesa-400);
@@ -93,6 +87,37 @@
         border-color: var(--turquesa-400);
         background: var(--gris-700);
       }
+    }
+    @media (min-width: 768px) {
+      .lince-boards {
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+      .lince-card {
+        max-width: 560px;
+        padding: 20px;
+        gap: 14px;
+      }
+      .lince-card-label { font-size: 1.1rem; }
+      .lince-grid { gap: 10px; }
+      .lince-item-btn { min-height: 76px; border-radius: 16px; }
+      .lince-item-btn .material-symbols-sharp { font-size: clamp(2.2rem, 4.2vw, 3.3rem); }
+    }
+    @media (min-width: 768px) and (orientation: portrait) {
+      .lince-boards { grid-template-columns: 1fr; gap: 20px; }
+      .lince-card { max-width: 680px; }
+      .lince-item-btn { min-height: 82px; }
+    }
+    @media (orientation: landscape) and (max-height: 500px) {
+      .lince-status { font-size: 0.88rem; min-height: 1.1rem; }
+      .duel-bar { gap: 4px; }
+      .duel-claim-btn { min-height: 44px; padding: 0 10px; font-size: 0.82rem; }
+      .lince-boards { grid-template-columns: 1fr 1fr; gap: 8px; padding: 2px; }
+      .lince-card { max-width: none; padding: 6px; gap: 4px; border-radius: 14px; }
+      .lince-card-label { font-size: 0.72rem; }
+      .lince-grid { gap: 4px; }
+      .lince-item-btn { min-height: 44px; padding: 2px; border-radius: 8px; }
+      .lince-item-btn .material-symbols-sharp { font-size: 1.45rem; }
     }
     .lince-item-btn.is-match {
       border-color: #34d399;

@@ -118,6 +118,21 @@
       font-size: 1rem;
       accent-color: var(--turquesa-400);
     }
+    @media (min-width: 768px) {
+      .semaforo-banner { font-size: 1.6rem; }
+      .semaforo-tap { font-size: 1.55rem; }
+    }
+    @media (orientation: landscape) and (max-height: 500px) {
+      .semaforo-banner { font-size: 0.88rem; min-height: 1.1rem; padding: 0 6px; }
+      .semaforo-grid { gap: 6px; padding: 2px; }
+      .semaforo-grid--4 { grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr; }
+      .semaforo-grid--3 { grid-template-columns: repeat(3, 1fr); }
+      .semaforo-grid--3 .semaforo-zone:last-child { grid-column: auto; }
+      .semaforo-zone { min-height: 0; padding: 6px; gap: 4px; border-radius: 14px; }
+      .semaforo-tap { min-height: 48px; font-size: 0.9rem; gap: 4px; }
+      .semaforo-tap .material-symbols-sharp { font-size: 1.85rem; }
+      .semaforo-time-btn { min-height: 44px; font-size: 0.78rem; padding: 0 10px; }
+    }
   </style>
 </head>
 <body>
