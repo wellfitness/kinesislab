@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#00bec8">
+  <link rel="manifest" href="../../../../../manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../../assets/favicon-32x32.png?v=5">
+  <link rel="apple-touch-icon" href="../../../../../assets/apple-touch-icon.png?v=5">
+  <title>La Maleta del Grupo · Ludovita</title>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Righteous&family=ABeeZee&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.1.0">
+  <style>
+    .maleta-stage {
+      flex: 1;
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: var(--space-2);
+    }
+    .turn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(6, 214, 224, 0.14);
+      border: 2px solid var(--turquesa-400);
+      color: var(--turquesa-100);
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+    }
+    .scenario-card {
+      width: 100%;
+      border-radius: 20px;
+      border: 2px solid var(--gris-600);
+      background: var(--gris-800);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+    .scenario-icon {
+      font-size: 3rem;
+      color: var(--tulip-tree-400);
+    }
+    .scenario-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.4rem, 5vw, 2.2rem);
+      color: white;
+    }
+    .scenario-phrase {
+      font-size: 1.05rem;
+      color: var(--gris-200);
+    }
+    .hint-box {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 2px solid var(--tulip-tree-400);
+      background: rgba(234, 179, 8, 0.12);
+      color: var(--tulip-tree-200);
+      font-size: 1.05rem;
+      text-align: center;
+    }
+    .chain-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+    }
+    .chain-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--gris-700);
+      color: var(--gris-100);
+      font-size: 0.9rem;
+    }
+    .maleta-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+    .maleta-btn {
+      min-height: 56px;
+      padding: 0 20px;
+      border-radius: 14px;
+      border: 2px solid var(--gris-600);
+      background: var(--gris-800);
+      color: white;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      flex: 1 1 170px;
+    }
+    .maleta-btn--primary {
+      border-color: var(--turquesa-400);
+      background: var(--turquesa-600);
+      color: var(--gris-900);
+    }
+    .maleta-btn:focus-visible {
+      outline: 3px solid white;
+      outline-offset: 2px;
+    }
+    @media (hover: hover) {
+      .maleta-btn:hover { filter: brightness(1.08); }
+    }
+    .toolbar-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--gris-700);
+      background: var(--gris-900);
+      color: var(--gris-200);
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .toolbar-check input {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--turquesa-400);
+    }
+  </style>
+</head>
+<body>
+  <h1 class="sr-only">La Maleta del Grupo</h1>
+  <section class="view-execution">
+    <header class="exec-header">
+      <img src="../../../../../assets/logo-ludovita-icon.png" alt="Ludovita" class="exec-header-logo">
+      <h2 style="color: var(--turquesa-400); font-family: var(--font-display); font-size: 1.5rem;">La Maleta del Grupo</h2>
+      <div class="exec-header-actions">
+        <button class="btn-info" onclick="document.getElementById('infoModal').classList.add('active')" aria-label="Ayuda"><span class="material-symbols-sharp">help_outline</span></button>
+        <button class="btn-secondary" onclick="window.location.href='../../dashboard.html'" aria-label="Volver"><span class="material-symbols-sharp">arrow_back</span></button>
+      </div>
+    </header>
+    <div class="exec-toolbar">
+      <div class="control-group" data-session-hide data-prefix="Personas">
+        <select aria-label="Participantes" id="playersSelect" class="speed-select" onchange="tool.changePlayers(this.value)">
+          <option value="2">2 personas</option>
+          <option value="3">3 personas</option>
+          <option value="4" selected>4 personas</option>
+          <option value="group">Grupo</option>
+        </select>
+      </div>
+      <label class="toolbar-check" data-session-hide>
+        <input type="checkbox" id="voiceToggle" checked onchange="tool.setVoiceEnabled(this.checked)">
+        <span>Voz</span>
+      </label>
+      <button id="btnPlayPause" class="btn-primary" onclick="tool.togglePlay()">
+        <span id="playIcon" class="material-symbols-sharp">play_arrow</span><span id="playText">INICIAR</span>
+      </button>
+      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar partida">
+        <span class="material-symbols-sharp">stop</span><span>FINALIZAR</span>
+      </button>
+    </div>
+
+    <div id="stimulusContainer" class="stimulus-area" style="flex-direction: column;">
+      <div class="maleta-stage">
+        <div id="turnPill" class="turn-pill">
+          <span class="material-symbols-sharp" aria-hidden="true">luggage</span>
+          <span id="turnLabel">Turno de Jugador 1</span>
+        </div>
+
+        <div class="scenario-card">
+          <span id="scenarioIcon" class="material-symbols-sharp scenario-icon" aria-hidden="true">beach_access</span>
+          <div id="scenarioTitle" class="scenario-title">Maleta de playa</div>
+          <p id="scenarioPhrase" class="scenario-phrase">Repite en voz alta lo anterior y a&ntilde;ade una cosa nueva sin miedo a pedir pista.</p>
+        </div>
+
+        <div id="hintBox" class="hint-box" style="display: none;"></div>
+        <div id="chainList" class="chain-list" aria-label="Objetos ya añadidos"></div>
+
+        <div class="maleta-actions">
+          <button type="button" id="btnAddNext" class="maleta-btn maleta-btn--primary" onclick="tool.nextTurn()">
+            <span class="material-symbols-sharp" aria-hidden="true">add_circle</span><span>&iexcl;A&ntilde;adido! Siguiente turno</span>
+          </button>
+          <button type="button" id="btnHint" class="maleta-btn" onclick="tool.showHint()">
+            <span class="material-symbols-sharp" aria-hidden="true">lightbulb</span><span>Pista del grupo</span>
+          </button>
+          <button type="button" id="btnNewScenario" class="maleta-btn" onclick="tool.newScenario()">
+            <span class="material-symbols-sharp" aria-hidden="true">shuffle</span><span>Nuevo escenario</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-bar" aria-live="polite" role="status">
+      <div class="stat-item"><span id="statItems" class="stat-value" style="color: var(--turquesa-400);">0</span><span class="stat-label">Cosas en la lista</span></div>
+      <div class="stat-item"><span id="statScenarios" class="stat-value" style="color: white;">1</span><span class="stat-label">Escenario</span></div>
+    </div>
+  </section>
+
+  <div class="info-modal-overlay" id="infoModal" onclick="if(event.target===this)this.classList.remove('active')">
+    <div class="info-modal">
+      <div class="info-modal-header">
+        <h3>La Maleta del Grupo</h3>
+        <button class="info-modal-close" onclick="document.getElementById('infoModal').classList.remove('active')" aria-label="Cerrar"><span class="material-symbols-sharp">close</span></button>
+      </div>
+      <div class="info-modal-body">
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp">info</span> En qu&eacute; consiste</h4>
+          <p>El cl&aacute;sico juego de ir recordando y a&ntilde;adiendo objetos en cadena, con 12 escenarios cotidianos y pistas del grupo cuando alguien se queda en blanco.</p>
+        </div>
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp">play_circle</span> C&oacute;mo se juega</h4>
+          <p>En cada turno repet&iacute;s en voz alta lo que ya iba dentro y a&ntilde;ad&iacute;s una cosa nueva. Nadie queda eliminado y siempre pod&eacute;is pulsar <strong>Pista del grupo</strong> para echar una mano o hacer m&iacute;mica.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
+  <script src="../../../../../assets/js/tts-bridge.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/session-stats.js?v=2.0.10"></script>
+  <script src="../../../../../assets/js/session-stats-ui.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/tool-config.js?v=2.1.0"></script>
+  <script src="maleta.js?v=2.1.0"></script>
+</body>
+</html>
