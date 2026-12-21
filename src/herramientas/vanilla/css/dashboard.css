@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   /* Paleta Principal */
   --turquesa-50: #e6fffd;
   --turquesa-100: #cdfffb;
@@ -326,8 +327,9 @@ h1 {
 }
 
 .speed-select {
+  color-scheme: dark;
   background: transparent;
-  color: white;
+  color: var(--gris-50);
   border: none;
   font-family: inherit;
   font-size: 1rem;
@@ -336,8 +338,15 @@ h1 {
   cursor: pointer;
 }
 
-.speed-select option {
+.speed-select option,
+.speed-select optgroup {
   background-color: var(--gris-900);
+  color: var(--gris-50);
+}
+
+.speed-select option:checked {
+  background-color: var(--turquesa-800);
+  color: #ffffff;
 }
 
 .btn-primary {
@@ -543,6 +552,78 @@ h1 {
   margin: 0 auto var(--space-4);
 }
 
+.ludovita-lockup {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 0 auto var(--space-4);
+  text-align: left;
+}
+
+.ludovita-lockup--center {
+  display: flex;
+  width: fit-content;
+  flex-direction: column;
+  text-align: center;
+  gap: 12px;
+}
+
+.ludovita-lockup--inline {
+  margin: 0;
+  gap: 12px;
+}
+
+.ludovita-lockup__icon {
+  width: 108px;
+  height: 108px;
+  flex-shrink: 0;
+  display: block;
+  object-fit: contain;
+}
+
+.ludovita-lockup--inline .ludovita-lockup__icon {
+  width: 56px;
+  height: 56px;
+}
+
+.ludovita-lockup__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ludovita-lockup__name {
+  font-family: var(--font-display, 'Righteous', sans-serif);
+  font-size: clamp(2rem, 6vw, 3rem);
+  line-height: 1;
+  color: #ffffff;
+  letter-spacing: 0.5px;
+}
+
+.ludovita-lockup--inline .ludovita-lockup__name {
+  font-size: clamp(1.5rem, 4vw, 2.1rem);
+}
+
+.ludovita-lockup__accent {
+  color: var(--turquesa-400);
+}
+
+.ludovita-lockup__dot {
+  color: var(--tulip-tree-400);
+}
+
+.ludovita-lockup__tagline {
+  font-family: var(--font-body, 'ABeeZee', sans-serif);
+  font-size: clamp(0.88rem, 2.2vw, 1.02rem);
+  color: var(--gris-300);
+  letter-spacing: 0.3px;
+}
+
+.ludovita-lockup--inline .ludovita-lockup__tagline {
+  font-size: 0.85rem;
+}
+
 .landing-hero {
   text-align: center;
   padding: var(--space-8) var(--space-3) var(--space-6);
@@ -728,6 +809,18 @@ h1 {
 @media (min-width: 1024px) {
   .benefits-grid {
     grid-template-columns: repeat(4, 1fr);
+  }
+  .benefits-grid--5 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .benefits-grid--5 .benefit-card--featured {
+    grid-column: span 2;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .benefits-grid--5 .benefit-card--featured {
+    grid-column: span 2;
   }
 }
 

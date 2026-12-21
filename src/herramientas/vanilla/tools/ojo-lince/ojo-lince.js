@@ -273,6 +273,10 @@ class OjoLinceTool {
   updateStats() {
     document.getElementById('statHits').textContent = String(this.hits);
     document.getElementById('statRounds').textContent = String(this.rounds);
+    const hitsLabel = document.getElementById('statHitsLabel');
+    const roundsLabel = document.getElementById('statRoundsLabel');
+    if (hitsLabel) hitsLabel.textContent = this.hits === 1 ? 'Pareja' : 'Parejas';
+    if (roundsLabel) roundsLabel.textContent = this.rounds === 1 ? 'Ronda' : 'Rondas';
   }
 }
 

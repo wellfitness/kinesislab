@@ -1,7 +1,10 @@
 :root {
+  color-scheme: dark;
   /* Paleta Principal */
   --turquesa-50: #e6fffd;
   --turquesa-100: #cdfffb;
+  --turquesa-200: #9df9f0;
+  --turquesa-300: #5ce1e6;
   --turquesa-400: #18f8f6;
   --turquesa-500: #06d6e0;
   --turquesa-600: #00bec8;
@@ -11,12 +14,16 @@
   
   --tulip-tree-50: #fefce8;
   --tulip-tree-100: #fef9c3;
+  --tulip-tree-200: #fee28a;
+  --tulip-tree-300: #fdd147;
   --tulip-tree-400: #facc15;
   --tulip-tree-500: #eab308;
   --tulip-tree-600: #ca8a04;
   
   --rosa-50: #fff1f2;
   --rosa-100: #ffe4e6;
+  --rosa-200: #fbcfe8;
+  --rosa-300: #f9a8d4;
   --rosa-400: #fb7185;
   --rosa-600: #e11d48;
   --rosa-700: #be123c;
@@ -45,6 +52,7 @@
   /* Tipografía y Espaciado */
   --font-display: 'Righteous', Arial, sans-serif;
   --font-sans: 'ABeeZee', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: var(--font-sans);
   --space-1: 8px;
   --space-2: 16px;
   --space-3: 24px;
@@ -379,8 +387,9 @@ body[data-session="running"] [data-session-lock] {
 }
 
 .speed-select {
+  color-scheme: dark;
   background: transparent;
-  color: white;
+  color: var(--gris-50);
   border: none;
   font-family: inherit;
   font-size: 1rem;
@@ -390,8 +399,22 @@ body[data-session="running"] [data-session-lock] {
   cursor: pointer;
 }
 
-.speed-select option {
+select {
+  color-scheme: dark;
+}
+
+.speed-select option,
+.speed-select optgroup,
+select option,
+select optgroup {
   background-color: var(--gris-900);
+  color: var(--gris-50);
+}
+
+.speed-select option:checked,
+select option:checked {
+  background-color: var(--turquesa-800);
+  color: #ffffff;
 }
 
 /* Foco visible: sin esto la navegación por teclado es invisible. */
