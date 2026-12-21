@@ -1341,6 +1341,34 @@ body[data-session="running"] [data-session-lock] {
   font-size: 1.05rem;
   margin-right: 2px;
 }
+.results-tech-details {
+  width: 100%;
+  text-align: center;
+}
+.results-tech-details summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--gris-300);
+  font-size: 0.85rem;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 6px;
+}
+.results-tech-details summary::-webkit-details-marker {
+  display: none;
+}
+.results-tech-details summary:focus-visible {
+  outline: 2px solid var(--turquesa-400);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .results-tech-details summary:hover {
+    color: var(--turquesa-400);
+  }
+}
 
 .evolution-block {
   background: var(--gris-900);

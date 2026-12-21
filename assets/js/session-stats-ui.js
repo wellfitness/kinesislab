@@ -38,7 +38,6 @@
     initialized = true;
 
     injectBadge();
-    injectRankingButton();
     injectUserSelector();
     injectResultsPanel();
     refreshBadge();
@@ -58,32 +57,6 @@
     headerActions.insertBefore(btn, headerActions.firstChild);
   }
 
-  // ---------- Botón ranking junto al badge ----------
-  function injectRankingButton() {
-    const headerActions = document.querySelector('.exec-header-actions');
-    if (!headerActions) return;
-    const badge = document.getElementById('kineslabUserBadge');
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'btn-info';
-    btn.id = 'kineslabRankingBtn';
-    btn.setAttribute('aria-label', 'Ver ranking del centro');
-    btn.setAttribute('title', 'Ranking del centro');
-    btn.innerHTML = '<span class="material-symbols-sharp">leaderboard</span>';
-    btn.addEventListener('click', () => {
-      const rankingUrl = (config && config.rankingUrl) || '../../ranking.html';
-      window.location.href = rankingUrl;
-    });
-    // insertar justo después del badge si existe, si no al principio
-    if (badge && badge.nextSibling) {
-      headerActions.insertBefore(btn, badge.nextSibling);
-    } else if (badge) {
-      headerActions.appendChild(btn);
-    } else {
-      headerActions.insertBefore(btn, headerActions.firstChild);
-    }
-  }
-
   function refreshBadge() {
     const text = document.querySelector('#kineslabUserBadge .user-badge-text');
     if (!text) return;
@@ -98,12 +71,12 @@
     div.id = 'userSelectorOverlay';
     div.innerHTML = `
       <div class="user-selector-modal">
-        <h2>¿Quién entrena?</h2>
+        <h2>¿Quién juega?</h2>
 
-        <h3>Usuarios guardados</h3>
+        <h3>Perfiles guardados</h3>
         <ul class="user-list" id="userList"></ul>
 
-        <h3>Nuevo usuario</h3>
+        <h3>Nuevo jugador</h3>
         <div class="user-selector-new">
           <input type="text" id="newUserName" placeholder="Tu nombre" maxlength="30" autocomplete="off">
           <button type="button" id="btnAddUser">Crear</button>
@@ -178,7 +151,7 @@
     const data = SessionStats.backup.build();
     const summary = SessionStats.backup.summary(data);
     const ts = new Date().toISOString().slice(0, 10);
-    const filename = `kineslab-backup-${ts}.json`;
+    const filename = `ludovita-backup-${ts}.json`;
     const json = JSON.stringify(data, null, 2);
 
     let file;
@@ -192,12 +165,12 @@
     try {
       const nUsers = summary.ok ? summary.users.length : 0;
       const nSes = summary.ok ? summary.sessionsTotal : 0;
-      const usersTxt = nUsers === 1 ? '1 usuario' : `${nUsers} usuarios`;
-      const sesTxt = nSes === 1 ? '1 sesión' : `${nSes} sesiones`;
+      const usersTxt = nUsers === 1 ? '1 persona' : `${nUsers} personas`;
+      const sesTxt = nSes === 1 ? '1 partida' : `${nSes} partidas`;
       await navigator.share({
         files: [file],
-        title: 'Copia de seguridad KinesisLab',
-        text: `Copia de KinesisLab — ${summary.ok ? usersTxt + ', ' + sesTxt : 'datos de entrenamiento'}.`
+        title: 'Copia de seguridad Ludovita',
+        text: `Copia de Ludovita. ${summary.ok ? usersTxt + ', ' + sesTxt : 'datos de juego'}.`
       });
       showMsg('ok', 'Copia compartida');
     } catch (err) {
@@ -352,16 +325,16 @@
     div.id = 'resultsOverlay';
     div.innerHTML = `
       <div class="results-modal">
-        <h2 id="resultsTitle">Sesión completada</h2>
+        <h2 id="resultsTitle">¡Buen rato!</h2>
         <div class="results-user-line" id="resultsUserLine"></div>
         <div class="results-feedback" id="resultsFeedback"></div>
         <div class="results-kpis" id="resultsKpis"></div>
-        <h3>Cómo has evolucionado en la sesión</h3>
+        <h3 id="resultsEvoHeading">Cómo ha ido la partida</h3>
         <div class="evolution-block" id="resultsEvolution"></div>
-        <h3>Tu evolución</h3>
+        <h3>Tu recorrido</h3>
         <div class="history-block" id="resultsHistory"></div>
         <div class="results-actions">
-          <button type="button" class="btn-secondary" id="btnResultsRepeat">Repetir</button>
+          <button type="button" class="btn-secondary" id="btnResultsRepeat">Jugar otra vez</button>
           <button type="button" class="btn-primary" id="btnResultsClose">Cerrar</button>
         </div>
       </div>
@@ -384,32 +357,31 @@
     if (!overlay) return;
     opts = opts || {};
 
-    document.getElementById('resultsTitle').textContent = 'Sesión completada';
+    document.getElementById('resultsTitle').textContent = '¡Buen rato!';
     const u = SessionStats.users.active();
     document.getElementById('resultsUserLine').textContent = (u ? `${u} · ` : '') + (config.toolName || '');
 
-    // Sesiones "pasivas" = sin RT ni accuracy (tools de estimulación pura
-    // o modo voz de go-nogo). Panel adaptado: Rondas / Duración / Modo.
+    // Partidas sin medición de tiempos ni aciertos: Rondas / Duración / Modo.
     const isPassive = summary.rtMedian == null && summary.accuracy == null;
     const isVoice = summary.config && summary.config.mode === 'voice';
 
     const defaultFeedback = isPassive
-      ? `Sesión completada: ${summary.total} rondas en ${formatDuration(summary.durationSec)}`
-      : SessionStats.feedbackPhrase(summary);
+      ? `¡Partida terminada! ${summary.total} rondas en ${formatDuration(summary.durationSec)}.`
+      : `¡Partida terminada! ${summary.total} rondas en ${formatDuration(summary.durationSec)}.`;
     document.getElementById('resultsFeedback').textContent = opts.customFeedback || defaultFeedback;
 
     const kpisEl = document.getElementById('resultsKpis');
     kpisEl.innerHTML = isPassive ? buildKpisPassive(summary, isVoice) : buildKpis(summary);
     kpisEl.classList.toggle('results-kpis--3col', isPassive);
 
-    // Métricas derivadas opcionales (IES + d'). Solo se muestran cuando aplican.
+    // Datos técnicos avanzados ocultos por defecto para no dar aire de examen.
     const derivedEl = ensureDerivedBlock();
     if (derivedEl) {
       const parts = [];
       if (summary.ies != null) parts.push(`<span><strong>${summary.ies}</strong> ms·IES</span>`);
       if (summary.dPrime != null) parts.push(`<span><strong>${summary.dPrime}</strong> d′</span>`);
       if (parts.length) {
-        derivedEl.innerHTML = parts.join(' · ');
+        derivedEl.innerHTML = `<details class="results-tech-details"><summary>Ver datos avanzados</summary><p style="margin:8px 0 0">${parts.join(' · ')}</p></details>`;
         derivedEl.style.display = '';
       } else {
         derivedEl.style.display = 'none';
@@ -494,13 +466,16 @@
 
   function buildKpis(s) {
     const accPct = s.accuracy != null ? Math.round(s.accuracy * 100) + '%' : '--';
-    const rt = s.rtMedian != null ? s.rtMedian + ' ms' : '--';
+    const hasRt = s.rtMedian != null;
+    const third = hasRt
+      ? `<div class="results-kpi"><strong>${formatDuration(s.durationSec)}</strong><span>Tiempo</span></div>`
+      : `<div class="results-kpi"><strong>${formatDuration(s.durationSec)}</strong><span>Duración</span></div>`;
     const errs = (s.errors.commission || 0) + (s.errors.omission || 0) + (s.errors.other || 0);
     return `
       <div class="results-kpi"><strong>${s.total}</strong><span>Rondas</span></div>
       <div class="results-kpi"><strong>${accPct}</strong><span>Aciertos</span></div>
-      <div class="results-kpi"><strong>${rt}</strong><span>T. respuesta</span></div>
-      <div class="results-kpi"><strong>${errs}</strong><span>Errores</span></div>
+      ${third}
+      <div class="results-kpi"><strong>${errs}</strong><span>Despistes</span></div>
     `;
   }
 
