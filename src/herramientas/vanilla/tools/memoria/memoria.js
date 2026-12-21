@@ -45,6 +45,7 @@ class MemoriaTool {
     this.attempts = 0;
     this.totalPairs = 0;
     this.timer = null;
+    this.resolveTimer = null;
     this.startTime = 0;
     this.elapsed = 0;
     this.locked = false;
@@ -91,6 +92,10 @@ class MemoriaTool {
   reset() {
     clearInterval(this.timer);
     this.timer = null;
+    if (this.resolveTimer) {
+      clearTimeout(this.resolveTimer);
+      this.resolveTimer = null;
+    }
     this.elapsed = 0;
     this.attempts = 0;
     this.matched = 0;
@@ -242,7 +247,8 @@ class MemoriaTool {
       cardB.isMatched = true;
       this.matched++;
 
-      setTimeout(() => {
+      this.resolveTimer = setTimeout(() => {
+        this.resolveTimer = null;
         const elA = document.getElementById('mcard-' + a);
         const elB = document.getElementById('mcard-' + b);
         if (elA) elA.classList.add('matched');
@@ -255,7 +261,8 @@ class MemoriaTool {
         }
       }, 400);
     } else {
-      setTimeout(() => {
+      this.resolveTimer = setTimeout(() => {
+        this.resolveTimer = null;
         cardA.isFlipped = false;
         cardB.isFlipped = false;
         const elA = document.getElementById('mcard-' + a);

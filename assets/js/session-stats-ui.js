@@ -361,8 +361,9 @@
     const u = SessionStats.users.active();
     document.getElementById('resultsUserLine').textContent = (u ? `${u} · ` : '') + (config.toolName || '');
 
-    // Partidas sin medición de tiempos ni aciertos: Rondas / Duración / Modo.
-    const isPassive = summary.rtMedian == null && summary.accuracy == null;
+    // Partidas sin medición de tiempos ni aciertos o juegos cooperativos: Rondas / Duración / Modo.
+    const isCooperative = config.primaryMetric === 'total';
+    const isPassive = (summary.rtMedian == null && summary.accuracy == null) || isCooperative;
     const isVoice = summary.config && summary.config.mode === 'voice';
 
     const defaultFeedback = isPassive
@@ -401,7 +402,7 @@
     }
 
     document.getElementById('resultsHistory').innerHTML = isPassive
-      ? buildHistoryPassive(summary, isVoice)
+      ? buildHistoryPassive(summary, isVoice, isCooperative)
       : buildHistory(summary, comparison);
 
     overlay.classList.add('active');
@@ -415,7 +416,7 @@
   }
 
   function buildKpisPassive(s, isVoice) {
-    const modeLabel = isVoice ? 'Voz' : 'Estímulo';
+    const modeLabel = isVoice ? 'Voz' : (config.primaryMetric === 'total' ? 'Juego' : 'Estímulo');
     return `
       <div class="results-kpi"><strong>${s.total}</strong><span>Rondas</span></div>
       <div class="results-kpi"><strong>${formatDuration(s.durationSec)}</strong><span>Duración</span></div>
@@ -435,12 +436,13 @@
     return el;
   }
 
-  function buildHistoryPassive(s, isVoice) {
+  function buildHistoryPassive(s, isVoice, isCooperative) {
     const user = SessionStats.users.active();
     if (!user) return '<p class="history-empty">Inicia sesión con tu nombre para guardar tu progreso.</p>';
     const all = SessionStats.history.getRecent(s.toolId, 50);
-    // Si es modo voz, filtramos por modo voz; si es estímulo puro, filtramos por passive (sin rt/acc)
-    const peers = all.filter(x => {
+    // En juegos cooperativos contamos todas sus partidas; en voz filtramos por voz;
+    // en estímulo puro filtramos por passive (sin rt/acc).
+    const peers = isCooperative ? all : all.filter(x => {
       const passive = x.rtMedian == null && x.accuracy == null;
       if (!passive) return false;
       if (isVoice) return x.config && x.config.mode === 'voice';
