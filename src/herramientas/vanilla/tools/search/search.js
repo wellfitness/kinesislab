@@ -1,34 +1,36 @@
 class SearchTool {
   constructor() {
-    this.searchPairs = [
-      { target: 'O', distractor: 'Q' },
-      { target: 'Q', distractor: 'O' },
-      { target: 'b', distractor: 'd' },
-      { target: 'E', distractor: 'F' },
-      { target: 'I', distractor: 'l' },
-      { target: 'M', distractor: 'N' }
+    this.iconPairs = [
+      { target: 'wb_sunny', distractor: 'dark_mode' },
+      { target: 'local_cafe', distractor: 'local_bar' },
+      { target: 'pets', distractor: 'cruelty_free' },
+      { target: 'favorite', distractor: 'star' },
+      { target: 'home', distractor: 'store' },
+      { target: 'directions_car', distractor: 'directions_bike' },
+      { target: 'eco', distractor: 'local_florist' },
+      { target: 'umbrella', distractor: 'cloud' },
+      { target: 'key', distractor: 'lock' },
+      { target: 'music_note', distractor: 'headphones' }
     ];
+    this.gridConfigs = {
+      '3x3': { cols: 3, rows: 3 },
+      '4x4': { cols: 4, rows: 4 },
+      '5x4': { cols: 5, rows: 4 }
+    };
+    this.gridKey = '3x3';
     this.scheduler = null;
     this.isPlaying = false;
     this.sessionActive = false;
-    this.currentSpeed = 4500;
-    this.jitter = 0;
-    this.slopeMode = false;
+    this.isManual = true;
+    this.currentSpeed = 10000;
     this.hits = 0;
     this.misses = 0;
     this.totalTrials = 0;
     this.responded = false;
     this.trialStart = 0;
-    this.reactionTimes = [];
     this.targetIndex = -1;
     this.audioCtx = null;
-
-    // Slope mode state
-    this.setSizes = [12, 24, 48];
-    this.setSizeCycle = [];
-    this.cycleIndex = 0;
-    this.currentSetSize = 0;
-    this.rtBySetSize = { 12: [], 24: [], 48: [] };
+    this.nextTimer = null;
   }
 
   getAudioCtx() {
@@ -37,17 +39,21 @@ class SearchTool {
     return this.audioCtx;
   }
 
-  beep(freq, dur) {
-    const ctx = this.getAudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.frequency.value = freq;
-    gain.gain.value = 0.25;
-    osc.start();
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur / 1000);
-    osc.stop(ctx.currentTime + dur / 1000);
+  beep(freq, dur, volume = 0.14) {
+    try {
+      const ctx = this.getAudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.001, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(volume, ctx.currentTime + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur / 1000);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + dur / 1000 + 0.02);
+    } catch (_) {}
   }
 
   togglePlay() {
@@ -57,9 +63,8 @@ class SearchTool {
       this.resetStats();
       if (window.SessionStats) {
         SessionStats.session.start('search', {
-          cadence: this.currentSpeed,
-          jitter: this.jitter,
-          slopeMode: this.slopeMode
+          grid: this.gridKey,
+          cadence: this.isManual ? 0 : this.currentSpeed
         });
       }
       this.isPlaying = true;
@@ -77,6 +82,7 @@ class SearchTool {
       this.setPlayButton('pause', 'PAUSA');
       this.startEngine();
     }
+    this.updateAuxButtons();
   }
 
   finalize() {
@@ -87,29 +93,17 @@ class SearchTool {
     this.stopEngine();
 
     let result = null;
-    let customFeedback = null;
-    if (window.SessionStats) {
-      let extra = undefined;
-      if (this.slopeMode) {
-        const slope = this.computeSlope();
-        if (slope !== null) {
-          extra = { slope };
-          customFeedback = `Eficiencia de búsqueda: ${slope} ms por estímulo extra`;
-        } else {
-          customFeedback = 'Pocos datos para calcular la pendiente — completa más rondas';
-        }
-      }
-      result = SessionStats.session.end(extra);
-    }
+    if (window.SessionStats) result = SessionStats.session.end();
 
     this.setPlayButton('play_arrow', 'INICIAR');
     this.setFinalizeVisible(false);
     this.resetStats();
     document.getElementById('searchGrid').innerHTML = '';
-    document.getElementById('searchTargetText').textContent = 'Busca la letra distinta';
+    document.getElementById('searchTargetText').textContent = 'Encuentra el dibujo distinto';
+    this.updateAuxButtons();
 
-    if (result && result.summary && result.summary.total >= 5 && window.SessionStatsUI) {
-      SessionStatsUI.showResults(result.summary, result.comparison, customFeedback ? { customFeedback } : {});
+    if (result && result.summary && result.summary.total >= 3 && window.SessionStatsUI) {
+      SessionStatsUI.showResults(result.summary, result.comparison);
     }
   }
 
@@ -123,128 +117,123 @@ class SearchTool {
     if (btn) btn.classList.toggle('visible', visible);
   }
 
-  toggleJitter() {
-    this.jitter = this.jitter > 0 ? 0 : 0.3;
-    if (this.scheduler) this.scheduler.setJitter(this.jitter);
-    const btn = document.getElementById('btnJitter');
-    if (btn) btn.classList.toggle('active', this.jitter > 0);
+  changeGrid(val) {
+    this.gridKey = this.gridConfigs[val] ? val : '3x3';
+    if (this.isPlaying) this.showTrial();
   }
 
-  toggleSlope() {
-    this.slopeMode = !this.slopeMode;
-    const btn = document.getElementById('btnSlope');
-    if (btn) btn.classList.toggle('active', this.slopeMode);
-    // Si hay sesión en curso, abortar (la métrica de pendiente requiere consistencia)
-    if (this.isPlaying || this.sessionActive) {
-      this.stopEngine();
-      if (window.SessionStats) SessionStats.session.abort();
-      this.isPlaying = false;
-      this.sessionActive = false;
-      if (window.KinesisSession) KinesisSession.set('idle');
-      this.setFinalizeVisible(false);
-      this.setPlayButton('play_arrow', 'INICIAR');
-      this.resetStats();
+  changeSpeed(val) {
+    if (val === 'manual') {
+      this.isManual = true;
+      if (this.scheduler) this.scheduler.stop();
+    } else {
+      this.isManual = false;
+      const parsed = parseInt(val, 10);
+      this.currentSpeed = Number.isFinite(parsed) && parsed > 0 ? parsed : 10000;
+      if (this.scheduler && this.isPlaying) {
+        this.scheduler.changeInterval(this.currentSpeed);
+        this.scheduler.start();
+      }
     }
+    this.updateAuxButtons();
   }
 
-  shuffle(arr) {
-    const a = arr.slice();
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  }
-
-  pickSetSize() {
-    if (!this.slopeMode) {
-      return window.innerWidth < 768 ? 24 : 36;
-    }
-    if (this.cycleIndex >= this.setSizeCycle.length) {
-      this.setSizeCycle = this.shuffle(this.setSizes);
-      this.cycleIndex = 0;
-    }
-    const s = this.setSizeCycle[this.cycleIndex];
-    this.cycleIndex++;
-    return s;
+  updateAuxButtons() {
+    const hintBtn = document.getElementById('btnHint');
+    const nextBtn = document.getElementById('btnNextBoard');
+    if (hintBtn) hintBtn.style.display = this.isPlaying ? 'inline-flex' : 'none';
+    if (nextBtn) nextBtn.style.display = (this.isPlaying && this.isManual) ? 'inline-flex' : 'none';
   }
 
   startEngine() {
-    ScreenWakeLock.request();
+    if (window.ScreenWakeLock) ScreenWakeLock.request();
     this.showTrial();
-    if (!this.scheduler) {
-      this.scheduler = new CadenceScheduler(() => this.evaluateAndNext(), this.currentSpeed, this.jitter);
+    if (this.isManual) {
+      if (this.scheduler) this.scheduler.stop();
     } else {
-      this.scheduler.changeInterval(this.currentSpeed);
-      this.scheduler.setJitter(this.jitter);
+      if (!this.scheduler) {
+        this.scheduler = new CadenceScheduler(() => this.evaluateAndNext(), this.currentSpeed, 0);
+      } else {
+        this.scheduler.changeInterval(this.currentSpeed);
+      }
+      this.scheduler.start();
     }
-    this.scheduler.start();
+    this.updateAuxButtons();
   }
 
   stopEngine() {
-    ScreenWakeLock.release();
+    if (window.ScreenWakeLock) ScreenWakeLock.release();
     if (this.scheduler) this.scheduler.stop();
-  }
-
-  changeSpeed(ms) {
-    this.currentSpeed = parseInt(ms, 10);
-    if (this.scheduler) this.scheduler.changeInterval(this.currentSpeed);
+    if (this.nextTimer) {
+      clearTimeout(this.nextTimer);
+      this.nextTimer = null;
+    }
   }
 
   resetStats() {
     this.hits = 0;
     this.misses = 0;
     this.totalTrials = 0;
-    this.reactionTimes = [];
-    this.cycleIndex = 0;
-    this.setSizeCycle = [];
-    this.rtBySetSize = { 12: [], 24: [], 48: [] };
     this.updateStats();
   }
 
   showTrial() {
-    const pair = this.searchPairs[Math.floor(Math.random() * this.searchPairs.length)];
+    if (this.nextTimer) {
+      clearTimeout(this.nextTimer);
+      this.nextTimer = null;
+    }
+    const cfg = this.gridConfigs[this.gridKey] || this.gridConfigs['3x3'];
+    const totalItems = cfg.cols * cfg.rows;
+    const rawPair = this.iconPairs[Math.floor(Math.random() * this.iconPairs.length)];
+    const flipped = Math.random() < 0.5;
+    const targetIcon = flipped ? rawPair.distractor : rawPair.target;
+    const distractorIcon = flipped ? rawPair.target : rawPair.distractor;
+
     document.getElementById('searchTargetText').innerHTML =
-      'Busca la <span style="color:var(--turquesa-400); font-size:1.3em; font-weight:bold;">' + pair.target + '</span> entre las ' + pair.distractor +
-      (this.slopeMode ? ' <span style="color:var(--gris-500);font-size:0.7em">(' + this.currentSetSize + ' items)</span>' : '');
+      'Encuentra <span class="material-symbols-sharp target-preview" aria-hidden="true">' + targetIcon + '</span>';
 
     const grid = document.getElementById('searchGrid');
+    grid.style.gridTemplateColumns = `repeat(${cfg.cols}, minmax(0, 1fr))`;
     grid.innerHTML = '';
-    const totalItems = this.pickSetSize();
-    this.currentSetSize = totalItems;
+
     this.targetIndex = Math.floor(Math.random() * totalItems);
     this.responded = false;
     this.trialStart = performance.now();
     this.totalTrials++;
 
-    // Re-actualizar instrucción con set-size actual (en modo slope)
-    if (this.slopeMode) {
-      document.getElementById('searchTargetText').innerHTML =
-        'Busca la <span style="color:var(--turquesa-400); font-size:1.3em; font-weight:bold;">' + pair.target + '</span> entre las ' + pair.distractor +
-        ' <span style="color:var(--gris-500);font-size:0.7em">(' + totalItems + ' items)</span>';
-    }
-
     for (let i = 0; i < totalItems; i++) {
-      const div = document.createElement('div');
-      div.className = 'search-item';
-      div.dataset.index = i;
-      if (i === this.targetIndex) {
-        div.textContent = pair.target;
-        div.classList.add('target');
-      } else {
-        div.textContent = pair.distractor;
-      }
-      grid.appendChild(div);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'search-item';
+      btn.dataset.index = String(i);
+      btn.setAttribute('aria-label', i === this.targetIndex ? 'Dibujo diferente' : 'Dibujo repetido');
+      const iconSpan = document.createElement('span');
+      iconSpan.className = 'material-symbols-sharp';
+      iconSpan.setAttribute('aria-hidden', 'true');
+      iconSpan.textContent = i === this.targetIndex ? targetIcon : distractorIcon;
+      btn.appendChild(iconSpan);
+      grid.appendChild(btn);
     }
 
     this.updateStats();
+  }
+
+  giveHint() {
+    if (!this.isPlaying || this.targetIndex < 0) return;
+    const cfg = this.gridConfigs[this.gridKey] || this.gridConfigs['3x3'];
+    const targetRow = Math.floor(this.targetIndex / cfg.cols);
+    document.querySelectorAll('.search-item').forEach(el => {
+      const idx = parseInt(el.dataset.index, 10);
+      const row = Math.floor(idx / cfg.cols);
+      el.classList.toggle('is-hint-row', row === targetRow);
+    });
   }
 
   evaluateAndNext() {
     if (!this.isPlaying) return;
     if (!this.responded) {
       this.misses++;
-      this.recordTrial({ stimulus: 'target', setSize: this.currentSetSize, correct: false, errorType: 'omission' });
+      this.recordTrial({ stimulus: 'target', correct: false, errorType: 'omission' });
     }
     this.showTrial();
     this.updateStats();
@@ -256,25 +245,27 @@ class SearchTool {
 
     const rt = Math.round(performance.now() - this.trialStart);
     const item = document.querySelector(`.search-item[data-index="${index}"]`);
+    const target = document.querySelector(`.search-item[data-index="${this.targetIndex}"]`);
 
     if (index === this.targetIndex) {
       this.hits++;
-      this.reactionTimes.push(rt);
-      if (this.slopeMode && this.rtBySetSize[this.currentSetSize]) {
-        this.rtBySetSize[this.currentSetSize].push(rt);
-      }
-      this.beep(880, 80);
-      if (item) item.style.background = 'rgba(0, 190, 200, 0.4)';
-      this.recordTrial({ stimulus: 'target', setSize: this.currentSetSize, rt, correct: true });
+      this.beep(660, 100, 0.14);
+      if (item) item.classList.add('is-hit');
+      this.recordTrial({ stimulus: 'target', rt, correct: true });
     } else {
       this.misses++;
-      this.beep(220, 200);
-      if (item) item.style.background = 'rgba(225, 29, 72, 0.4)';
-      const target = document.querySelector(`.search-item[data-index="${this.targetIndex}"]`);
-      if (target) target.style.background = 'rgba(0, 190, 200, 0.4)';
-      this.recordTrial({ stimulus: 'distractor', setSize: this.currentSetSize, correct: false, errorType: 'commission' });
+      this.beep(320, 130, 0.08);
+      if (item) item.classList.add('is-miss');
+      if (target) target.classList.add('is-hit');
+      this.recordTrial({ stimulus: 'distractor', correct: false, errorType: 'commission' });
     }
     this.updateStats();
+
+    if (this.isManual) {
+      this.nextTimer = setTimeout(() => {
+        if (this.isPlaying) this.showTrial();
+      }, 950);
+    }
   }
 
   recordTrial(trial) {
@@ -283,63 +274,28 @@ class SearchTool {
     }
   }
 
-  // Regresión lineal simple sobre los set-sizes con datos suficientes.
-  // Devuelve pendiente en ms/item o null si no hay datos.
-  computeSlope() {
-    const xs = [];
-    const ys = [];
-    this.setSizes.forEach(s => {
-      const arr = this.rtBySetSize[s];
-      if (arr && arr.length >= 2) {
-        xs.push(s);
-        ys.push(arr.reduce((a, b) => a + b, 0) / arr.length);
-      }
-    });
-    if (xs.length < 2) return null;
-    const n = xs.length;
-    const sumX = xs.reduce((a, b) => a + b, 0);
-    const sumY = ys.reduce((a, b) => a + b, 0);
-    const sumXY = xs.reduce((s, x, i) => s + x * ys[i], 0);
-    const sumXX = xs.reduce((s, x) => s + x * x, 0);
-    const denom = n * sumXX - sumX * sumX;
-    if (denom === 0) return null;
-    return Math.round((n * sumXY - sumX * sumY) / denom);
-  }
-
   updateStats() {
     document.getElementById('statHits').textContent = this.hits;
     document.getElementById('statMisses').textContent = this.misses;
     document.getElementById('statTotal').textContent = this.totalTrials;
-    const avgRT = this.reactionTimes.length > 0
-      ? Math.round(this.reactionTimes.reduce((a, b) => a + b, 0) / this.reactionTimes.length)
-      : '--';
-    document.getElementById('statRT').textContent = avgRT + (avgRT !== '--' ? ' ms' : '');
   }
 }
 
 const tool = new SearchTool();
 
-// Recordar la última configuración de la herramienta.
 if (window.KinesisConfig) {
   KinesisConfig.bind('search', [
-    { key: 'tiempo', selector: 'select[name="speed"]' },
-    { key: 'cadencia', selector: '#btnJitter' },
-    { key: 'pendiente', selector: '#btnSlope' }
+    { key: 'cuadricula', selector: '#gridSelect' },
+    { key: 'tiempo', selector: 'select[name="speed"]' }
   ]);
 }
 
-// Al salir de la app (una llamada, una notificación) la sesión se pausa sola.
-// El ensayo en curso se descarta sin contar como omisión ni como error.
 if (window.KinesisSession) {
   KinesisSession.onAutoPause(() => {
     if (tool.isPlaying) tool.togglePlay();
   });
 }
 
-// La respuesta se registra al tocar (pointerdown), sin esperar a soltar el
-// dedo, para que el tiempo de reacción no incluya la duración de la pulsación.
-// Se engancha la rejilla, no cada estímulo, porque los estímulos se regeneran
-// en cada ronda.
 if (window.KinesisTap) {
   const grid = document.getElementById('searchGrid');
   if (grid) {
@@ -354,12 +310,12 @@ if (window.KinesisTap) {
 if (window.SessionStatsUI) {
   SessionStatsUI.init({
     toolId: 'search',
-    toolName: 'Búsqueda Visual',
-    primaryMetric: 'rtMedian',
+    toolName: 'Encuentra al Intruso',
+    primaryMetric: 'accuracy',
     onRepeat: () => tool.togglePlay(),
     onClose: () => {
       document.getElementById('searchGrid').innerHTML = '';
-      document.getElementById('searchTargetText').textContent = 'Busca la letra distinta';
+      document.getElementById('searchTargetText').textContent = 'Encuentra el dibujo distinto';
     }
   });
 }
