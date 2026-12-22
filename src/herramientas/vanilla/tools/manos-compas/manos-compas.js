@@ -5,8 +5,8 @@ class ManosCompasTool {
       { id: 'pulgar', label: 'PULGAR ARRIBA', icon: 'thumb_up' },
       { id: 'dorso', label: 'DORSO', icon: 'back_hand' },
       { id: 'dedo', label: 'TOQUE DEDOS', icon: 'pinch' },
-      { id: 'dos', label: 'DOS DEDOS', icon: 'looks_two' },
-      { id: 'uno', label: 'UN DEDO', icon: 'looks_one' },
+      { id: 'puno', label: 'PUÑO', icon: 'sports_mma' },
+      { id: 'uno', label: 'UN DEDO', icon: 'pan_tool_alt' },
       { id: 'abajo', label: 'PULGAR ABAJO', icon: 'thumb_down' },
       { id: 'saludo', label: 'SALUDO', icon: 'waving_hand' }
     ];
@@ -92,7 +92,10 @@ class ManosCompasTool {
     this.renderHand('Right', right);
     this.playClick();
     this.changes++;
-    this.setStatus(useDifferent ? `${left.label}  ·  ${right.label}` : `Las dos manos: ${left.label}`);
+    if (window.SessionStats && this.sessionActive) {
+      SessionStats.session.recordTrial({ stimulus: 'change' });
+    }
+    this.setStatus(useDifferent ? `${left.label}  ·  ${right.label}` : `Las dos manos, ${left.label}`);
     this.updateStats();
     this.scheduleNext();
   }
@@ -134,13 +137,14 @@ class ManosCompasTool {
     this.stopTimer();
     if (window.KinesisSession) KinesisSession.set('idle');
     if (window.ScreenWakeLock) ScreenWakeLock.release();
-    const record = window.SessionStats
-      ? SessionStats.session.finish({ trials: Math.max(this.changes, 1), hits: this.changes, misses: 0 })
-      : { toolId: 'manos-compas', stats: { trials: this.changes, hits: this.changes } };
+    let result = null;
+    if (window.SessionStats) result = SessionStats.session.end({ primaryMetric: 'total', minTrials: 1 });
     this.setPlayButton('play_arrow', 'INICIAR');
     this.setFinalizeVisible(false);
     this.setStatus('Pulsa INICIAR y coloca las manos cómodas');
-    if (window.SessionStatsUI) SessionStatsUI.showResults(record);
+    if (result && result.summary && result.summary.total >= 1 && window.SessionStatsUI) {
+      SessionStatsUI.showResults(result.summary, result.comparison);
+    }
   }
 
   setStatus(text) {
@@ -157,7 +161,7 @@ class ManosCompasTool {
 
   setFinalizeVisible(visible) {
     const btn = document.getElementById('btnFinalize');
-    if (btn) btn.style.display = visible ? '' : 'none';
+    if (btn) btn.classList.toggle('visible', visible);
   }
 
   updateStats() {
@@ -168,12 +172,11 @@ class ManosCompasTool {
 
 const tool = new ManosCompasTool();
 window.tool = tool;
-tool.setFinalizeVisible(false);
 
 if (window.KinesisConfig) {
   KinesisConfig.bind('manos-compas', [
-    { key: 'mode', selector: '#modeSelect', apply: v => tool.changeMode(v) },
-    { key: 'speed', selector: '#speedSelect', apply: v => tool.changeSpeed(v) }
+    { key: 'mode', selector: '#modeSelect' },
+    { key: 'speed', selector: '#speedSelect' }
   ]);
 }
 if (window.KinesisSession) {
@@ -182,5 +185,11 @@ if (window.KinesisSession) {
   });
 }
 if (window.SessionStatsUI) {
-  SessionStatsUI.init('manos-compas');
+  SessionStatsUI.init({
+    toolId: 'manos-compas',
+    toolName: 'Manos al Compás',
+    primaryMetric: 'total',
+    onRepeat: () => tool.togglePlay(),
+    onClose: () => {}
+  });
 }

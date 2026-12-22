@@ -18,6 +18,7 @@ if (!version) {
 const ROOT = path.resolve(process.cwd());
 const TARGETS = [
   'tts-bridge.js',
+  'session-stats.js',
   'session-stats-ui.js',
   'session-mode.js',
   'tap.js',

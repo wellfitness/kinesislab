@@ -112,8 +112,12 @@ class RitmoDosTool {
       if (window.KinesisSession) KinesisSession.set('running');
       if (window.ScreenWakeLock) ScreenWakeLock.request();
       this.setPlayButton('pause', 'PAUSA');
-      if (this.mode === 'guiada') this.playSequence();
-      else this.setStatus(`Turno de Jugador ${this.inventTurn} para añadir una nota`);
+      if (this.mode === 'guiada') {
+        this.playSequence();
+      } else {
+        this.phase = 'input';
+        this.setStatus(`Turno de Jugador ${this.inventTurn} para añadir una nota`);
+      }
     }
   }
 
@@ -143,7 +147,7 @@ class RitmoDosTool {
   }
 
   replaySequence() {
-    if (!this.sequence.length) return;
+    if (!this.isPlaying || this.phase !== 'input' || !this.sequence.length) return;
     this.playSequence();
   }
 
@@ -246,6 +250,14 @@ if (window.KinesisConfig) {
     { key: 'disposicion', selector: '#layoutSelect' },
     { key: 'ritmo', selector: '#speedSelect' }
   ]);
+}
+
+// Con dos personas tocando a la vez el navegador no lanza el click del segundo
+// dedo, así que los botones responden al apoyar cada dedo.
+if (window.KinesisTap) {
+  tool.notes.forEach((_, id) => {
+    KinesisTap.bind(document.getElementById('rpad-' + id), () => tool.handlePad(id));
+  });
 }
 
 if (window.KinesisSession) {

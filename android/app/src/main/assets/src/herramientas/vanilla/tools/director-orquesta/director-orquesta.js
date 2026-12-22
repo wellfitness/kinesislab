@@ -15,6 +15,7 @@ class DirectorOrquestaTool {
     this.mode = 'fijo';
     this.beatMs = 900;
     this.pattern = [];
+    this.nextPattern = null;
     this.currentBeat = -1;
     this.totalBeats = 0;
     this.bars = 0;
@@ -53,15 +54,31 @@ class DirectorOrquestaTool {
     } catch (_) {}
   }
 
-  buildPattern(includeSilence) {
+  randomPattern(includeSilence) {
     const pool = [...this.gestures].sort(() => Math.random() - 0.5);
-    this.pattern = [];
-    for (let i = 0; i < this.meter; i++) {
-      this.pattern.push(pool[i % pool.length]);
-    }
-    if (includeSilence && this.meter >= 2) {
+    const pattern = pool.slice(0, this.meter);
+    if (includeSilence) {
       const idx = 1 + Math.floor(Math.random() * (this.meter - 1));
-      this.pattern[idx] = this.silenceGesture;
+      pattern[idx] = this.silenceGesture;
+    }
+    return pattern;
+  }
+
+  buildPattern(includeSilence) {
+    this.pattern = this.randomPattern(includeSilence);
+    this.nextPattern = null;
+  }
+
+  // El compás siguiente se decide al empezar el actual. Cada tarjeta se cambia
+  // en cuanto ha sonado, para que dé tiempo a leerla antes de que le toque.
+  planNextPattern() {
+    if (this.mode === 'sorpresa') {
+      this.nextPattern = this.bars % 2 === 1 ? this.randomPattern(true) : null;
+    } else if (this.mode === 'cambio') {
+      const enUso = this.pattern.map(g => g.id);
+      const pool = this.gestures.filter(g => !enUso.includes(g.id));
+      this.nextPattern = this.pattern.slice();
+      this.nextPattern[Math.floor(Math.random() * this.meter)] = pool[Math.floor(Math.random() * pool.length)];
     }
   }
 
@@ -138,18 +155,21 @@ class DirectorOrquestaTool {
 
   tick() {
     if (!this.isPlaying) return;
+    const previousBeat = this.currentBeat;
     this.currentBeat = (this.currentBeat + 1) % this.meter;
-    if (this.currentBeat === 0 && this.totalBeats > 0) {
-      this.bars++;
-      if (this.mode === 'sorpresa' && this.bars % 2 === 0) {
-        this.buildPattern(true);
-      } else if (this.mode === 'cambio') {
-        const swapIdx = Math.floor(Math.random() * this.meter);
-        const currentId = this.pattern[swapIdx].id;
-        const pool = this.gestures.filter(g => g.id !== currentId);
-        this.pattern[swapIdx] = pool[Math.floor(Math.random() * pool.length)];
-      }
+
+    if (this.nextPattern && previousBeat >= 0 && this.nextPattern[previousBeat].id !== this.pattern[previousBeat].id) {
+      this.pattern[previousBeat] = this.nextPattern[previousBeat];
       this.renderBeats();
+    }
+    if (this.currentBeat === 0) {
+      if (this.totalBeats > 0) {
+        this.bars++;
+        if (window.SessionStats && this.sessionActive) {
+          SessionStats.session.recordTrial({ stimulus: 'bar' });
+        }
+      }
+      this.planNextPattern();
     }
     this.totalBeats++;
 
@@ -174,6 +194,7 @@ class DirectorOrquestaTool {
       this.bars = 0;
       this.buildPattern(this.mode === 'sorpresa');
       this.renderBeats();
+      this.updateStats();
       if (window.KinesisSession) KinesisSession.set('running');
       if (window.ScreenWakeLock) ScreenWakeLock.request();
       if (window.SessionStats) {
@@ -205,15 +226,16 @@ class DirectorOrquestaTool {
     this.stopTimer();
     if (window.KinesisSession) KinesisSession.set('idle');
     if (window.ScreenWakeLock) ScreenWakeLock.release();
-    const record = window.SessionStats
-      ? SessionStats.session.finish({ trials: Math.max(this.totalBeats, 1), hits: this.bars, misses: 0 })
-      : { toolId: 'director-orquesta', stats: { trials: this.totalBeats, hits: this.bars } };
+    let result = null;
+    if (window.SessionStats) result = SessionStats.session.end({ primaryMetric: 'total', minTrials: 1 });
     this.setPlayButton('play_arrow', 'INICIAR');
     this.setFinalizeVisible(false);
     this.setPrompt('Pulsa INICIAR y sigue el compás');
     this.currentBeat = -1;
     document.querySelectorAll('.dir-beat').forEach(el => el.classList.remove('is-active'));
-    if (window.SessionStatsUI) SessionStatsUI.showResults(record);
+    if (result && result.summary && result.summary.total >= 1 && window.SessionStatsUI) {
+      SessionStatsUI.showResults(result.summary, result.comparison);
+    }
   }
 
   setPrompt(text) {
@@ -230,7 +252,7 @@ class DirectorOrquestaTool {
 
   setFinalizeVisible(visible) {
     const btn = document.getElementById('btnFinalize');
-    if (btn) btn.style.display = visible ? '' : 'none';
+    if (btn) btn.classList.toggle('visible', visible);
   }
 
   updateStats() {
@@ -243,13 +265,12 @@ class DirectorOrquestaTool {
 
 const tool = new DirectorOrquestaTool();
 window.tool = tool;
-tool.setFinalizeVisible(false);
 
 if (window.KinesisConfig) {
   KinesisConfig.bind('director-orquesta', [
-    { key: 'meter', selector: '#meterSelect', apply: v => tool.changeMeter(v) },
-    { key: 'mode', selector: '#modeSelect', apply: v => tool.changeMode(v) },
-    { key: 'speed', selector: '#speedSelect', apply: v => tool.changeSpeed(v) }
+    { key: 'meter', selector: '#meterSelect' },
+    { key: 'mode', selector: '#modeSelect' },
+    { key: 'speed', selector: '#speedSelect' }
   ]);
 }
 if (window.KinesisSession) {
@@ -258,5 +279,11 @@ if (window.KinesisSession) {
   });
 }
 if (window.SessionStatsUI) {
-  SessionStatsUI.init('director-orquesta');
+  SessionStatsUI.init({
+    toolId: 'director-orquesta',
+    toolName: 'El Director de Orquesta',
+    primaryMetric: 'total',
+    onRepeat: () => tool.togglePlay(),
+    onClose: () => {}
+  });
 }

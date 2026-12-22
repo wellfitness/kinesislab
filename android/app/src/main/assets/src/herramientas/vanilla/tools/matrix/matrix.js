@@ -199,6 +199,7 @@ class MatrixTool {
         gridSize: this.gridSize,
         cellCount: this.cellCount,
         direction: this.direction,
+        primaryMetric: 'accuracy',
         minTrials: 3
       });
     }

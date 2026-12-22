@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#00bec8">
   <title>Colores y Gestos · Ludovita</title>
-  <link rel="stylesheet" href="../../css/tool-base.css?v=2.1.1">
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.2.0">
   <style>
     .color-action {
       font-family: var(--font-display);
@@ -88,7 +88,7 @@
     @media (max-width: 480px) {
       .color-action { font-size: clamp(1.75rem, 11vw, 3.5rem); letter-spacing: 0.03em; }
       .legend-panel { max-width: 280px; padding: var(--space-2); gap: 6px; }
-      .legend-action { width: 132px; font-size: 1rem; min-height: 44px; padding: 6px 8px; }
+      .legend-action { width: 142px; font-size: 1rem; min-height: 44px; padding: 6px 8px; }
       .legend-signal { font-size: 0.8rem; min-width: 84px; }
     }
 
@@ -105,7 +105,7 @@
        encoge para caber en la columna que queda, sin recortarse. */
     @media (orientation: landscape) and (max-height: 500px) {
       .stimulus-area {
-        --h-legend-col: 256px;
+        --h-legend-col: 266px;
         display: flex;
         flex-direction: row;
         align-items: center;
@@ -137,9 +137,9 @@
       }
       .legend-signal { min-width: 88px; }
       .legend-action {
-        width: 118px;
+        width: 130px;
         min-height: 44px;
-        padding: 4px 6px;
+        padding: 4px 2px;
       }
     }
     /* Pantalla muy baja en horizontal: las cuatro filas de la leyenda no
@@ -233,7 +233,7 @@
           <ul>
             <li><strong>Color y gesto.</strong> Asocia cada color a un gesto sencillo. Las primeras rondas te recuerdan qu&eacute; toca hacer y puedes cambiar los textos antes de empezar.</li>
             <li><strong>Di el color.</strong> Aparece el nombre de un color sobre un fondo distinto. El reto es decir en voz alta el color del fondo, no la palabra escrita.</li>
-            <li><strong>Color y se&ntilde;al.</strong> Solo dos colores y dos tonos c&aacute;lidos muy distintos que se ven con calma al menos un segundo y medio.</li>
+            <li><strong>Color y se&ntilde;al.</strong> Con el azul y su tono agudo tocas la mesa, y con el rojo y su tono grave te quedas quieto. Cada se&ntilde;al dura al menos un segundo y medio.</li>
           </ul>
         </div>
         <div class="info-section">
@@ -256,12 +256,12 @@
   </div>
 
   <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
-  <script src="../../../../../assets/js/tts-bridge.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/tts-bridge.js?v=2.2.0"></script>
   <script src="../../../../../assets/js/cadence-scheduler.js?v=2.0.5"></script>
-  <script src="../../../../../assets/js/session-stats.js?v=2.0.10"></script>
-  <script src="../../../../../assets/js/session-stats-ui.js?v=2.1.0"></script>
-  <script src="../../../../../assets/js/session-mode.js?v=2.1.0"></script>
-  <script src="../../../../../assets/js/tool-config.js?v=2.1.0"></script>
-  <script src="colores.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/session-stats.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/session-stats-ui.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/tool-config.js?v=2.2.0"></script>
+  <script src="colores.js?v=2.2.0"></script>
 </body>
 </html>

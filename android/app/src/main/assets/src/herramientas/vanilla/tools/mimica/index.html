@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#00bec8">
   <title>M&iacute;mica de Cada D&iacute;a · Ludovita</title>
-  <link rel="stylesheet" href="../../css/tool-base.css?v=2.1.1">
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.2.0">
   <style>
     .mimica-stage {
       flex: 1;
@@ -188,6 +188,9 @@
           <button type="button" id="btnSolved" class="mimica-btn mimica-btn--success" style="display: none;" onclick="tool.markSolved()">
             <span class="material-symbols-sharp" aria-hidden="true">check_circle</span><span>&iexcl;Acertado!</span>
           </button>
+          <button type="button" id="btnPass" class="mimica-btn" style="display: none;" onclick="tool.passTurn()">
+            <span class="material-symbols-sharp" aria-hidden="true">skip_next</span><span>Pasar turno</span>
+          </button>
           <button type="button" id="btnSwap" class="mimica-btn" onclick="tool.swapCard()">
             <span class="material-symbols-sharp" aria-hidden="true">shuffle</span><span>Cambiar tarjeta</span>
           </button>
@@ -217,6 +220,7 @@
             <li>Quien tiene el turno pulsa <strong>Ver mi tarjeta</strong> para leerla en secreto.</li>
             <li>Pulsa <strong>Ocultar y actuar</strong> y representa la escena solo con gestos.</li>
             <li>Cuando el grupo acierte, pulsa <strong>&iexcl;Acertado!</strong> y pasa el turno.</li>
+            <li>Si no sale, pulsa <strong>Pasar turno</strong> y le toca a la siguiente persona.</li>
             <li>Si prefieres otra escena, usa <strong>Cambiar tarjeta</strong> sin penalizaci&oacute;n.</li>
           </ol>
         </div>
@@ -225,10 +229,10 @@
   </div>
 
   <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
-  <script src="../../../../../assets/js/session-stats.js?v=2.0.10"></script>
-  <script src="../../../../../assets/js/session-stats-ui.js?v=2.1.0"></script>
-  <script src="../../../../../assets/js/session-mode.js?v=2.1.0"></script>
-  <script src="../../../../../assets/js/tool-config.js?v=2.1.0"></script>
-  <script src="mimica.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/session-stats.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/session-stats-ui.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/tool-config.js?v=2.2.0"></script>
+  <script src="mimica.js?v=2.2.0"></script>
 </body>
 </html>

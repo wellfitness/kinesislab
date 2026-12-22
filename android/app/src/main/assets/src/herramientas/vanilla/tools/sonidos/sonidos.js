@@ -30,6 +30,7 @@ class SonidosTool {
     this.targetSequence = [];
     this.enteredSequence = [];
     this.roundResolved = false;
+    this.roundHadMistake = false;
     this.sequenceTimer = null;
   }
 
@@ -255,7 +256,7 @@ class SonidosTool {
     this.stopEngine();
     if (window.ScreenWakeLock) ScreenWakeLock.release();
     let result = null;
-    if (window.SessionStats) result = SessionStats.session.end();
+    if (window.SessionStats) result = SessionStats.session.end({ minTrials: 3 });
     this.setPlayButton('play_arrow', 'INICIAR');
     this.setFinalizeVisible(false);
     this.totalTrials = 0;
@@ -391,6 +392,7 @@ class SonidosTool {
     this.resetIdentButtons();
     this.enteredSequence = [];
     this.roundResolved = false;
+    this.roundHadMistake = false;
 
     const ids = this.sonidosData.map(s => s.id);
     const seq = [];
@@ -459,7 +461,11 @@ class SonidosTool {
         if (window.SessionStats && this.sessionActive) {
           SessionStats.session.recordTrial({ stimulus: this.targetSequence.join('-'), correct: true });
         }
-        if (feedback) feedback.textContent = '¡Muy bien! Lo has cazado a la primera.';
+        if (feedback) {
+          feedback.textContent = this.roundHadMistake
+            ? '¡Muy bien! Ya lo tienes.'
+            : '¡Muy bien! Lo has cazado a la primera.';
+        }
         const nextBtn = document.getElementById('btnNextIdent');
         if (nextBtn) nextBtn.style.display = 'inline-flex';
         this.updateStats();
@@ -467,6 +473,9 @@ class SonidosTool {
         feedback.textContent = 'Bien el primero. ¿Cuál sonó después?';
       }
     } else {
+      this.roundHadMistake = true;
+      this.enteredSequence = [];
+      this.resetIdentButtons();
       if (btn) {
         btn.classList.add('is-try-again');
         setTimeout(() => btn.classList.remove('is-try-again'), 650);
@@ -474,8 +483,6 @@ class SonidosTool {
       if (feedback) {
         feedback.textContent = 'Casi. Pulsa "Repetir sonido" para escucharlo con calma.';
       }
-      this.enteredSequence = [];
-      this.resetIdentButtons();
     }
   }
 

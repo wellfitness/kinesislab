@@ -51,7 +51,14 @@ class MiniCoreografiaTool {
 
   speak(text) {
     if (!this.voiceEnabled || !window.KinesisTTS) return;
-    try { KinesisTTS.speak(text); } catch (_) {}
+    try {
+      KinesisTTS.cancel();
+      KinesisTTS.speak(text);
+    } catch (_) {}
+  }
+
+  silenceVoice() {
+    if (window.KinesisTTS) KinesisTTS.cancel();
   }
 
   pickRandomMove(excludeId) {
@@ -119,6 +126,7 @@ class MiniCoreografiaTool {
 
   changeVoice(checked) {
     this.voiceEnabled = Boolean(checked);
+    if (!this.voiceEnabled) this.silenceVoice();
   }
 
   stopTimer() {
@@ -138,8 +146,12 @@ class MiniCoreografiaTool {
     if (this.activeIdx >= this.routine.length) {
       this.activeIdx = 0;
       this.loops++;
+      if (window.SessionStats && this.sessionActive) {
+        SessionStats.session.recordTrial({ stimulus: 'loop' });
+      }
       if (this.style === 'guiada' && this.loops % 2 === 0) {
-        const swapIdx = Math.floor(Math.random() * this.routine.length);
+        // Nunca el paso 1, que es el que suena en este mismo instante.
+        const swapIdx = 1 + Math.floor(Math.random() * (this.routine.length - 1));
         this.routine[swapIdx] = this.pickRandomMove(this.routine[swapIdx].id);
         this.renderSteps();
       } else if (this.style === 'cadena' && this.routine.length < 8) {
@@ -172,6 +184,7 @@ class MiniCoreografiaTool {
       this.activeIdx = -1;
       this.buildRoutine();
       this.renderSteps();
+      this.updateStats();
       if (window.KinesisSession) KinesisSession.set('running');
       if (window.ScreenWakeLock) ScreenWakeLock.request();
       if (window.SessionStats) {
@@ -183,6 +196,7 @@ class MiniCoreografiaTool {
     } else if (this.isPlaying) {
       this.isPlaying = false;
       this.stopTimer();
+      this.silenceVoice();
       if (window.KinesisSession) KinesisSession.set('paused');
       if (window.ScreenWakeLock) ScreenWakeLock.release();
       this.setPlayButton('play_arrow', 'REANUDAR');
@@ -201,17 +215,19 @@ class MiniCoreografiaTool {
     this.isPlaying = false;
     this.sessionActive = false;
     this.stopTimer();
+    this.silenceVoice();
     if (window.KinesisSession) KinesisSession.set('idle');
     if (window.ScreenWakeLock) ScreenWakeLock.release();
-    const record = window.SessionStats
-      ? SessionStats.session.finish({ trials: Math.max(this.totalSteps, 1), hits: this.loops, misses: 0 })
-      : { toolId: 'mini-coreografia', stats: { trials: this.totalSteps, hits: this.loops } };
+    let result = null;
+    if (window.SessionStats) result = SessionStats.session.end({ primaryMetric: 'total', minTrials: 1 });
     this.setPlayButton('play_arrow', 'INICIAR');
     this.setFinalizeVisible(false);
     this.activeIdx = -1;
     this.renderSteps();
     this.setTitle('Pulsa INICIAR para seguir la secuencia');
-    if (window.SessionStatsUI) SessionStatsUI.showResults(record);
+    if (result && result.summary && result.summary.total >= 1 && window.SessionStatsUI) {
+      SessionStatsUI.showResults(result.summary, result.comparison);
+    }
   }
 
   setTitle(text) {
@@ -228,7 +244,7 @@ class MiniCoreografiaTool {
 
   setFinalizeVisible(visible) {
     const btn = document.getElementById('btnFinalize');
-    if (btn) btn.style.display = visible ? '' : 'none';
+    if (btn) btn.classList.toggle('visible', visible);
   }
 
   updateStats() {
@@ -241,13 +257,12 @@ class MiniCoreografiaTool {
 
 const tool = new MiniCoreografiaTool();
 window.tool = tool;
-tool.setFinalizeVisible(false);
 
 if (window.KinesisConfig) {
   KinesisConfig.bind('mini-coreografia', [
-    { key: 'style', selector: '#styleSelect', apply: v => tool.changeStyle(v) },
-    { key: 'speed', selector: '#speedSelect', apply: v => tool.changeSpeed(v) },
-    { key: 'voice', selector: '#voiceCheck', apply: v => tool.changeVoice(v) }
+    { key: 'style', selector: '#styleSelect' },
+    { key: 'speed', selector: '#speedSelect' },
+    { key: 'voice', selector: '#voiceCheck' }
   ]);
 }
 if (window.KinesisSession) {
@@ -256,5 +271,11 @@ if (window.KinesisSession) {
   });
 }
 if (window.SessionStatsUI) {
-  SessionStatsUI.init('mini-coreografia');
+  SessionStatsUI.init({
+    toolId: 'mini-coreografia',
+    toolName: 'Mini Coreografía',
+    primaryMetric: 'total',
+    onRepeat: () => tool.togglePlay(),
+    onClose: () => {}
+  });
 }

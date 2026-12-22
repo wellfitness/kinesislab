@@ -12,7 +12,7 @@ class D50Tool {
     this.misses = 0;
     this.totalTrials = 0;
     this.currentAnswer = null;
-    this.responded = false;
+    this.responded = true;
     this.trialStart = 0;
     this.reactionTimes = [];
     this.audioCtx = null;
@@ -171,7 +171,23 @@ class D50Tool {
     this.misses = 0;
     this.totalTrials = 0;
     this.reactionTimes = [];
+    this.responded = true;
     this.updateStats();
+  }
+
+  // Primero se decide si el resultado pasa de 50, para que las dos respuestas
+  // salgan por igual, y después se buscan dos números que lo den.
+  generateOperation(op) {
+    const between = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+    const above = Math.random() < 0.5;
+    if (op === 'suma') {
+      const result = above ? between(51, 88) : between(10, 49);
+      const num1 = between(Math.max(5, result - 44), Math.min(44, result - 5));
+      return { num1, num2: result - num1, result };
+    }
+    const result = above ? between(51, 89) : between(5, 49);
+    const num2 = between(Math.max(5, 15 - result), 99 - result);
+    return { num1: result + num2, num2, result };
   }
 
   showTrial() {
@@ -179,29 +195,15 @@ class D50Tool {
       ? (Math.random() < 0.5 ? 'suma' : 'resta')
       : this.mode;
 
-    let num1, num2, result, opSymbol, spokenOp;
-    if (chosenOp === 'suma') {
-      do {
-        num1 = Math.floor(Math.random() * 40) + 5;
-        num2 = Math.floor(Math.random() * 40) + 5;
-      } while (num1 + num2 === 50);
-      result = num1 + num2;
-      opSymbol = '+';
-      spokenOp = `${num1} más ${num2}`;
-    } else {
-      do {
-        num1 = Math.floor(Math.random() * 85) + 15;
-        num2 = Math.floor(Math.random() * (num1 - 5)) + 5;
-      } while (num1 - num2 === 50);
-      result = num1 - num2;
-      opSymbol = '−';
-      spokenOp = `${num1} menos ${num2}`;
-    }
+    const { num1, num2, result } = this.generateOperation(chosenOp);
+    const opSymbol = chosenOp === 'suma' ? '+' : '−';
+    const spokenOp = `${num1} ${chosenOp === 'suma' ? 'más' : 'menos'} ${num2}`;
 
     this.currentAnswer = result > 50 ? 'mayor' : 'menor';
+    // Al reanudar tras una pausa, la operación sin contestar no suma otra ronda.
+    if (this.responded) this.totalTrials++;
     this.responded = false;
     this.trialStart = performance.now();
-    this.totalTrials++;
 
     document.getElementById('d50Text').textContent = num1 + ' ' + opSymbol + ' ' + num2;
     document.querySelectorAll('.d50-answer-btn').forEach(btn => {
@@ -220,26 +222,24 @@ class D50Tool {
   }
 
   evaluateAndNext() {
-    if (!this.isPlaying || this.isManual) return;
-    if (!this.responded) {
-      this.misses++;
-      const correctBtn = document.querySelector(`.d50-answer-btn[data-answer="${this.currentAnswer}"]`);
-      if (correctBtn) correctBtn.classList.add('correct');
-      this.recordTrial({ stimulus: this.currentAnswer, correct: false, errorType: 'omission' });
-      this.updateStats();
-      this.stopEngine();
-      this.isPlaying = true;
-      if (window.ScreenWakeLock) ScreenWakeLock.request();
-      this.pendingRestart = setTimeout(() => {
-        this.pendingRestart = null;
-        if (!this.isPlaying) return;
-        this.showTrial();
-        if (!this.isManual && this.scheduler) this.scheduler.start();
-      }, 900);
-      return;
-    }
-    this.showTrial();
+    if (!this.isPlaying || this.isManual || this.responded) return;
+    this.responded = true;
+    this.misses++;
+    const correctBtn = document.querySelector(`.d50-answer-btn[data-answer="${this.currentAnswer}"]`);
+    if (correctBtn) correctBtn.classList.add('correct');
+    this.recordTrial({ stimulus: this.currentAnswer, correct: false, errorType: 'omission' });
     this.updateStats();
+    this.scheduleNextTrial(900);
+  }
+
+  scheduleNextTrial(delayMs) {
+    if (this.scheduler) this.scheduler.stop();
+    this.pendingRestart = setTimeout(() => {
+      this.pendingRestart = null;
+      if (!this.isPlaying) return;
+      this.showTrial();
+      if (!this.isManual && this.scheduler) this.scheduler.start();
+    }, delayMs);
   }
 
   handleAnswer(answer) {
@@ -266,12 +266,7 @@ class D50Tool {
     }
     this.updateStats();
 
-    if (this.isManual) {
-      this.pendingRestart = setTimeout(() => {
-        this.pendingRestart = null;
-        if (this.isPlaying) this.showTrial();
-      }, 1000);
-    }
+    this.scheduleNextTrial(1000);
   }
 
   recordTrial(trial) {

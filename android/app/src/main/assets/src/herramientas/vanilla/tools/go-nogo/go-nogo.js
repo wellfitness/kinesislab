@@ -2,27 +2,27 @@ class GoNoGoTool {
   constructor() {
     this.levels = {
       basic: {
-        goColor: { bg: '#10b981', label: 'TOCA', icon: 'touch_app', areaClass: 'stimulus-area--go' },
-        nogoColors: [{ bg: '#e11d48', label: 'FRENA', icon: 'block', areaClass: 'stimulus-area--nogo' }],
+        goColor: { bg: '#10b981', name: 'VERDE', label: 'TOCA', icon: 'touch_app', areaClass: 'stimulus-area--go' },
+        nogoColors: [{ bg: '#e11d48', name: 'ROJO', label: 'FRENA', icon: 'block', areaClass: 'stimulus-area--nogo' }],
         instructions: ['Verde para tocar la pantalla', 'Rojo para frenar y esperar'],
         goRatio: 0.6
       },
       distractors: {
-        goColor: { bg: '#10b981', label: 'TOCA', icon: 'touch_app', areaClass: 'stimulus-area--go' },
+        goColor: { bg: '#10b981', name: 'VERDE', label: 'TOCA', icon: 'touch_app', areaClass: 'stimulus-area--go' },
         nogoColors: [
-          { bg: '#e11d48', label: 'FRENA', icon: 'block', areaClass: 'stimulus-area--nogo' },
-          { bg: '#eab308', label: 'FRENA', icon: 'block', areaClass: 'stimulus-area--nogo-yellow' },
-          { bg: '#3b82f6', label: 'FRENA', icon: 'block', areaClass: 'stimulus-area--nogo-blue' }
+          { bg: '#e11d48', name: 'ROJO', label: 'FRENA', icon: 'block', areaClass: 'stimulus-area--nogo' },
+          { bg: '#eab308', name: 'AMARILLO', label: 'FRENA', icon: 'block', areaClass: 'stimulus-area--nogo-yellow' },
+          { bg: '#3b82f6', name: 'AZUL', label: 'FRENA', icon: 'block', areaClass: 'stimulus-area--nogo-blue' }
         ],
         instructions: ['Solo verde para tocar', 'Cualquier otro color frena'],
         goRatio: 0.6
       },
       inverted: {
-        goColor: { bg: '#e11d48', label: 'TOCA', icon: 'touch_app', areaClass: 'stimulus-area--nogo' },
+        goColor: { bg: '#e11d48', name: 'ROJO', label: 'TOCA', icon: 'touch_app', areaClass: 'stimulus-area--nogo' },
         nogoColors: [
-          { bg: '#10b981', label: 'FRENA', icon: 'block', areaClass: 'stimulus-area--go' },
-          { bg: '#eab308', label: 'FRENA', icon: 'block', areaClass: 'stimulus-area--nogo-yellow' },
-          { bg: '#3b82f6', label: 'FRENA', icon: 'block', areaClass: 'stimulus-area--nogo-blue' }
+          { bg: '#10b981', name: 'VERDE', label: 'FRENA', icon: 'block', areaClass: 'stimulus-area--go' },
+          { bg: '#eab308', name: 'AMARILLO', label: 'FRENA', icon: 'block', areaClass: 'stimulus-area--nogo-yellow' },
+          { bg: '#3b82f6', name: 'AZUL', label: 'FRENA', icon: 'block', areaClass: 'stimulus-area--nogo-blue' }
         ],
         instructions: ['Solo rojo para tocar', 'Cualquier otro color frena'],
         goRatio: 0.6
@@ -290,8 +290,11 @@ class GoNoGoTool {
     }
 
     circle.style.background = color.bg;
-    circle.querySelector('.material-symbols-sharp').textContent = color.icon;
-    label.textContent = color.label;
+    // Fuera del nivel básico hay que decidir por el color, así que la pantalla
+    // y la voz dicen cuál es y no qué hacer con él.
+    const guided = this.currentLevel === 'basic';
+    circle.querySelector('.material-symbols-sharp').textContent = guided ? color.icon : 'circle';
+    label.textContent = guided ? color.label : color.name;
     label.style.color = color.bg;
     container.classList.add(color.areaClass);
 
@@ -301,28 +304,20 @@ class GoNoGoTool {
     // Modo voz: anunciar por voz y registrar el trial al instante (sin tap esperado)
     if (this.currentMode === 'voice') {
       this.rounds++;
-      const word = (this.currentTrial === 'go') ? this.voiceWordGo() : this.voiceWordNoGo();
-      this.speak(word);
+      this.speak(guided && !isGo ? 'alto' : color.name.toLowerCase());
       this.recordTrial({ stimulus: this.currentTrial });
     }
-  }
-
-  voiceWordGo() {
-    // El nivel "invertido" usa rojo como go; aún así decimos el color real
-    return this.currentLevel === 'inverted' ? 'rojo' : 'verde';
-  }
-  voiceWordNoGo() {
-    return 'alto';
   }
 
   evaluateAndNext() {
     if (!this.isPlaying) return;
 
+    let missed = false;
     // En modo táctil cerramos el trial anterior antes del siguiente
     if (this.currentMode === 'touch') {
       if (this.currentTrial === 'go' && !this.responded) {
         this.misses++;
-        this.showFeedback('miss');
+        missed = true;
         this.recordTrial({ stimulus: 'go', correct: false, errorType: 'omission' });
       } else if (this.currentTrial === 'nogo' && !this.responded) {
         this.recordTrial({ stimulus: 'nogo', correct: true });
@@ -330,6 +325,8 @@ class GoNoGoTool {
     }
 
     this.showTrial();
+    // Después de showTrial, que limpia los avisos de la señal anterior.
+    if (missed) this.showFeedback('miss');
     this.updateStats();
   }
 

@@ -32,12 +32,13 @@ class MemoriaTool {
         { icon: 'landscape', color: '#fb923c' },
         { icon: 'cruelty_free', color: '#f472b6' },
         { icon: 'umbrella', color: '#60a5fa' },
-        { icon: 'beach_access', color: '#facc15' }
+        { icon: 'ac_unit', color: '#e2e8f0' }
       ]
     };
     this.currentLevel = 'easy';
     this.playerCount = 1;
     this.currentPlayer = 1;
+    this.playerPairs = [0, 0, 0, 0];
     this.deckKey = 'todo';
     this.cards = [];
     this.flipped = [];
@@ -77,6 +78,13 @@ class MemoriaTool {
     this.reset();
   }
 
+  scoreText() {
+    return this.playerPairs
+      .slice(0, this.playerCount)
+      .map((pairs, i) => `J${i + 1}\u00a0${pairs}`)
+      .join(' · ');
+  }
+
   updateTurnBanner() {
     const banner = document.getElementById('turnBanner');
     const text = document.getElementById('turnBannerText');
@@ -84,6 +92,7 @@ class MemoriaTool {
     if (this.playerCount > 1) {
       banner.style.display = 'inline-flex';
       text.textContent = `Turno de Jugador ${this.currentPlayer}`;
+      document.getElementById('turnScores').textContent = this.scoreText();
     } else {
       banner.style.display = 'none';
     }
@@ -100,6 +109,7 @@ class MemoriaTool {
     this.attempts = 0;
     this.matched = 0;
     this.currentPlayer = 1;
+    this.playerPairs = [0, 0, 0, 0];
     this.flipped = [];
     this.locked = false;
     this.gameStarted = false;
@@ -152,12 +162,15 @@ class MemoriaTool {
       result = SessionStats.session.end({
         matched: this.matched,
         totalPairs: this.totalPairs,
+        primaryMetric: 'accuracy',
         minTrials: 3
       });
     }
 
     if (result && result.summary && result.summary.total >= 3 && window.SessionStatsUI) {
-      SessionStatsUI.showResults(result.summary, result.comparison);
+      SessionStatsUI.showResults(result.summary, result.comparison, this.playerCount > 1
+        ? { customFeedback: `¡Partida terminada! Parejas de cada uno, ${this.scoreText()}` }
+        : undefined);
     }
   }
 
@@ -246,6 +259,8 @@ class MemoriaTool {
       cardA.isMatched = true;
       cardB.isMatched = true;
       this.matched++;
+      this.playerPairs[this.currentPlayer - 1]++;
+      this.updateTurnBanner();
 
       this.resolveTimer = setTimeout(() => {
         this.resolveTimer = null;

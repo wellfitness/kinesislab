@@ -24,7 +24,7 @@ const OjoLincePool = [
   { id: 'phone', label: 'Teléfono', color: '#4ade80' },
   { id: 'mail', label: 'Carta', color: '#fb923c' },
   { id: 'shopping_cart', label: 'Carro', color: '#c084fc' },
-  { id: 'beach_access', label: 'Sombrilla', color: '#fbbf24' },
+  { id: 'ac_unit', label: 'Copo de nieve', color: '#e2e8f0' },
   { id: 'park', label: 'Árbol', color: '#4ade80' },
   { id: 'water_drop', label: 'Gota', color: '#38bdf8' },
   { id: 'anchor', label: 'Ancla', color: '#22d3ee' },
@@ -76,8 +76,10 @@ class OjoLinceTool {
     this.mode = 'cooperativo';
     this.size = 6;
     this.playerCount = 2;
-    this.selectedPlayer = 1;
+    this.selectedPlayer = 0;
     this.scores = [0, 0, 0, 0];
+    this.restingPlayer = 0;
+    this.lastWinner = 0;
     this.isPlaying = false;
     this.sessionActive = false;
     this.pair = null;
@@ -92,7 +94,7 @@ class OjoLinceTool {
     const pg = document.getElementById('playersGroup');
     if (pg) pg.style.display = this.mode === 'duelo' ? '' : 'none';
     this.scores = [0, 0, 0, 0];
-    this.selectedPlayer = 1;
+    this.selectedPlayer = 0;
     this.renderDuelBar();
   }
 
@@ -106,7 +108,7 @@ class OjoLinceTool {
     const n = parseInt(val, 10);
     this.playerCount = [2, 3, 4].includes(n) ? n : 2;
     this.scores = [0, 0, 0, 0];
-    this.selectedPlayer = 1;
+    this.selectedPlayer = 0;
     this.renderDuelBar();
   }
 
@@ -117,6 +119,7 @@ class OjoLinceTool {
       this.hits = 0;
       this.rounds = 0;
       this.scores = [0, 0, 0, 0];
+      this.lastWinner = 0;
       if (window.KinesisSession) KinesisSession.set('running');
       if (window.ScreenWakeLock) ScreenWakeLock.request();
       if (window.SessionStats) {
@@ -124,7 +127,6 @@ class OjoLinceTool {
       }
       this.setPlayButton('pause', 'PAUSA');
       this.setFinalizeVisible(true);
-      this.renderDuelBar();
       this.newRound();
     } else if (this.isPlaying) {
       this.isPlaying = false;
@@ -137,7 +139,7 @@ class OjoLinceTool {
       if (window.KinesisSession) KinesisSession.set('running');
       if (window.ScreenWakeLock) ScreenWakeLock.request();
       this.setPlayButton('pause', 'PAUSA');
-      this.newRound();
+      if (this.roundLocked) this.newRound();
     }
     this.updateStats();
   }
@@ -163,11 +165,22 @@ class OjoLinceTool {
     clearTimeout(this.nextTimer);
     this.roundLocked = false;
     this.rounds++;
+    this.restingPlayer = this.playerToRest();
+    this.lastWinner = 0;
+    this.selectedPlayer = 0;
+    this.renderDuelBar();
     this.pair = generateLincePair(OjoLincePool, this.size);
     this.renderCard('linceCardA', this.pair.cardA);
     this.renderCard('linceCardB', this.pair.cardB);
     this.updateStatus();
     this.updateStats();
+  }
+
+  // Descansa una ronda quien acaba de ganar si ya saca dos puntos o más.
+  playerToRest() {
+    if (this.mode !== 'duelo' || !this.lastWinner) return 0;
+    const lowest = Math.min(...this.scores.slice(0, this.playerCount));
+    return this.scores[this.lastWinner - 1] - lowest >= 2 ? this.lastWinner : 0;
   }
 
   renderCard(containerId, items) {
@@ -206,7 +219,9 @@ class OjoLinceTool {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'duel-claim-btn' + (this.selectedPlayer === i ? ' is-active' : '');
-      btn.textContent = `J${i}: ${this.scores[i - 1]}`;
+      btn.textContent = `J${i} · ${this.scores[i - 1]}`;
+      btn.setAttribute('aria-pressed', String(this.selectedPlayer === i));
+      btn.disabled = this.restingPlayer === i;
       btn.onclick = () => {
         this.selectedPlayer = i;
         this.renderDuelBar();
@@ -219,15 +234,11 @@ class OjoLinceTool {
     const el = document.getElementById('linceStatus');
     if (!el) return;
     if (this.mode === 'duelo') {
-      const activeScores = this.scores.slice(0, this.playerCount);
-      const max = Math.max(...activeScores);
-      const min = Math.min(...activeScores);
-      if (max - min >= 2) {
-        const leaderIdx = activeScores.indexOf(max) + 1;
-        el.textContent = `J${leaderIdx} lleva ventaja. Descansa esta ronda para dar emoción.`;
+      if (this.restingPlayer) {
+        el.textContent = `J${this.restingPlayer} lleva ventaja y descansa esta ronda. ¿Quién lo ve ahora?`;
         return;
       }
-      el.textContent = 'Elige quién lo vio primero y toca el dibujo repetido';
+      el.textContent = 'Quien lo vea primero toca su botón y después el dibujo repetido';
       return;
     }
     el.textContent = 'Buscad juntos el único dibujo que sale en las dos tarjetas';
@@ -235,11 +246,17 @@ class OjoLinceTool {
 
   handleTap(itemId, btn) {
     if (!this.isPlaying || !this.pair || this.roundLocked) return;
+    if (this.mode === 'duelo' && !this.selectedPlayer) {
+      const status = document.getElementById('linceStatus');
+      if (status) status.textContent = 'Primero toca el botón de quien lo ha visto';
+      return;
+    }
     if (itemId === this.pair.matchId) {
       this.roundLocked = true;
       this.hits++;
       if (this.mode === 'duelo') {
         this.scores[this.selectedPlayer - 1]++;
+        this.lastWinner = this.selectedPlayer;
         this.renderDuelBar();
       }
       document.querySelectorAll(`.lince-item-btn[data-item-id="${itemId}"]`).forEach(b => b.classList.add('is-match'));

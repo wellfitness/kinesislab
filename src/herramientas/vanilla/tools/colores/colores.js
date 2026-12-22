@@ -7,7 +7,7 @@ class ColoresTool {
       { name: 'AMARILLO', hex: '#eab308', icon: 'star', action: 'GUIÑO', tone: 783.99 }
     ];
     this.colorSoundPairs = [
-      { name: 'AZUL', hex: '#2563eb', icon: 'circle', action: 'TOCA', freq: 523.25 },
+      { name: 'AZUL', hex: '#2563eb', icon: 'circle', action: 'TOCA MESA', freq: 523.25 },
       { name: 'ROJO', hex: '#e11d48', icon: 'favorite', action: 'PAUSA', freq: 329.63 }
     ];
     this.scheduler = null;
@@ -238,7 +238,7 @@ class ColoresTool {
       intro.innerHTML = 'Ignora la palabra y di en voz alta el color del fondo';
       intro.style.display = '';
     } else if (this.level === 'color-sound') {
-      intro.innerHTML = 'Dos colores y dos tonos c&aacute;lidos. Sigue la se&ntilde;al con calma';
+      intro.innerHTML = 'Azul con tono agudo, toca la mesa. Rojo con tono grave, qu&eacute;date quieto';
       intro.style.display = '';
     } else if (!this.isPlaying) {
       intro.innerHTML = 'Elige modo, ajusta tus gestos si quieres y pulsa INICIAR';
@@ -285,7 +285,7 @@ class ColoresTool {
       textEl.textContent = item.name;
       actionEl.style.color = tinta;
       actionEl.style.textShadow = tinta === 'white' ? '2px 4px 8px rgba(0,0,0,0.5)' : 'none';
-      actionEl.textContent = idx === 0 ? 'TONO AGUDO' : 'TONO GRAVE';
+      actionEl.textContent = item.action;
       actionEl.classList.add('visible');
 
       this.playWarmChime(idx === 0);
@@ -320,9 +320,12 @@ class ColoresTool {
     textEl.style.textShadow = tinta === 'white' ? '0px 4px 10px rgba(0,0,0,0.5)' : 'none';
     actionEl.style.textShadow = tinta === 'white' ? '2px 4px 8px rgba(0,0,0,0.6)' : 'none';
 
+    // En «Di el color» la voz lee la palabra escrita, que es la trampa. Decir
+    // el color del fondo sería dar la respuesta.
+    let spokenWord = col.name;
     if (this.level === 'stroop') {
-      const distractorIndex = this.pickDistractorIndex(colorIndex);
-      textEl.textContent = this.coloresData[distractorIndex].name;
+      spokenWord = this.coloresData[this.pickDistractorIndex(colorIndex)].name;
+      textEl.textContent = spokenWord;
       textEl.style.display = '';
       actionEl.classList.remove('visible');
     } else {
@@ -345,7 +348,7 @@ class ColoresTool {
 
     if (this.currentMode === 'voice' && window.KinesisTTS) {
       KinesisTTS.cancel();
-      KinesisTTS.speak(col.name.toLowerCase());
+      KinesisTTS.speak(spokenWord.toLowerCase());
     }
 
     if (window.SessionStats && this.sessionActive) {
@@ -368,7 +371,11 @@ if (window.KinesisConfig) {
     { key: 'modo', selector: '#modeSelect' },
     { key: 'nivel', selector: 'select[name="level"]' },
     { key: 'tiempo', selector: 'select[name="speed"]' },
-    { key: 'cadencia', selector: '#btnJitter' }
+    { key: 'cadencia', selector: '#btnJitter' },
+    { key: 'gesto-rojo', selector: 'input[name="action-rojo"]' },
+    { key: 'gesto-azul', selector: 'input[name="action-azul"]' },
+    { key: 'gesto-verde', selector: 'input[name="action-verde"]' },
+    { key: 'gesto-amarillo', selector: 'input[name="action-amarillo"]' }
   ]);
 }
 

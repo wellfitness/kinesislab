@@ -436,9 +436,11 @@
     return el;
   }
 
+  const GUEST_HISTORY = '<p class="history-empty">Juegas como Invitado y esta partida no queda apuntada. Si quieres ver tu recorrido, crea un perfil con tu nombre en el botón de arriba.</p>';
+
   function buildHistoryPassive(s, isVoice, isCooperative) {
     const user = SessionStats.users.active();
-    if (!user) return '<p class="history-empty">Inicia sesión con tu nombre para guardar tu progreso.</p>';
+    if (!user) return GUEST_HISTORY;
     const all = SessionStats.history.getRecent(s.toolId, 50);
     // En juegos cooperativos contamos todas sus partidas; en voz filtramos por voz;
     // en estímulo puro filtramos por passive (sin rt/acc).
@@ -510,6 +512,7 @@
   }
 
   function buildHistory(s, c) {
+    if (!SessionStats.users.active()) return GUEST_HISTORY;
     if (!c || (!c.personalBest && c.personalAvg == null)) {
       return '<p class="history-empty">Esta es tu primera sesión guardada. ¡Sigue así!</p>';
     }

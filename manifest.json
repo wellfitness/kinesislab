@@ -1,7 +1,7 @@
 {
   "name": "Ludovita — Vivir también es jugar",
   "short_name": "Ludovita",
-  "description": "20 retos interactivos para despertar tus reflejos, mejorar tu equilibrio y proteger tu agilidad mental a partir de los 40.",
+  "description": "21 juegos interactivos para despertar reflejos, cuidar la memoria y compartir un buen rato a partir de los 40.",
   "start_url": "./index.html",
   "id": "kinesislab-ecm",
   "scope": "./",
@@ -10,7 +10,7 @@
   "background_color": "#000806",
   "theme_color": "#00bec8",
   "orientation": "any",
-  "categories": ["health", "fitness", "medical"],
+  "categories": ["games", "lifestyle"],
   "lang": "es",
   "dir": "ltr",
   "icons": [

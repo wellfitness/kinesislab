@@ -10,7 +10,7 @@
   <title>Parejas · Ludovita</title>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Righteous&family=ABeeZee&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../css/tool-base.css?v=2.1.1">
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.2.0">
   <style>
     .memoria-grid {
       display: grid;
@@ -131,6 +131,20 @@
     @media (min-width: 1280px) {
       .memoria-grid { max-width: min(680px, 58vh); }
     }
+    .turn-banner {
+      flex-wrap: wrap;
+      justify-content: center;
+      column-gap: 8px;
+      row-gap: 0;
+      border-radius: 16px;
+    }
+    .turn-scores {
+      flex-basis: 100%;
+      text-align: center;
+      color: white;
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+    }
   </style>
 </head>
 <body>
@@ -181,6 +195,7 @@
       <div id="turnBanner" class="turn-banner" style="display: none;">
         <span class="material-symbols-sharp" aria-hidden="true">person</span>
         <span id="turnBannerText">Turno de Jugador 1</span>
+        <span id="turnScores" class="turn-scores"></span>
       </div>
       <p class="stimulus-instruction">Encuentra las parejas sin prisa, volteando dos cartas por turno</p>
       <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 0;">
@@ -208,7 +223,7 @@
         <div class="info-section">
           <h4><span class="material-symbols-sharp">tune</span> Opciones</h4>
           <ul>
-            <li><strong>Turnos.</strong> Elige <strong>2, 3 o 4 jugadores</strong> para que aparezca el aviso del turno en pantalla.</li>
+            <li><strong>Turnos.</strong> Elige <strong>2, 3 o 4 jugadores</strong> para que veas en pantalla a qui&eacute;n le toca y cu&aacute;ntas parejas lleva cada uno.</li>
             <li><strong>Baraja.</strong> Elige objetos de <strong>Cotidiano</strong>, <strong>Naturaleza</strong> o <strong>Todo</strong> mezclado.</li>
           </ul>
         </div>
@@ -217,10 +232,10 @@
   </div>
 
   <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
-  <script src="../../../../../assets/js/session-stats.js?v=2.0.10"></script>
-  <script src="../../../../../assets/js/session-stats-ui.js?v=2.1.0"></script>
-  <script src="../../../../../assets/js/session-mode.js?v=2.1.0"></script>
-  <script src="../../../../../assets/js/tool-config.js?v=2.1.0"></script>
-  <script src="memoria.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/session-stats.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/session-stats-ui.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/tool-config.js?v=2.2.0"></script>
+  <script src="memoria.js?v=2.2.0"></script>
 </body>
 </html>

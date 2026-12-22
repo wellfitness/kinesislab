@@ -1,3 +1,7 @@
+// El tamaño es el puesto de menor a mayor. Los vecinos de lista pueden
+// parecerse, por eso una ronda nunca junta dos puestos seguidos.
+const MIN_SIZE_GAP = 2;
+
 const ListSortingData = {
   ANIMALS: [
     { name: 'HORMIGA', size: 1, category: 'animals' },
@@ -11,37 +15,33 @@ const ListSortingData = {
     { name: 'ZORRO', size: 9, category: 'animals' },
     { name: 'PERRO', size: 10, category: 'animals' },
     { name: 'OVEJA', size: 11, category: 'animals' },
-    { name: 'CERDO', size: 12, category: 'animals' },
+    { name: 'CABRA', size: 12, category: 'animals' },
     { name: 'CIERVO', size: 13, category: 'animals' },
     { name: 'LEÓN', size: 14, category: 'animals' },
-    { name: 'CABALLO', size: 15, category: 'animals' },
+    { name: 'OSO', size: 15, category: 'animals' },
     { name: 'VACA', size: 16, category: 'animals' },
-    { name: 'OSO', size: 17, category: 'animals' },
+    { name: 'CABALLO', size: 17, category: 'animals' },
     { name: 'HIPOPÓTAMO', size: 18, category: 'animals' },
     { name: 'JIRAFA', size: 19, category: 'animals' },
     { name: 'ELEFANTE', size: 20, category: 'animals' }
   ],
   HOME_ITEMS: [
-    { name: 'CLIP', size: 1, category: 'home' },
-    { name: 'BOTÓN', size: 2, category: 'home' },
-    { name: 'MONEDA', size: 3, category: 'home' },
-    { name: 'LLAVE', size: 4, category: 'home' },
-    { name: 'CUCHARILLA', size: 5, category: 'home' },
-    { name: 'CEPILLO DE DIENTES', size: 6, category: 'home' },
-    { name: 'TAZA', size: 7, category: 'home' },
-    { name: 'ZAPATO', size: 8, category: 'home' },
-    { name: 'LIBRO', size: 9, category: 'home' },
-    { name: 'TOSTADORA', size: 10, category: 'home' },
-    { name: 'SARTÉN', size: 11, category: 'home' },
-    { name: 'ALMOHADA', size: 12, category: 'home' },
-    { name: 'SILLA', size: 13, category: 'home' },
-    { name: 'MESITA DE NOCHE', size: 14, category: 'home' },
-    { name: 'BICICLETA', size: 15, category: 'home' },
-    { name: 'NEVERA', size: 16, category: 'home' },
-    { name: 'SOFÁ', size: 17, category: 'home' },
-    { name: 'CAMA DE MATRIMONIO', size: 18, category: 'home' },
-    { name: 'COCHE', size: 19, category: 'home' },
-    { name: 'AUTOBÚS', size: 20, category: 'home' }
+    { name: 'BOTÓN', size: 1, category: 'home' },
+    { name: 'MONEDA', size: 2, category: 'home' },
+    { name: 'LLAVE', size: 3, category: 'home' },
+    { name: 'CUCHARILLA', size: 4, category: 'home' },
+    { name: 'VASO', size: 5, category: 'home' },
+    { name: 'LIBRO', size: 6, category: 'home' },
+    { name: 'TOSTADORA', size: 7, category: 'home' },
+    { name: 'CUBO', size: 8, category: 'home' },
+    { name: 'MICROONDAS', size: 9, category: 'home' },
+    { name: 'SILLA', size: 10, category: 'home' },
+    { name: 'LAVADORA', size: 11, category: 'home' },
+    { name: 'NEVERA', size: 12, category: 'home' },
+    { name: 'SOFÁ', size: 13, category: 'home' },
+    { name: 'CAMA DE MATRIMONIO', size: 14, category: 'home' },
+    { name: 'COCHE', size: 15, category: 'home' },
+    { name: 'GARAJE', size: 16, category: 'home' }
   ]
 };
 
@@ -158,7 +158,7 @@ class ListSortingTool {
     this.setFinalizeVisible(false);
 
     let result = null;
-    if (window.SessionStats) result = SessionStats.session.end();
+    if (window.SessionStats) result = SessionStats.session.end({ primaryMetric: 'accuracy', minTrials: 3 });
 
     document.getElementById('playIcon').textContent = 'play_arrow';
     document.getElementById('playText').textContent = 'INICIAR';
@@ -253,7 +253,12 @@ class ListSortingTool {
       return Array.from(nums).map(n => ({ name: String(n), size: n, category: 'numbers' }));
     }
     const source = this.topic === 'home' ? this.homeItems : this.animals;
-    return this.shuffle([...source]).slice(0, count);
+    const picked = [];
+    for (const item of this.shuffle([...source])) {
+      if (picked.every(p => Math.abs(p.size - item.size) >= MIN_SIZE_GAP)) picked.push(item);
+      if (picked.length === count) break;
+    }
+    return picked;
   }
 
   getCorrectOrder(items, ascending) {

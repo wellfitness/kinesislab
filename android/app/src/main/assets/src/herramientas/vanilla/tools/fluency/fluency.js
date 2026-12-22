@@ -69,6 +69,7 @@ class FluencyTool {
     this.totalWords = 0;
     this.currentCategoryWords = 0;
     this.lastCategory = null;
+    this.countdownTimer = null;
     this.audioCtx = null;
   }
 
@@ -103,7 +104,34 @@ class FluencyTool {
 
   changeFilter(val) {
     this.filter = ['todo', 'temas', 'letras'].includes(val) ? val : 'todo';
-    if (this.isPlaying) this.runFluency();
+    this.nextTopic();
+  }
+
+  // El tema nuevo empieza siempre con su tiempo entero.
+  nextTopic() {
+    if (!this.isPlaying) return;
+    this.runFluency();
+    if (!this.isManual && this.scheduler) {
+      this.scheduler.stop();
+      this.scheduler.start();
+    }
+  }
+
+  startCountdown() {
+    clearInterval(this.countdownTimer);
+    this.countdownTimer = null;
+    const el = document.getElementById('fluencyTime');
+    if (this.isManual || !this.isPlaying) {
+      el.textContent = '';
+      return;
+    }
+    const endsAt = performance.now() + this.currentSpeed;
+    const render = () => {
+      const left = Math.max(0, Math.ceil((endsAt - performance.now()) / 1000));
+      el.textContent = left === 1 ? 'Queda 1 s' : `Quedan ${left} s`;
+    };
+    render();
+    this.countdownTimer = setInterval(render, 250);
   }
 
   setVoiceEnabled(checked) {
@@ -200,6 +228,7 @@ class FluencyTool {
   stopEngine() {
     if (window.KinesisTTS) KinesisTTS.cancel();
     if (this.scheduler) this.scheduler.stop();
+    this.startCountdown();
   }
 
   changeSpeed(val) {
@@ -237,6 +266,7 @@ class FluencyTool {
     document.getElementById('fluencyText').textContent = cat;
     document.getElementById('fluencyCounter').textContent = '0 ideas';
     this.beep(560, 75, 0.11);
+    this.startCountdown();
 
     if (this.voiceEnabled && window.KinesisTTS) {
       KinesisTTS.cancel();

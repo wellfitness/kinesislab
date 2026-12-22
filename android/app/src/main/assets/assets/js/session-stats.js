@@ -468,7 +468,7 @@
       const data = backup.build();
       const json = JSON.stringify(data, null, 2);
       const ts = new Date().toISOString().slice(0, 10);
-      const name = filename || `kineslab-backup-${ts}.json`;
+      const name = filename || `ludovita-backup-${ts}.json`;
       try {
         const blob = new Blob([json], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -510,7 +510,7 @@
       options = options || {};
       const mode = options.mode === 'replace' ? 'replace' : 'merge';
 
-      if (!data || !data.kineslabBackup) return { ok: false, error: 'No es un backup de KinesisLab' };
+      if (!data || !data.kineslabBackup) return { ok: false, error: 'Este archivo no es una copia de Ludovita' };
       if (data.version > BACKUP_VERSION) return { ok: false, error: 'Versión de backup más nueva que esta app' };
 
       const result = { ok: true, imported: { users: 0, sessions: 0, skipped: 0 } };

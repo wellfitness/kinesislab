@@ -75,8 +75,13 @@ class EstatuaSonTool {
   speak(text) {
     if (!this.voiceEnabled || !window.KinesisTTS) return;
     try {
+      KinesisTTS.cancel();
       KinesisTTS.speak(text);
     } catch (_) {}
+  }
+
+  silenceVoice() {
+    if (window.KinesisTTS) KinesisTTS.cancel();
   }
 
   getTempo() {
@@ -96,6 +101,7 @@ class EstatuaSonTool {
 
   changeVoice(checked) {
     this.voiceEnabled = Boolean(checked);
+    if (!this.voiceEnabled) this.silenceVoice();
   }
 
   clearTimers() {
@@ -106,7 +112,8 @@ class EstatuaSonTool {
 
   startMovingPhase() {
     if (!this.isPlaying) return;
-    this.clearTimers();
+    if (this.musicTimer) clearInterval(this.musicTimer);
+    if (this.phaseTimer) clearTimeout(this.phaseTimer);
     this.phase = 'moving';
     const tempo = this.getTempo();
     const moveText = this.moves[Math.floor(Math.random() * this.moves.length)];
@@ -119,11 +126,14 @@ class EstatuaSonTool {
       this.noteIdx++;
     }, tempo.noteMs);
 
-    this.secTimer = setInterval(() => {
-      if (!this.isPlaying) return;
-      this.elapsedSec++;
-      this.updateStats();
-    }, 1000);
+    // Un solo contador para toda la partida. Si se reiniciara en cada fase se
+    // perderían las fracciones de segundo de cada cambio.
+    if (!this.secTimer) {
+      this.secTimer = setInterval(() => {
+        this.elapsedSec++;
+        this.updateStats();
+      }, 1000);
+    }
 
     const waitMs = tempo.moveMin + Math.floor(Math.random() * (tempo.moveMax - tempo.moveMin));
     this.phaseTimer = setTimeout(() => this.startFreezePhase(), waitMs);
@@ -132,8 +142,12 @@ class EstatuaSonTool {
   startFreezePhase() {
     if (!this.isPlaying) return;
     if (this.musicTimer) { clearInterval(this.musicTimer); this.musicTimer = null; }
+    if (this.phaseTimer) { clearTimeout(this.phaseTimer); this.phaseTimer = null; }
     this.phase = 'freeze';
     this.statues++;
+    if (window.SessionStats && this.sessionActive) {
+      SessionStats.session.recordTrial({ stimulus: 'statue' });
+    }
     this.updateStats();
     this.playFreezeCue();
 
@@ -171,6 +185,7 @@ class EstatuaSonTool {
       this.elapsedSec = 0;
       this.noteIdx = 0;
       this.updateStats();
+      if (this.voiceEnabled && window.KinesisTTS) KinesisTTS.warmup();
       if (window.KinesisSession) KinesisSession.set('running');
       if (window.ScreenWakeLock) ScreenWakeLock.request();
       if (window.SessionStats) {
@@ -182,6 +197,7 @@ class EstatuaSonTool {
     } else if (this.isPlaying) {
       this.isPlaying = false;
       this.clearTimers();
+      this.silenceVoice();
       if (window.KinesisSession) KinesisSession.set('paused');
       if (window.ScreenWakeLock) ScreenWakeLock.release();
       this.setPlayButton('play_arrow', 'REANUDAR');
@@ -200,15 +216,17 @@ class EstatuaSonTool {
     this.isPlaying = false;
     this.sessionActive = false;
     this.clearTimers();
+    this.silenceVoice();
     if (window.KinesisSession) KinesisSession.set('idle');
     if (window.ScreenWakeLock) ScreenWakeLock.release();
-    const record = window.SessionStats
-      ? SessionStats.session.finish({ trials: Math.max(this.statues, 1), hits: this.statues, misses: 0 })
-      : { toolId: 'estatua-son', stats: { trials: this.statues, hits: this.statues } };
+    let result = null;
+    if (window.SessionStats) result = SessionStats.session.end({ primaryMetric: 'total', minTrials: 1 });
     this.setPlayButton('play_arrow', 'INICIAR');
     this.setFinalizeVisible(false);
     this.renderCard('', 'Listo', 'music_note', 'Pulsa INICIAR', 'Muévete con la música y quédate quieto al cortarse.');
-    if (window.SessionStatsUI) SessionStatsUI.showResults(record);
+    if (result && result.summary && result.summary.total >= 1 && window.SessionStatsUI) {
+      SessionStatsUI.showResults(result.summary, result.comparison);
+    }
   }
 
   setPlayButton(icon, text) {
@@ -220,7 +238,7 @@ class EstatuaSonTool {
 
   setFinalizeVisible(visible) {
     const btn = document.getElementById('btnFinalize');
-    if (btn) btn.style.display = visible ? '' : 'none';
+    if (btn) btn.classList.toggle('visible', visible);
   }
 
   updateStats() {
@@ -233,13 +251,12 @@ class EstatuaSonTool {
 
 const tool = new EstatuaSonTool();
 window.tool = tool;
-tool.setFinalizeVisible(false);
 
 if (window.KinesisConfig) {
   KinesisConfig.bind('estatua-son', [
-    { key: 'posture', selector: '#postureSelect', apply: v => tool.changePosture(v) },
-    { key: 'speed', selector: '#speedSelect', apply: v => tool.changeSpeed(v) },
-    { key: 'voice', selector: '#voiceCheck', apply: v => tool.changeVoice(v) }
+    { key: 'posture', selector: '#postureSelect' },
+    { key: 'speed', selector: '#speedSelect' },
+    { key: 'voice', selector: '#voiceCheck' }
   ]);
 }
 if (window.KinesisSession) {
@@ -248,5 +265,11 @@ if (window.KinesisSession) {
   });
 }
 if (window.SessionStatsUI) {
-  SessionStatsUI.init('estatua-son');
+  SessionStatsUI.init({
+    toolId: 'estatua-son',
+    toolName: 'Estatua al Son',
+    primaryMetric: 'total',
+    onRepeat: () => tool.togglePlay(),
+    onClose: () => {}
+  });
 }

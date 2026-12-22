@@ -1,63 +1,35 @@
-# KinesisLab 🧠⚡
+# Ludovita
 
-<p align="center">
-  <em>Batería Open Source de Entrenamiento Cognitivo-Motor para Prevención de Caídas y Neuroplasticidad.</em>
-</p>
+*Vivir también es jugar.*
 
-## ¿Qué es KinesisLab?
+Ludovita es una colección de **21 juegos interactivos** para despertar reflejos, cuidar la memoria y compartir un buen rato a partir de los 40. Se juega a solas o con hasta 4 personas en la misma pantalla, en móvil, tablet u ordenador. Es gratuita, no pide registro y funciona sin conexión.
 
-KinesisLab es una colección puramente nativa (HTML, CSS, JS) de **20 herramientas interactivas** diseñadas especialmente para uso clínico y de entrenamiento. 
-Al inyectar desafíos cognitivos severos de forma auditiva y visual mientras el sujeto se halla en tensión motora o marcha, inducimos escenarios de *Dual-Task* comprobados científicamente para preservar la masa gris en adultos de mediana y avanzada edad (mujeres +40).
+Web: https://ludovita.movimientofuncional.app
 
-También disponible como **app Android nativa** en Google Play Store (WebView bundled, 100% offline, sin registro).
+## Los juegos
 
-### Características Destacadas
-* 🚫 **Sin Dependencias (Zero-Dependency):** No necesitas `npm`, ni Node.js, ni React. Funciona extrayendo los archivos en cualquier tablet prehistórica o navegador web moderno. Totalmente **Offline**.
-* ⚡ **Performance Clínica (MPA):** Cada una de las 18 herramientas funciona en cápsulas y archivos totalmente aislados (*Multi-Page Application*). Un posible error editando el *Fit Boxing* jamás tirará tu aplicación del *Test Stroop*.
-* 🗣️ **Web Speech API Integrada:** Decenas de herramientas "cantan" y narran auditivamente los comandos mientras el paciente no puede mirar la pantalla.
-* 💎 **UI Accesible Antifrágil:** Tipografías grandes, interfaces masivas, colores ciegos-friendly y botones vastos.
+- **En compañía.** Mímica de Cada Día, Ritmo de Dos, Ojo de Lince en Mesa, La Maleta del Grupo y El Semáforo de la Mesa.
+- **Reflejos.** Toca y Frena, Flechas con Trampa, Colores y Gestos, y Escucha y Actúa.
+- **Ritmo y movimiento.** Dibuja en el Aire, El Director de Orquesta, Estatua al Son, Mini Coreografía y Manos al Compás.
+- **Memoria y mente.** Parejas, Simon Musical, Mapa de Luces, Encuentra al Intruso, ¿Iban en Orden?, Dime Cosas de... y ¿Pasa de 50?
 
-## 🧰 Las 20 Herramientas Incluidas (Vanilla Engine)
+## Cómo está hecho
 
-La suite aloja tres niveles de estimulación neurológica pura:
-
-1. **Voz Activa Acíclica:** Fit Boxing, Comba Fit.
-2. **Ritmo y Decisión:** Colores, Sonidos, Simon, Matrix, Reactive Signals.
-3. **Temporizadores Clínicos Puros:** Stroop Incongruente, Tracking Visuomotor, Fluencia Verbal Abierta, D50 (Aritmética Bajo Estrés), Conflicto de Flechas, Búsqueda de Distractores, Ordenamiento en Tiempo Real, Reloj de Orientación ACT, Laberintos Motores, Trazado Alfanumérico, Contadores Clínicos.
-
-## 🚀 Uso e Instalación (Desarrolladores & Clínicos)
-
-1. Simplemente clona este repositorio:
-   ```bash
-   git clone https://github.com/wellfitness/kinesislab.git
-   ```
-2. No hace falta compilar nada. 
-3. Dirígete a tu administrador de archivos y **haz doble clic** sobre:
-   `/src/herramientas/vanilla/index.html`
-4. Se abrirá el elegante Dashboard de tarjetas listando todas tus herramientas para ser tocadas y ejecutadas.
-
-## 📱 App Android (WebView bundled)
-
-La versión Android empaqueta las 20 herramientas dentro del APK y funciona 100% offline. No es una TWA — usa un WebView nativo con `WebViewAssetLoader` sirviendo los assets bajo `https://appassets.androidplatform.net/`.
-
-**Fuente de verdad única**: `src/herramientas/vanilla/`. El pipeline Gradle (`syncWebAssets` task) copia automáticamente source → APK antes de cada build aplicando transformaciones mínimas (fonts locales, sin sw-updater).
+HTML, CSS y JavaScript sin frameworks ni backend. Cada juego vive en su carpeta dentro de `src/herramientas/vanilla/tools/` y comparte los estilos de `css/tool-base.css` y los módulos de `assets/js/`. Los ajustes, los perfiles y las partidas se guardan solo en el dispositivo.
 
 ```bash
-cd android
-./gradlew assembleDebug        # APK debug para emulador
-./gradlew bundleRelease        # AAB firmado para Play Store
+pnpm install
+pnpm test        # pruebas unitarias
+pnpm test:e2e    # pruebas en navegador
+python scripts/serve.py 4174
 ```
 
-Documentación detallada del pipeline, publicación y troubleshooting: [`docs/ANDROID.md`](docs/ANDROID.md).
+Tras cambiar un recurso, sube su versión con `node scripts/bump-asset-versions.js <versión>` y el `CACHE_NAME` de `sw.js`.
 
-## 🛠️ Arquitectura
-El motor compartido consta de un layout seguro `css/tool-base.css`. 
-Cada nueva herramienta que incluyas se programa sencillamente creando una carpeta en `src/herramientas/vanilla/tools/` y escribiendo sus variables de velocidad localmente. Toda herramienta tiene a su disposición componentes estándar como `[Cadencia] [Arrancar] [Pausar] [Volver]`.
+## App Android
 
-## 👩‍⚕️ Autoría y Licencia
-Proyecto documentado, purgado y diseñado por Elena Cruces / [Movimiento Funcional], entregando software limpio para frenar la fragilidad motora.
+La app empaqueta los juegos en un WebView nativo. `scripts/sync-android-assets.sh` copia la web a `android/app/src/main/assets/`, que nunca se edita a mano. El proceso completo está en [`docs/ANDROID.md`](docs/ANDROID.md).
 
-Este software se distribuye bajo la **Licencia MIT**. Puedes usar, copiar, modificar, fusionar, publicar, distribuir, sublicenciar y/o vender copias del software libremente, siempre que incluyas la nota de copyright y la licencia en todas las copias.
+## Autoría y licencia
 
----
-*"El estímulo inestable es el padre de la longevidad estructural"*
+Proyecto de Elena Cruces, [Movimiento Funcional](https://movimientofuncional.net). Se distribuye bajo la [Licencia MIT](LICENSE).

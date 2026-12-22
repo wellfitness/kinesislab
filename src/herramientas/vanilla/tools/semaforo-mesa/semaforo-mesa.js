@@ -7,14 +7,15 @@ class SemaforoMesaTool {
       { id: 3, label: 'Jugador 4', icon: 'eco' }
     ];
     this.connectGestures = [
-      '¡Tocad a la vez!',
-      '¡Chocad palmas!',
-      '¡Manos arriba los dos!'
+      'tocad a la vez',
+      'chocad palmas y tocad',
+      'manos arriba y tocad'
     ];
     this.playerCount = 2;
     this.currentSpeed = 2800;
     this.voiceEnabled = true;
     this.extraMsByZone = [0, 0, 0, 0];
+    this.doubleRoundExtraMs = 1500;
     this.isPlaying = false;
     this.sessionActive = false;
     this.activeZones = new Set();
@@ -73,17 +74,17 @@ class SemaforoMesaTool {
       tap.className = 'semaforo-tap';
       tap.setAttribute('aria-label', meta.label);
       tap.innerHTML = `<span class="material-symbols-sharp" aria-hidden="true">${meta.icon}</span><span>${meta.label}</span>`;
-      tap.onclick = () => this.handleZoneTap(i);
+      KinesisTap.bind(tap, () => this.handleZoneTap(i));
 
       const timeBtn = document.createElement('button');
       timeBtn.type = 'button';
       timeBtn.className = 'semaforo-time-btn';
-      timeBtn.textContent = '+Tiempo';
-      timeBtn.setAttribute('aria-label', `Añadir tiempo para ${meta.label}`);
       timeBtn.onclick = (e) => {
         e.stopPropagation();
         this.addExtraTime(i);
+        this.renderTimeButton(timeBtn, i);
       };
+      this.renderTimeButton(timeBtn, i);
 
       box.appendChild(tap);
       box.appendChild(timeBtn);
@@ -94,6 +95,16 @@ class SemaforoMesaTool {
   addExtraTime(zoneId) {
     if (zoneId < 0 || zoneId >= 4) return;
     this.extraMsByZone[zoneId] = Math.min(4500, this.extraMsByZone[zoneId] + 1500);
+  }
+
+  renderTimeButton(btn, zoneId) {
+    const seconds = (this.extraMsByZone[zoneId] / 1000).toLocaleString('es');
+    const label = this.zonesMeta[zoneId].label;
+    const extra = this.extraMsByZone[zoneId] > 0;
+    btn.textContent = extra ? `+${seconds} s` : '+Tiempo';
+    btn.setAttribute('aria-label', extra
+      ? `${label} tiene ${seconds} segundos más. Añadir tiempo`
+      : `Añadir tiempo para ${label}`);
   }
 
   changePlayers(val) {
@@ -131,6 +142,7 @@ class SemaforoMesaTool {
     } else if (this.isPlaying) {
       this.isPlaying = false;
       clearTimeout(this.roundTimer);
+      if (window.KinesisTTS) KinesisTTS.cancel();
       if (window.KinesisSession) KinesisSession.set('paused');
       if (window.ScreenWakeLock) ScreenWakeLock.release();
       this.setPlayButton('play_arrow', 'REANUDAR');
@@ -147,6 +159,7 @@ class SemaforoMesaTool {
   finalize() {
     if (!this.sessionActive) return;
     clearTimeout(this.roundTimer);
+    if (window.KinesisTTS) KinesisTTS.cancel();
     this.isPlaying = false;
     this.sessionActive = false;
     this.activeZones.clear();
@@ -178,15 +191,19 @@ class SemaforoMesaTool {
     this.activeZones.add(first);
 
     let bannerText = `Toca ${this.zonesMeta[first].label}`;
+    let spokenText = bannerText;
     let extra = this.extraMsByZone[first] || 0;
 
     if (isDouble && indices.length >= 2) {
       const rest = indices.filter(idx => idx !== first);
       const second = rest[Math.floor(Math.random() * rest.length)];
       this.activeZones.add(second);
-      extra = Math.max(extra, this.extraMsByZone[second] || 0);
+      // Hay que escuchar dos nombres y un gesto, así que la ronda dura más.
+      extra = Math.max(extra, this.extraMsByZone[second] || 0) + this.doubleRoundExtraMs;
       const gesture = this.connectGestures[Math.floor(Math.random() * this.connectGestures.length)];
-      bannerText = `${this.zonesMeta[first].label} y ${this.zonesMeta[second].label}: ${gesture}`;
+      const pair = [first, second].sort((a, b) => a - b);
+      bannerText = `${this.zonesMeta[pair[0]].label} y ${this.zonesMeta[pair[1]].label}, ¡${gesture}!`;
+      spokenText = `${pair[0] + 1} y ${pair[1] + 1}, ${gesture}`;
       this.softTone(659.25);
     } else {
       this.softTone(523.25);
@@ -194,7 +211,7 @@ class SemaforoMesaTool {
 
     this.renderLitZones();
     this.setBanner(bannerText);
-    this.speak(bannerText);
+    this.speak(spokenText);
     this.updateStats();
 
     this.roundTimer = setTimeout(() => {

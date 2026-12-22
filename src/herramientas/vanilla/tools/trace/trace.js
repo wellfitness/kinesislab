@@ -108,7 +108,7 @@ class TraceTool {
     this.stopEngine();
 
     let result = null;
-    if (window.SessionStats) result = SessionStats.session.end();
+    if (window.SessionStats) result = SessionStats.session.end({ minTrials: 3 });
 
     this.setPlayButton('play_arrow', 'INICIAR');
     this.setFinalizeVisible(false);

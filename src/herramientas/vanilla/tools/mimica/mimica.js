@@ -39,7 +39,7 @@ class MimicaTool {
         'Regar las macetas del balcón',
         'Sacar a pasear a un perro que tira',
         'Abrir un paraguas con viento',
-        'Subir un autobús lleno con bolsas',
+        'Subir a un autobús lleno con bolsas',
         'Limpiar un cristal muy alto',
         'Pintar una pared con rodillo',
         'Cambiar una bombilla en el techo',
@@ -178,16 +178,25 @@ class MimicaTool {
   swapCard() {
     if (!this.isPlaying) return;
     this.currentScene = this.pickScene();
-    this.phase = 'revealed';
+    this.phase = 'hidden';
     this.renderState();
   }
 
   markSolved() {
     if (!this.isPlaying) return;
     this.groupScore++;
+    this.endTurn(true);
+  }
+
+  passTurn() {
+    if (!this.isPlaying) return;
+    this.endTurn(false);
+  }
+
+  endTurn(solved) {
     this.turns++;
     if (window.SessionStats && this.sessionActive) {
-      SessionStats.session.recordTrial({ stimulus: this.currentScene, correct: true });
+      SessionStats.session.recordTrial({ stimulus: this.currentScene, correct: solved });
     }
     if (this.players !== 'group') {
       const total = parseInt(this.players, 10) || 2;
@@ -217,6 +226,8 @@ class MimicaTool {
     const btnReveal = document.getElementById('btnReveal');
     const btnHideAct = document.getElementById('btnHideAct');
     const btnSolved = document.getElementById('btnSolved');
+    const btnSwap = document.getElementById('btnSwap');
+    const btnPass = document.getElementById('btnPass');
 
     if (!card || !text) return;
     card.classList.remove('is-revealed', 'is-acting');
@@ -230,6 +241,8 @@ class MimicaTool {
     }
 
     actions.style.display = 'flex';
+    btnSwap.style.display = this.phase === 'acting' ? 'none' : 'inline-flex';
+    btnPass.style.display = this.phase === 'acting' ? 'inline-flex' : 'none';
     if (this.phase === 'hidden') {
       icon.textContent = 'lock';
       text.textContent = 'Tarjeta lista en secreto';
@@ -249,7 +262,7 @@ class MimicaTool {
       card.classList.add('is-acting');
       icon.textContent = 'front_hand';
       text.textContent = '¡A actuar!';
-      sub.textContent = 'Sin hablar. Cuando alguien lo acierte, pulsad ¡Acertado!';
+      sub.textContent = 'Sin hablar. Pulsad ¡Acertado! cuando salga, o Pasar turno si se resiste';
       btnReveal.style.display = 'inline-flex';
       btnHideAct.style.display = 'none';
       btnSolved.style.display = 'inline-flex';

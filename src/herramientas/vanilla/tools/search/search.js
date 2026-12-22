@@ -1,3 +1,11 @@
+const SearchIconLabels = {
+  wb_sunny: 'Sol', dark_mode: 'Luna', local_cafe: 'Café', local_bar: 'Copa',
+  pets: 'Huella', cruelty_free: 'Conejo', favorite: 'Corazón', star: 'Estrella',
+  home: 'Casa', store: 'Tienda', directions_car: 'Coche', directions_bike: 'Bici',
+  eco: 'Hoja', local_florist: 'Flor', umbrella: 'Paraguas', cloud: 'Nube',
+  key: 'Llave', lock: 'Candado', music_note: 'Nota', headphones: 'Cascos'
+};
+
 class SearchTool {
   constructor() {
     this.iconPairs = [
@@ -26,7 +34,7 @@ class SearchTool {
     this.hits = 0;
     this.misses = 0;
     this.totalTrials = 0;
-    this.responded = false;
+    this.responded = true;
     this.trialStart = 0;
     this.targetIndex = -1;
     this.audioCtx = null;
@@ -93,7 +101,7 @@ class SearchTool {
     this.stopEngine();
 
     let result = null;
-    if (window.SessionStats) result = SessionStats.session.end();
+    if (window.SessionStats) result = SessionStats.session.end({ primaryMetric: 'accuracy', minTrials: 3 });
 
     this.setPlayButton('play_arrow', 'INICIAR');
     this.setFinalizeVisible(false);
@@ -174,6 +182,7 @@ class SearchTool {
     this.hits = 0;
     this.misses = 0;
     this.totalTrials = 0;
+    this.responded = true;
     this.updateStats();
   }
 
@@ -197,16 +206,17 @@ class SearchTool {
     grid.innerHTML = '';
 
     this.targetIndex = Math.floor(Math.random() * totalItems);
+    // Un tablero sin contestar que se cambia o se reanuda no suma otra ronda.
+    if (this.responded) this.totalTrials++;
     this.responded = false;
     this.trialStart = performance.now();
-    this.totalTrials++;
 
     for (let i = 0; i < totalItems; i++) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'search-item';
       btn.dataset.index = String(i);
-      btn.setAttribute('aria-label', i === this.targetIndex ? 'Dibujo diferente' : 'Dibujo repetido');
+      btn.setAttribute('aria-label', SearchIconLabels[i === this.targetIndex ? targetIcon : distractorIcon]);
       const iconSpan = document.createElement('span');
       iconSpan.className = 'material-symbols-sharp';
       iconSpan.setAttribute('aria-hidden', 'true');
@@ -232,6 +242,7 @@ class SearchTool {
   evaluateAndNext() {
     if (!this.isPlaying) return;
     if (!this.responded) {
+      this.responded = true;
       this.misses++;
       this.recordTrial({ stimulus: 'target', correct: false, errorType: 'omission' });
     }
@@ -261,11 +272,13 @@ class SearchTool {
     }
     this.updateStats();
 
-    if (this.isManual) {
-      this.nextTimer = setTimeout(() => {
-        if (this.isPlaying) this.showTrial();
-      }, 950);
-    }
+    if (this.scheduler) this.scheduler.stop();
+    this.nextTimer = setTimeout(() => {
+      this.nextTimer = null;
+      if (!this.isPlaying) return;
+      this.showTrial();
+      if (!this.isManual && this.scheduler) this.scheduler.start();
+    }, 950);
   }
 
   recordTrial(trial) {

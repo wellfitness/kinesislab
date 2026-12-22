@@ -83,7 +83,54 @@ class MaletaTool {
     this.hintIndex = 0;
     this.isPlaying = false;
     this.sessionActive = false;
+    this.hasPlayed = false;
+    this.shuffleScenarios();
     this.renderScenario();
+  }
+
+  shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  shuffleScenarios() {
+    const previous = this.scenarios[this.scenarioIndex];
+    this.shuffle(this.scenarios);
+    this.scenarios.forEach(sc => this.shuffle(sc.hints));
+    if (this.scenarios[0] === previous) this.scenarios.push(this.scenarios.shift());
+    this.scenarioIndex = 0;
+  }
+
+  resetGame() {
+    // La primera partida usa el escenario que ya se ve en pantalla.
+    if (this.hasPlayed) this.shuffleScenarios();
+    this.hasPlayed = true;
+    this.scenarioCount = 1;
+    this.showScenario();
+  }
+
+  showScenario() {
+    this.itemsCount = 0;
+    this.hintIndex = 0;
+    this.currentPlayer = 1;
+    document.getElementById('hintBox').style.display = 'none';
+    this.renderScenario();
+    this.updateChainChips();
+    this.updateTurnLabel();
+    this.updateStats();
+  }
+
+  setActionsEnabled(enabled) {
+    ['btnAddNext', 'btnHint', 'btnNewScenario'].forEach(id => {
+      document.getElementById(id).disabled = !enabled;
+    });
+  }
+
+  silenceVoice() {
+    if (window.KinesisTTS) KinesisTTS.cancel();
   }
 
   changePlayers(val) {
@@ -108,8 +155,7 @@ class MaletaTool {
     if (!this.sessionActive) {
       this.sessionActive = true;
       this.isPlaying = true;
-      this.itemsCount = 0;
-      this.currentPlayer = 1;
+      this.resetGame();
       if (this.voiceEnabled && window.KinesisTTS) KinesisTTS.warmup();
       if (window.KinesisSession) KinesisSession.set('running');
       if (window.ScreenWakeLock) ScreenWakeLock.request();
@@ -121,6 +167,7 @@ class MaletaTool {
       this.speak(this.scenarios[this.scenarioIndex].phrase);
     } else if (this.isPlaying) {
       this.isPlaying = false;
+      this.silenceVoice();
       if (window.KinesisSession) KinesisSession.set('paused');
       if (window.ScreenWakeLock) ScreenWakeLock.release();
       this.setPlayButton('play_arrow', 'REANUDAR');
@@ -130,6 +177,7 @@ class MaletaTool {
       if (window.ScreenWakeLock) ScreenWakeLock.request();
       this.setPlayButton('pause', 'PAUSA');
     }
+    this.setActionsEnabled(this.isPlaying);
     this.updateStats();
   }
 
@@ -137,6 +185,8 @@ class MaletaTool {
     if (!this.sessionActive) return;
     this.isPlaying = false;
     this.sessionActive = false;
+    this.silenceVoice();
+    this.setActionsEnabled(true);
     if (window.KinesisSession) KinesisSession.set('idle');
     if (window.ScreenWakeLock) ScreenWakeLock.release();
     this.setPlayButton('play_arrow', 'INICIAR');
@@ -173,23 +223,15 @@ class MaletaTool {
     const hintBox = document.getElementById('hintBox');
     if (hintBox) {
       hintBox.style.display = '';
-      hintBox.textContent = `Pista amable: podéis decir "${hint}" o representarlo con mímica.`;
+      hintBox.textContent = `Pista amable. Podéis decir «${hint}» o representarlo con mímica.`;
     }
-    this.speak(`Pista: ${hint}`);
+    this.speak(`Pista, ${hint}`);
   }
 
   newScenario() {
     this.scenarioIndex = (this.scenarioIndex + 1) % this.scenarios.length;
     this.scenarioCount++;
-    this.itemsCount = 0;
-    this.hintIndex = 0;
-    this.currentPlayer = 1;
-    const hintBox = document.getElementById('hintBox');
-    if (hintBox) hintBox.style.display = 'none';
-    this.renderScenario();
-    this.updateChainChips();
-    this.updateTurnLabel();
-    this.updateStats();
+    this.showScenario();
     if (this.isPlaying) this.speak(this.scenarios[this.scenarioIndex].phrase);
   }
 

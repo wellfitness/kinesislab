@@ -106,6 +106,7 @@ class SimonTool {
       result = SessionStats.session.end({
         maxStreak: this.bestStreak,
         direction: this.direction,
+        primaryMetric: 'accuracy',
         minTrials: 3
       });
     }

@@ -10,7 +10,7 @@
   <title>Dime Cosas de... · Ludovita</title>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Righteous&family=ABeeZee&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../css/tool-base.css?v=2.1.1">
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.2.0">
   <style>
     #fluencyText {
       word-break: normal;
@@ -47,6 +47,12 @@
       letter-spacing: 1px;
       text-transform: uppercase;
     }
+    .fluency-time {
+      color: var(--gris-100);
+      font-size: 1.1rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .fluency-time:empty { display: none; }
     .fluency-hint {
       color: var(--gris-300);
       font-size: 0.95rem;
@@ -97,7 +103,9 @@
     }
     @media (orientation: landscape) and (max-height: 500px) {
       #fluencyText { font-size: min(9vw, 15vh) !important; }
-      .fluency-counter { font-size: 1rem; }
+      .fluency-tap-area { gap: 6px; }
+      .fluency-counter, .fluency-time { font-size: 1rem; }
+      .fluency-hint { display: none; }
       .fluency-next-btn { min-height: 48px; }
     }
   </style>
@@ -144,8 +152,9 @@
       <div id="fluencyTapArea" class="fluency-tap-area" onclick="tool.handleTap()">
         <div id="fluencyText" class="text-huge">Pulsa INICIAR</div>
         <div id="fluencyCounter" class="fluency-counter">0 ideas</div>
+        <div id="fluencyTime" class="fluency-time"></div>
         <div class="fluency-hint">Toca en la zona central para sumar cada idea</div>
-        <button type="button" id="btnNextTopic" class="fluency-next-btn" style="display: none;" onclick="event.stopPropagation(); tool.runFluency();">
+        <button type="button" id="btnNextTopic" class="fluency-next-btn" style="display: none;" onclick="event.stopPropagation(); tool.nextTopic();">
           <span class="material-symbols-sharp" aria-hidden="true">arrow_forward</span>Siguiente tema
         </button>
       </div>
@@ -170,7 +179,7 @@
         <div class="info-section">
           <h4><span class="material-symbols-sharp">lightbulb</span> Ideas para disfrutarlo</h4>
           <ul>
-            <li>Usa <strong>Temas</strong> para conversar sobre cosas cercanas como frutas, pueblos o canciones.</li>
+            <li>Usa <strong>Temas</strong> para conversar sobre cosas cercanas como frutas, ciudades o postres.</li>
             <li>Usa <strong>Sin prisa</strong> para pasar al siguiente tema cuando os apetezca con el bot&oacute;n <strong>Siguiente tema</strong>.</li>
             <li>La opci&oacute;n <strong>Voz</strong> lee cada tema en voz alta para que nadie tenga que mirar la pantalla.</li>
           </ul>
@@ -180,12 +189,12 @@
   </div>
 
   <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
-  <script src="../../../../../assets/js/tts-bridge.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/tts-bridge.js?v=2.2.0"></script>
   <script src="../../../../../assets/js/cadence-scheduler.js?v=2.0.7"></script>
-  <script src="../../../../../assets/js/session-stats.js?v=2.0.10"></script>
-  <script src="../../../../../assets/js/session-stats-ui.js?v=2.1.0"></script>
-  <script src="../../../../../assets/js/session-mode.js?v=2.1.0"></script>
-  <script src="../../../../../assets/js/tool-config.js?v=2.1.0"></script>
-  <script src="fluency.js?v=2.1.0"></script>
+  <script src="../../../../../assets/js/session-stats.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/session-stats-ui.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/tool-config.js?v=2.2.0"></script>
+  <script src="fluency.js?v=2.2.0"></script>
 </body>
 </html>
