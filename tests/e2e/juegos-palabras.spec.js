@@ -272,7 +272,6 @@ test('dibuja: suman quien dibuja y quien acierta, y «Todavía no» devuelve el 
   await page.click('#btnPlayPause');
   await page.clock.runFor(8000);
   await page.click('#btnBack');
-  await page.clock.runFor(200);
   await expect(page.locator('#turnSecs')).toHaveText('50 s');
   await page.click('#btnSolved');
   await expect(page.locator('[data-player]:visible')).toHaveText(['Jugador 2', 'Jugador 3']);
