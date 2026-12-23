@@ -6,7 +6,8 @@ const PREPARAR = {
   matrix: page => page.selectOption('select[name="level"]', '5'),
   memoria: page => page.selectOption('select[name="level"]', 'hard'),
   'list-sorting': page => page.selectOption('select[name="level"]', 'challenge'),
-  'ojo-lince': page => page.selectOption('#sizeSelect', '10')
+  'ojo-lince': page => page.selectOption('#sizeSelect', '10'),
+  maleta: page => page.evaluate(() => { while (tool.scenarios[tool.scenarioIndex].title !== 'Escapada a la montaña') tool.newScenario(); })
 };
 const MODO = { 'semaforo-mesa': 'duelo', 'ojo-lince': 'duelo', colores: 'busca', 'ritmo-dos': 'duelo' };
 
@@ -15,11 +16,18 @@ const PASOS = {
   'semaforo-mesa': { luz: () => { clearTimeout(tool.roundTimer); tool.setLight(true); tool.setBanner('¡Ya!'); }, punto: () => tool.handleCorner(2) },
   'ojo-lince': { pista: () => tool.handleCorner(3) },
   colores: { color: () => { clearTimeout(tool.searchTimer); do tool.showSearchColor(); while (tool.searchColor.name !== 'AMARILLO'); }, punto: () => tool.handleCorner(2) },
-  'ritmo-dos': { inventa: () => { for (let i = 0; i < 4; i++) tool.handlePad(i); } }
+  'ritmo-dos': { inventa: () => { for (let i = 0; i < 4; i++) tool.handlePad(i); } },
+  mimica: {
+    tarjeta: () => { tool.currentScene = 'Estornudar muy disimulado en misa'; tool.revealCard(); },
+    actuar: () => tool.hideAndAct(),
+    quien: () => tool.markSolved()
+  },
+  maleta: { pista: () => tool.showHint() }
 };
 const PIEZAS = '.simon-btn, .matrix-cell, .ordered-toggle, .d50-answer-btn, #d50Text, .answer-btn, .present-item, .correct-items, '
   + '.ident-choice-btn, .ident-feedback, .preview-btn, .go-circle, .go-label, .memoria-card, #btnMesaReady, .stimulus-instruction, '
-  + '.semaforo-banner, .lince-item-btn, .lince-status, #coloresText, #btnOtherColor, .ritmo-pad, #ritmoStatus, #btnInventDone';
+  + '.semaforo-banner, .lince-item-btn, .lince-status, #coloresText, #btnOtherColor, .ritmo-pad, #ritmoStatus, #btnInventDone, '
+  + '.mimica-card, .mimica-btn, .turn-pill, .scenario-card, .hint-box, .maleta-btn';
 const JUEGOS = [...Object.keys(JUEGO), 'go-nogo', 'memoria', ...Object.keys(PASOS)];
 
 for (const [ancho, alto] of [[360, 640], [360, 740], [740, 360], [800, 1280], [1280, 800]]) {

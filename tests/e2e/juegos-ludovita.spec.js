@@ -163,7 +163,7 @@ test('mimica: cambiar la tarjeta no la enseña y se puede pasar turno sin acerta
   await page.click('#btnReveal');
   await page.click('#btnHideAct');
   await page.click('#btnPass');
-  await expect(page.locator('#turnLabel')).toHaveText('Turno de Jugador 2');
+  await expect(page.locator('#turnLabel')).toHaveText('Turno del grupo');
   await expect(page.locator('#statGroupScore')).toHaveText('0');
   await expect(page.locator('#statTurns')).toHaveText('1');
   await expect(page.locator('#mimicaText')).toHaveText('Tarjeta lista en secreto');
@@ -183,7 +183,7 @@ test('maleta: la segunda partida empieza limpia y en pausa no se juega', async (
   await page.click('#btnFinalize');
   await page.click('#btnResultsRepeat');
   await expect(page.locator('.chain-chip')).toHaveCount(0);
-  await expect(page.locator('#turnLabel')).toHaveText('Turno de Jugador 1');
+  await expect(page.locator('#turnLabel')).toHaveText('Turno del grupo');
   await expect(page.locator('#hintBox')).toBeHidden();
   await expect(page.locator('#scenarioTitle')).not.toHaveText(primero);
 });

@@ -351,15 +351,17 @@ const LudovitaMesaUI = (() => {
 
     // El turno queda decidido en cuanto se responde. Pausar después no da una
     // segunda oportunidad.
-    resolve(points, message, holdMs = RESULT_MS) {
+    // partner es quien también suma, como quien adivina en Mímica.
+    resolve(points, message, holdMs = RESULT_MS, partner = null) {
       if (this.state !== 'playing') return;
       this.state = 'resolved';
       this.holder = null;
       this.clock.stop();
       const player = this.match.current;
       this.match.addPoints(player, points);
+      if (partner) this.match.addPoints(partner, points);
       this.lastResult = points > 0
-        ? `Jugador ${player} suma ${points === 1 ? '1 punto' : `${points} puntos`}`
+        ? `${joinNames(partner ? [player, partner] : [player])} ${partner ? 'suman' : 'suma'} ${points === 1 ? '1 punto' : `${points} puntos`}`
         : `${message || 'Esta vez no'}. Jugador ${player} se queda con ${this.match.scores[player - 1]}`;
       this.holdMs = holdMs;
       this.refresh();

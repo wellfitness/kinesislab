@@ -445,3 +445,110 @@ for (const [juego, otro] of [['semaforo-mesa', 'equipo'], ['ojo-lince', 'coopera
     await expect(page.locator('.mesa-corner:visible')).toHaveCount(3);
   });
 }
+
+// ---------- De grupo ----------
+const actuar = async page => {
+  await page.click('#btnReveal');
+  await page.click('#btnHideAct');
+};
+
+test('mimica: suman quien actúa y quien el grupo señala', async ({ page }) => {
+  await abrir(page, 'mimica', { playersSelect: '3', turnsSelect: '3' });
+  await page.click('#btnPlayPause');
+  await listo(page);
+  await expect(page.locator('#mimicaText')).toHaveText('Tarjeta lista en secreto');
+  await actuar(page);
+  await page.click('#btnSolved');
+  // Quien actúa no puede señalarse, y se puede volver si se ha pulsado sin querer.
+  await expect(page.locator('.mimica-btn--player:visible')).toHaveText(['Jugador 2', 'Jugador 3']);
+  await page.click('#btnBack');
+  await page.click('#btnSolved');
+  await page.click('.mimica-btn--player[data-player="3"]');
+  expect(await puntos(page)).toEqual(['1', '0', '1']);
+  await seguir(page);
+  await expect(page.locator('.mesa-result')).toHaveText('Jugador 1 y Jugador 3 suman 1 punto');
+  await expect(page.locator('#mesaTurn')).toHaveText('Le toca a Jugador 2');
+  await listo(page);
+  await actuar(page);
+  await page.click('#btnPass');
+  expect(await puntos(page)).toEqual(['1', '0', '1']);
+});
+
+test('mimica: con 2 jugadores suma solo el equipo que actúa', async ({ page }) => {
+  await abrir(page, 'mimica', { playersSelect: '2', turnsSelect: '3' });
+  await page.click('#btnPlayPause');
+  await listo(page);
+  await actuar(page);
+  await page.click('#btnSolved');
+  expect(await puntos(page)).toEqual(['1', '0']);
+});
+
+test('mimica: la tarjeta se tapa sola a los 5 segundos y también al pausar', async ({ page }) => {
+  await abrir(page, 'mimica', { playersSelect: '2' });
+  await page.click('#btnPlayPause');
+  await listo(page);
+  await page.click('#btnReveal');
+  const escena = await page.evaluate(() => tool.currentScene);
+  await expect(page.locator('#mimicaText')).toHaveText(escena);
+  await page.clock.runFor(5100);
+  await expect(page.locator('#mimicaText')).toHaveText('¡A actuar!');
+  await page.click('#btnReveal');
+  await page.click('#btnPlayPause');
+  await expect(page.locator('#mimicaText')).toHaveText('¡A actuar!');
+});
+
+test('mimica: Solo caras no mezcla escenas, también si se elige en pausa', async ({ page }) => {
+  await abrir(page, 'mimica');
+  await page.click('#btnPlayPause');
+  await page.click('#btnPlayPause');
+  await page.selectOption('#modeSelect', 'caras');
+  expect(await page.evaluate(() => tool.scenes.caras.includes(tool.currentScene))).toBe(true);
+  await page.click('#btnPlayPause');
+  const todas = await page.evaluate(() => Array.from({ length: 40 }, () => { tool.swapCard(); return tool.scenes.caras.includes(tool.currentScene); }));
+  expect(todas.every(Boolean)).toBe(true);
+});
+
+test('maleta: decirlo todo suma y olvidarse pasa el turno sin sumar ni alargar la lista', async ({ page }) => {
+  await abrir(page, 'maleta', { playersSelect: '2', turnsSelect: '3' });
+  await expect(page.locator('#btnAllSaid')).toBeDisabled();
+  await page.click('#btnPlayPause');
+  await listo(page);
+  await page.click('#btnAllSaid');
+  await expect(page.locator('#btnForgot')).toBeDisabled();
+  expect(await puntos(page)).toEqual(['1', '0']);
+  await seguir(page);
+  await listo(page);
+  await expect(page.locator('#turnLabel')).toHaveText('Hay 1 cosa en la lista');
+  await page.click('#btnForgot');
+  expect(await puntos(page)).toEqual(['1', '0']);
+  await expect(page.locator('#turnLabel')).toHaveText('Hay 1 cosa en la lista');
+  await seguir(page);
+  await expect(page.locator('#mesaTurn')).toHaveText('Le toca a Jugador 1');
+});
+
+test('maleta: el tiempo se para en la pausa y al agotarse no suma', async ({ page }) => {
+  await abrir(page, 'maleta', { playersSelect: '2', limitSelect: '5' });
+  await page.click('#btnPlayPause');
+  await listo(page);
+  await page.clock.runFor(3000);
+  await page.click('#btnPlayPause');
+  await expect(page.locator('#btnAllSaid')).toBeDisabled();
+  await page.clock.runFor(9000);
+  await page.click('#btnPlayPause');
+  await expect(page.locator('#btnAllSaid')).toBeEnabled();
+  await page.clock.runFor(2500);
+  await expect(page.locator('#btnAllSaid')).toBeDisabled();
+  expect(await puntos(page)).toEqual(['0', '0']);
+});
+
+for (const juego of ['mimica', 'maleta']) {
+  test(`${juego}: el modo en grupo sigue sin turnos ni marcadores`, async ({ page }) => {
+    await abrir(page, juego);
+    await expect(page.locator('#playersSelect')).toHaveValue('1');
+    await page.click('#btnPlayPause');
+    await expect(page.locator('.mesa-handoff')).toBeHidden();
+    await expect(page.locator('.mesa-corner:visible')).toHaveCount(0);
+    await expect(page.locator('#turnLabel')).toHaveText('Turno del grupo');
+    await expect(page.locator('.stats-bar')).toBeVisible();
+  });
+}
