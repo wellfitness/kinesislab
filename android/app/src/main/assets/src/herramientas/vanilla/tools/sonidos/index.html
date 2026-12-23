@@ -241,6 +241,20 @@
       font-size: 1rem;
       accent-color: var(--turquesa-400);
     }
+    /* Con seis controles no cabe una sola fila sin aplastar los desplegables. */
+    @media (max-width: 600px) and (orientation: portrait) {
+      .exec-toolbar { flex-wrap: wrap; flex-shrink: 0; }
+      .exec-toolbar .control-group { flex: 1 1 96px; }
+      .exec-toolbar .toolbar-check { flex: 1 1 88px; min-width: 0; padding: 0 8px; line-height: 1.15; }
+      .sound-preview-bar { flex-wrap: nowrap; gap: 6px; }
+      .sound-preview-bar .preview-btn { flex: 1 1 auto; flex-direction: column; gap: 0; padding: 4px 6px; font-size: 0.85rem; }
+    }
+    /* Con los ajustes a la vista no queda alto para el icono, y el nombre del sonido ya lo dice. */
+    @media (max-width: 600px) and (max-height: 780px) and (orientation: portrait) {
+      body:not([data-session="running"]) #sonidosIcon { display: none; }
+      body:not([data-session="running"]) .legend-panel { gap: 4px; padding: 8px; }
+      body:not([data-session="running"]) .sonidos-action { min-height: 0; margin-top: 0; font-size: 1.75rem; }
+    }
     @media (max-width: 480px) {
       .sonidos-action { font-size: clamp(1.75rem, 11vw, 3.2rem); letter-spacing: 0.03em; }
       .ident-buttons { gap: 8px; }
@@ -453,7 +467,7 @@
           <h4><span class="material-symbols-sharp">tune</span> Dos modos de juego</h4>
           <ul>
             <li><strong>O&iacute;do y gesto.</strong> Cada sonido lleva un gesto amable. Puedes elegir <em>Sentado en mesa</em> o <em>De pie suave</em>, cambiar los textos antes de empezar y probar cada timbre con los botones de arriba.</li>
-            <li><strong>&iquest;Qu&eacute; ha sonado?</strong> Sin reloj y sin prisa. Escucha uno o dos sonidos seguidos y pulsa el bot&oacute;n grande correspondiente. Si te despistas, vuelves a escucharlo sin penalizaci&oacute;n.</li>
+            <li><strong>&iquest;Qu&eacute; ha sonado?</strong> Escucha uno o dos sonidos seguidos y pulsa el bot&oacute;n grande correspondiente. A solas no hay reloj y, si te despistas, lo vuelves a escuchar sin penalizaci&oacute;n.</li>
           </ul>
         </div>
         <div class="info-section">

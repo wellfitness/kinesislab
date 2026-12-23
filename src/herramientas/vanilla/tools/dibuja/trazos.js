@@ -11,6 +11,12 @@ window.Dibuja.Drawing = class {
 
   extend(point) { this.strokes.at(-1).points.push(point); }
 
+  // Cuánto se aleja el último trazo de donde empezó.
+  lastReach() {
+    const [[x0, y0], ...rest] = this.strokes.at(-1).points;
+    return rest.reduce((max, [x, y]) => Math.max(max, Math.hypot(x - x0, y - y0)), 0);
+  }
+
   undo() { this.strokes.pop(); }
 
   clear() { this.strokes = []; }

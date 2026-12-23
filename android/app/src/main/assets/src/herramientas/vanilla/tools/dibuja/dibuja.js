@@ -113,9 +113,11 @@ class DibujaGame extends LudovitaJuego {
       const clamp = (n, max) => Math.min(max, Math.max(0, n));
       return this.view().toPaper([clamp(x, box.width), clamp(y, box.height)]);
     };
+    let early = false;
     this.canvas.addEventListener('pointerdown', ev => {
       if (this.pointer !== null || !this.isPlaying || this.phase !== 'drawing') return;
       this.pointer = ev.pointerId;
+      early = this.mesa.guarded;
       try { this.canvas.setPointerCapture(ev.pointerId); } catch (_) {}
       this.drawing.begin({ color: this.color, width: this.width }, at(ev));
       this.paint();
@@ -125,7 +127,14 @@ class DibujaGame extends LudovitaJuego {
       this.drawing.extend(at(ev));
       this.paint();
     });
-    const release = ev => { if (ev.pointerId === this.pointer) this.pointer = null; };
+    const release = ev => {
+      if (ev.pointerId !== this.pointer) return;
+      this.pointer = null;
+      // Recién tocado Dibujar, un toque sin arrastrar es un doble toque.
+      if (!early || this.drawing.lastReach() > DibujaGame.TAP_REACH) return;
+      this.drawing.undo();
+      this.paint();
+    };
     this.canvas.addEventListener('pointerup', release);
     this.canvas.addEventListener('pointercancel', release);
     new ResizeObserver(() => this.paint()).observe(this.canvas);
@@ -220,6 +229,7 @@ class DibujaGame extends LudovitaJuego {
 
 DibujaGame.COLORS = ['#111827', '#088b96', '#e11d48'];
 DibujaGame.WIDTHS = [0.014, 0.045];
+DibujaGame.TAP_REACH = 0.02;
 DibujaGame.PEEK_MS = 5000;
 DibujaGame.DRAW_MS = 60000;
 DibujaGame.RESULT_MS = 3000;

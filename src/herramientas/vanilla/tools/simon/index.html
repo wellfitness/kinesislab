@@ -17,17 +17,23 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 14px;
-      width: 90vw;
-      max-width: 400px;
+      width: min(92cqw, 94cqh, 600px);
+    }
+    .simon-space {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: grid;
+      place-items: center;
+      container-type: size;
     }
     @media (min-width: 600px) and (min-height: 600px) {
-      .simon-grid { width: min(84vw, 600px); max-width: 600px; gap: 20px; }
+      .simon-grid { gap: 20px; }
     }
     @media (orientation: landscape) and (max-height: 500px) {
       .simon-grid {
         grid-template-columns: repeat(4, 1fr);
-        width: min(92vw, 620px);
-        max-width: 620px;
+        width: min(96cqw, 620px);
         gap: 10px;
       }
       .simon-btn { border-radius: 14px; aspect-ratio: auto; height: 112px; }
@@ -80,12 +86,6 @@
     }
     @media (min-width: 1280px) and (min-height: 600px) {
       #simonInstruction { margin-bottom: 6px; }
-      .simon-grid { width: min(460px, 56vmin); max-width: min(460px, 56vmin); gap: 20px; margin: 0 auto; }
-    }
-    /* Con las esquinas puestas manda el hueco que queda, a lo ancho y a lo alto. */
-    body[data-mesa="on"] .simon-grid { width: min(92cqw, 100cqh - 80px, 600px); max-width: none; }
-    @media (orientation: landscape) and (max-height: 500px) {
-      body[data-mesa="on"] .simon-grid { width: 96cqw; }
     }
 </style>
 </head>
@@ -126,7 +126,7 @@
     </div>
     <div id="stimulusContainer" class="stimulus-area" style="flex-direction: column;">
       <p id="simonInstruction" class="stimulus-instruction">Pulsa INICIAR para escuchar y repetir la melod&iacute;a</p>
-      <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0;">
+      <div class="simon-space">
         <div class="simon-grid">
           <button id="simon-0" type="button" class="simon-btn" style="background-color: var(--turquesa-400);" onclick="tool.handleTap(0)" aria-label="1 Estrella turquesa">
             <span class="material-symbols-sharp" aria-hidden="true">star</span>

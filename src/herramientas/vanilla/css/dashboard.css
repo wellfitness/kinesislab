@@ -1850,13 +1850,8 @@ html {
 }
 
 .filter-search__input::placeholder {
-  color: var(--gris-500);
-  font-weight: 400;
-  transition: color 300ms;
-}
-
-.filter-search:focus-within .filter-search__input::placeholder {
   color: var(--gris-400);
+  font-weight: 400;
 }
 
 /* --- Control global de voz --- */

@@ -105,10 +105,13 @@ const LudovitaMesaUI = (() => {
       this.guardUntil = performance.now() + GUARD_MS;
     }
 
+    get guarded() { return performance.now() < this.guardUntil; }
+
+    // Lo marcado con data-mesa-free sí recibe el toque y mira guarded por su cuenta.
     guardStage() {
       let dropped = false;
       const filter = ev => {
-        const early = performance.now() < this.guardUntil;
+        const early = this.guarded && !ev.target.closest('[data-mesa-free]');
         const drop = early || (ev.type === 'click' && dropped);
         dropped = ev.type === 'pointerdown' && early;
         if (!drop) return;

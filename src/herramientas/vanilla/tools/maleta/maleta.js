@@ -126,6 +126,8 @@ class MaletaTool {
     ['btnAddNext', 'btnHint', 'btnNewScenario'].forEach(id => {
       document.getElementById(id).disabled = this.sessionActive && !canAct;
     });
+    // Por puntos, vaciar la lista a mitad de partida regalaría un punto.
+    if (mesa.match && this.itemsCount) document.getElementById('btnNewScenario').disabled = true;
     ['btnAllSaid', 'btnForgot'].forEach(id => {
       document.getElementById(id).disabled = !mesa.match || !canAct;
     });
@@ -314,7 +316,7 @@ const tool = new MaletaTool();
 const mesa = LudovitaMesaUI.create({
   thinks: true,
   soloLabel: 'En grupo',
-  scoring: 'En tu turno repites toda la lista en orden y añades una cosa nueva. El grupo decide. <strong>Lo ha dicho todo</strong> suma un punto y <strong>Se le ha olvidado</strong> pasa el turno sin sumar ni añadir nada.',
+  scoring: 'En tu turno repites toda la lista en orden y añades una cosa nueva. El grupo decide. <strong>Lo ha dicho todo</strong> suma un punto y <strong>Se le ha olvidado</strong> pasa el turno sin sumar ni añadir nada. El escenario solo se cambia con la lista vacía.',
   onSetup: () => tool.updateTurnLabel(),
   onTurn: ({ player }) => tool.startTurn(player),
   onTimeout: () => {

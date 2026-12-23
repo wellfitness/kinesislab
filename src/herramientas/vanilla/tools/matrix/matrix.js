@@ -97,7 +97,7 @@ class MatrixTool {
 
   baseInstruction() {
     const suffix = this.trapMode ? ' · evita la celda trampa roja' : '';
-    if (!this.orderMode) return 'Recuerda las luces encendidas y tócalas sin prisa' + suffix;
+    if (!this.orderMode) return 'Recuerda las luces encendidas y tócalas' + suffix;
     return (this.direction === 'reverse'
       ? 'Memoriza el orden y responde atrás'
       : 'Memoriza las luces y el orden') + suffix;
@@ -328,12 +328,12 @@ class MatrixTool {
       if (this.orderMode) {
         this.setInstruction(
           this.direction === 'reverse'
-            ? 'Toca en orden inverso (' + this.cellCount + ' casillas, sin prisa)'
-            : 'Toca en el mismo orden (' + this.cellCount + ' casillas, sin prisa)',
+            ? 'Toca en orden inverso (' + this.cellCount + ' casillas)'
+            : 'Toca en el mismo orden (' + this.cellCount + ' casillas)',
           'var(--turquesa-400)'
         );
       } else {
-        this.setInstruction('Toca las ' + this.cellCount + ' casillas sin prisa', 'var(--turquesa-400)');
+        this.setInstruction('Toca las ' + this.cellCount + ' casillas', 'var(--turquesa-400)');
       }
       this.setCellsClickable(true);
       mesa.startClock();
