@@ -144,6 +144,7 @@ class MatrixTool {
 
   abortSessionIfRunning() {
     if (this.isPlaying || this.sessionActive) {
+      mesa.stop();
       this.stopEngine();
       if (window.SessionStats) SessionStats.session.abort();
       this.isPlaying = false;
@@ -162,7 +163,7 @@ class MatrixTool {
       if (window.KinesisSession) KinesisSession.set('running');
       this.setPlayButton('pause', 'PAUSA');
       this.resetStats();
-      if (window.SessionStats) {
+      if (window.SessionStats && !mesa.active) {
         SessionStats.session.start('matrix', {
           gridSize: this.gridSize,
           cellCount: this.cellCount,
@@ -172,22 +173,43 @@ class MatrixTool {
           cadence: this.currentSpeed
         });
       }
-      this.startEngine();
+      if (mesa.active) {
+        if (window.ScreenWakeLock) ScreenWakeLock.request();
+        this.clearMatrix();
+        mesa.start();
+      } else {
+        this.startEngine();
+      }
     } else if (this.isPlaying) {
       this.isPlaying = false;
       if (window.KinesisSession) KinesisSession.set('paused');
       this.setPlayButton('play_arrow', 'REANUDAR');
       this.stopEngine();
+      if (mesa.match) {
+        mesa.pause();
+        this.phase = 'idle';
+        this.clearMatrix();
+        this.setCellsClickable(false);
+        this.setInstruction('En pausa. Pulsa REANUDAR cuando quieras', '');
+      }
     } else {
       this.isPlaying = true;
       if (window.KinesisSession) KinesisSession.set('running');
       this.setPlayButton('pause', 'PAUSA');
+      if (mesa.match && mesa.resume()) {
+        if (window.ScreenWakeLock) ScreenWakeLock.request();
+        return;
+      }
       this.startEngine();
     }
   }
 
   finalize() {
     if (!this.sessionActive) return;
+    if (mesa.match) {
+      mesa.finish();
+      return;
+    }
     this.isPlaying = false;
     this.sessionActive = false;
     if (window.KinesisSession) KinesisSession.set('idle');
@@ -314,9 +336,15 @@ class MatrixTool {
         this.setInstruction('Toca las ' + this.cellCount + ' casillas sin prisa', 'var(--turquesa-400)');
       }
       this.setCellsClickable(true);
+      mesa.startClock();
     }, this.currentSpeed);
 
     this.updateStats();
+  }
+
+  afterAnswer(correct) {
+    if (mesa.match) mesa.resolve(correct ? 1 : 0);
+    else this.scheduleNextRound();
   }
 
   scheduleNextRound() {
@@ -349,7 +377,7 @@ class MatrixTool {
       this.phase = 'feedback';
       this.recordTrial({ span: this.cellCount, correct: false, errorType: 'commission', stimulus: 'trap' });
       this.updateStats();
-      this.scheduleNextRound();
+      this.afterAnswer(false);
       return;
     }
 
@@ -388,11 +416,11 @@ class MatrixTool {
     this.hits++;
     this.beep(660, 110, 0.13);
     this.revealAnswer();
-    this.setInstruction('¡Muy bien! Vamos con la siguiente', '#34d399');
+    this.setInstruction(mesa.match ? '¡Muy bien!' : '¡Muy bien! Vamos con la siguiente', '#34d399');
     this.phase = 'feedback';
     this.recordTrial({ span: this.cellCount, correct: true });
     this.updateStats();
-    this.scheduleNextRound();
+    this.afterAnswer(true);
   }
 
   evaluateFail() {
@@ -405,11 +433,11 @@ class MatrixTool {
       }
     });
     this.revealAnswer();
-    this.setInstruction('Casi. Mira cuáles eran y seguimos', 'var(--tulip-tree-300)');
+    this.setInstruction(mesa.match ? 'Casi. Mira cuáles eran' : 'Casi. Mira cuáles eran y seguimos', 'var(--tulip-tree-300)');
     this.phase = 'feedback';
     this.recordTrial({ span: this.cellCount, correct: false, errorType: 'commission' });
     this.updateStats();
-    this.scheduleNextRound();
+    this.afterAnswer(false);
   }
 
   revealAnswer() {
@@ -452,6 +480,25 @@ class MatrixTool {
 
 const tool = new MatrixTool();
 
+const mesa = LudovitaMesaUI.create({
+  thinks: true,
+  onTurn: () => tool.showTrial(),
+  onTimeout: () => {
+    tool.phase = 'feedback';
+    tool.setCellsClickable(false);
+    tool.revealAnswer();
+    tool.setInstruction('Se acabó el tiempo. Mira cuáles eran', 'var(--tulip-tree-300)');
+  },
+  onEnd: () => tool.finalize(),
+  onCancel: () => {
+    tool.abortSessionIfRunning();
+    tool.resetStats();
+    tool.clearMatrix();
+    tool.setInstruction(tool.baseInstruction(), '');
+  },
+  onRepeat: () => tool.togglePlay()
+});
+
 if (window.KinesisSession) {
   KinesisSession.onAutoPause(() => {
     if (tool.isPlaying) tool.togglePlay();
@@ -466,7 +513,8 @@ if (window.KinesisConfig) {
     { key: 'tiempo', selector: 'select[name="speed"]' },
     { key: 'orden', selector: '#orderedCheck' },
     { key: 'direccion', selector: '#directionSelect' },
-    { key: 'trampa', selector: '#suppressCheck' }
+    { key: 'trampa', selector: '#suppressCheck' },
+    ...mesa.configControls
   ]);
 }
 

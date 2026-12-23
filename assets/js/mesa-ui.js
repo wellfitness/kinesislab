@@ -1,0 +1,342 @@
+/**
+ * LudovitaMesaUI — la mesa de las partidas entre varios.
+ * Uso: const mesa = LudovitaMesaUI.create({ thinks, onTurn, onTimeout, onEnd,
+ *      onCancel, onRepeat }) y mesa.configControls dentro de KinesisConfig.bind.
+ * La mesa pone los ajustes, las esquinas con los puntos, el relevo entre
+ * turnos, el tiempo y la clasificación. El juego solo pone el reto.
+ * Con un jugador no interviene y el juego funciona como siempre.
+ */
+const LudovitaMesaUI = (() => {
+  const WARNING_MS = 3000;
+  const RESULT_MS = 1700;
+
+  const SELECTS = [
+    { id: 'playersSelect', key: 'jugadores', label: 'Jugadores', options: [['1', '1 jugador'], ['2', '2 jugadores'], ['3', '3 jugadores'], ['4', '4 jugadores']], initial: '1' },
+    { id: 'turnsSelect', key: 'turnos', label: 'Turnos por jugador', options: [['3', '3 turnos'], ['5', '5 turnos'], ['8', '8 turnos']], initial: '5', group: true },
+    { id: 'limitSelect', key: 'limite', label: 'Tiempo para responder', options: [['0', 'Sin límite'], ['20', 'Tranquilo (20 s)'], ['10', 'Normal (10 s)'], ['5', 'Rápido (5 s)']], initial: '0', group: true, thinks: true },
+    { id: 'seatsSelect', key: 'asientos', label: 'Cómo os sentáis', options: [['enfrente', 'Enfrente'], ['lado', 'Al mismo lado']], initial: 'enfrente', group: true }
+  ];
+
+  const HELP = `
+    <h4><span class="material-symbols-sharp" aria-hidden="true">groups</span> Entre varios</h4>
+    <ul>
+      <li>Elige de 2 a 4 jugadores. Si sois más, cada jugador puede ser un equipo.</li>
+      <li>Todos jugáis los mismos turnos y cada acierto vale un punto.</li>
+      <li>Deja la pantalla en el centro de la mesa. Entre turno y turno todo se para hasta que alguien toca <strong>Listo</strong>, así que podéis moverla con calma.</li>
+      <li>La pantalla se gira hacia quien juega. Si os sentáis juntos, elige <strong>Al mismo lado</strong>.</li>
+      <li>Estas partidas no se guardan en ningún perfil.</li>
+    </ul>`;
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function joinNames(players) {
+    const names = players.map(p => `Jugador ${p}`);
+    return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} y ${names.at(-1)}`;
+  }
+
+  class Table {
+    constructor(options) {
+      this.options = options;
+      this.stage = document.getElementById('stimulusContainer');
+      this.match = null;
+      this.state = 'idle';
+      this.paused = false;
+      this.resultTimer = null;
+      this.lastResult = '';
+      this.clock = new LudovitaMesa.TurnClock({});
+      this.buildSetup();
+      this.buildTable();
+      this.buildPodium();
+      this.addHelp();
+      this.refresh();
+    }
+
+    // ---------- Construcción ----------
+    buildSetup() {
+      const setup = el('div', 'mesa-setup');
+      setup.dataset.sessionHide = '';
+      this.selects = SELECTS.filter(s => !s.thinks || this.options.thinks);
+      this.selects.forEach(s => {
+        const select = el('select', 'speed-select');
+        select.id = s.id;
+        select.setAttribute('aria-label', s.label);
+        s.options.forEach(([value, text]) => select.add(new Option(text, value, value === s.initial, value === s.initial)));
+        select.addEventListener('change', () => this.onSetupChange());
+        const group = el('div', 'control-group');
+        if (s.group) group.dataset.mesaGroup = '';
+        group.append(select);
+        setup.append(group);
+      });
+      document.querySelector('.exec-toolbar').after(setup);
+    }
+
+    buildTable() {
+      this.root = el('div', 'mesa');
+      this.stage.before(this.root);
+      this.corners = [1, 2, 3, 4].map(player => {
+        const corner = el('div', `mesa-corner mesa-corner--${player}`);
+        corner.append(el('span', 'mesa-name', `Jugador ${player}`), el('strong', 'mesa-score', '0'), el('span', 'mesa-clock'));
+        return corner;
+      });
+      this.root.append(...this.corners, this.stage);
+
+      this.handoff = el('div', 'mesa-handoff');
+      this.handoff.hidden = true;
+      this.handoff.setAttribute('role', 'group');
+      this.handoff.setAttribute('aria-labelledby', 'mesaTurn');
+      this.resultText = el('p', 'mesa-result');
+      this.turnText = el('p', 'mesa-turn');
+      this.turnText.id = 'mesaTurn';
+      this.roundText = el('p', 'mesa-round');
+      this.readyBtn = el('button', 'mesa-btn mesa-btn--primary', 'Listo');
+      this.readyBtn.type = 'button';
+      this.readyBtn.id = 'btnMesaReady';
+      this.readyBtn.addEventListener('click', () => this.ready());
+      this.handoff.append(this.resultText, this.turnText, this.roundText, this.readyBtn);
+      this.stage.append(this.handoff);
+    }
+
+    buildPodium() {
+      this.podium = el('div', 'info-modal-overlay mesa-podium');
+      this.podium.id = 'mesaPodium';
+      const box = el('div', 'info-modal');
+      box.setAttribute('role', 'dialog');
+      box.setAttribute('aria-modal', 'true');
+      box.setAttribute('aria-labelledby', 'mesaWinner');
+      this.winnerText = el('h3', 'mesa-winner');
+      this.winnerText.id = 'mesaWinner';
+      this.rankingList = el('ol', 'mesa-ranking');
+      this.unevenText = el('p', 'mesa-uneven', 'Habéis parado antes de acabar, así que no todos han jugado los mismos turnos.');
+      const actions = el('div', 'mesa-podium-actions');
+      const repeat = el('button', 'mesa-btn mesa-btn--primary', 'Otra partida');
+      repeat.id = 'btnMesaRepeat';
+      const close = el('button', 'mesa-btn', 'Cerrar');
+      close.id = 'btnMesaClose';
+      [repeat, close].forEach(b => { b.type = 'button'; });
+      repeat.addEventListener('click', () => { this.closePodium(); this.options.onRepeat(); });
+      close.addEventListener('click', () => this.closePodium());
+      actions.append(repeat, close);
+      box.append(this.winnerText, this.rankingList, this.unevenText, actions);
+      this.podium.append(box);
+      this.podium.addEventListener('keydown', ev => {
+        if (ev.key === 'Escape') this.closePodium();
+        if (ev.key === 'Tab') {
+          ev.preventDefault();
+          (document.activeElement === repeat ? close : repeat).focus();
+        }
+      });
+      this.repeatBtn = repeat;
+      document.body.append(this.podium);
+    }
+
+    addHelp() {
+      const body = document.querySelector('#infoModal .info-modal-body');
+      if (!body) return;
+      const section = el('div', 'info-section');
+      section.innerHTML = HELP;
+      body.append(section);
+    }
+
+    // ---------- Ajustes ----------
+    get configControls() {
+      return this.selects.map(s => ({ key: s.key, selector: `#${s.id}` }));
+    }
+
+    value(id) {
+      const select = document.getElementById(id);
+      return select ? select.value : '';
+    }
+
+    get players() { return parseInt(this.value('playersSelect'), 10) || 1; }
+    get active() { return this.players > 1; }
+    get facing() { return this.value('seatsSelect') === 'enfrente'; }
+
+    isTop(player) {
+      return this.facing && (this.players === 2 ? player === 2 : player >= 3);
+    }
+
+    // Cambiar los ajustes con la partida en pausa la da por terminada. Si no,
+    // quedarían puntos de jugadores que ya no están.
+    onSetupChange() {
+      if (this.match) {
+        this.stop();
+        this.options.onCancel();
+      }
+      this.refresh();
+    }
+
+    // ---------- Partida ----------
+    start() {
+      this.stop();
+      this.match = new LudovitaMesa.Match({
+        players: this.players,
+        turnsPerPlayer: parseInt(this.value('turnsSelect'), 10)
+      });
+      this.clock = new LudovitaMesa.TurnClock({
+        limitMs: (parseInt(this.value('limitSelect'), 10) || 0) * 1000,
+        onTick: ms => this.renderClock(ms),
+        onExpire: () => {
+          this.options.onTimeout(this.match.current);
+          this.resolve(0, 'Se acabó el tiempo');
+        }
+      });
+      this.lastResult = '';
+      this.showHandoff();
+    }
+
+    showHandoff() {
+      this.state = 'handoff';
+      this.refresh();
+      const { current, round, turnsPerPlayer } = this.match;
+      this.resultText.textContent = this.lastResult;
+      this.turnText.textContent = `Le toca a Jugador ${current}`;
+      this.roundText.textContent = round === turnsPerPlayer ? 'Última ronda' : `Ronda ${round} de ${turnsPerPlayer}`;
+      this.handoff.hidden = false;
+      this.setReadyEnabled(!this.paused);
+      this.readyBtn.focus({ preventScroll: true });
+    }
+
+    setReadyEnabled(enabled) {
+      this.readyBtn.disabled = !enabled;
+      this.readyBtn.textContent = enabled ? 'Listo' : 'En pausa';
+    }
+
+    ready() {
+      if (this.state !== 'handoff' || this.paused) return;
+      this.state = 'playing';
+      this.handoff.hidden = true;
+      this.options.onTurn({ player: this.match.current, round: this.match.round });
+    }
+
+    // La llama el juego cuando ya se puede responder. Tras una pausa sigue
+    // con lo que quedaba.
+    startClock() {
+      if (this.state !== 'playing' || this.paused) return;
+      if (this.clock.remainingMs > 0) this.clock.resume();
+      else this.clock.start();
+    }
+
+    // El turno queda decidido en cuanto se responde. Pausar después no da una
+    // segunda oportunidad.
+    resolve(points, message) {
+      if (this.state !== 'playing') return;
+      this.state = 'resolved';
+      this.clock.stop();
+      const player = this.match.current;
+      this.match.addPoints(player, points);
+      this.lastResult = points > 0
+        ? `Jugador ${player} suma ${points === 1 ? '1 punto' : `${points} puntos`}`
+        : `${message || 'Esta vez no'}. Jugador ${player} se queda con ${this.match.scores[player - 1]}`;
+      this.refresh();
+      this.scheduleNext();
+    }
+
+    scheduleNext() {
+      clearTimeout(this.resultTimer);
+      this.resultTimer = setTimeout(() => {
+        this.match.nextTurn();
+        if (this.match.isOver()) this.finish();
+        else this.showHandoff();
+      }, RESULT_MS);
+    }
+
+    pause() {
+      this.paused = true;
+      clearTimeout(this.resultTimer);
+      this.clock.pause();
+      this.setReadyEnabled(false);
+    }
+
+    // Devuelve true si la mesa se encarga de seguir (relevo o resultado) y
+    // false si le toca al juego retomar el turno.
+    resume() {
+      this.paused = false;
+      if (this.state === 'handoff') {
+        this.setReadyEnabled(true);
+        return true;
+      }
+      if (this.state === 'resolved') {
+        this.scheduleNext();
+        return true;
+      }
+      return false;
+    }
+
+    finish() {
+      const match = this.match;
+      this.stop();
+      this.options.onEnd();
+      if (match && match.turns.some(t => t > 0)) this.showPodium(match);
+    }
+
+    stop() {
+      clearTimeout(this.resultTimer);
+      this.clock.stop();
+      this.match = null;
+      this.state = 'idle';
+      this.paused = false;
+      this.handoff.hidden = true;
+      this.refresh();
+    }
+
+    // ---------- Pantalla ----------
+    refresh() {
+      const on = this.active;
+      const current = this.match && this.match.current;
+      document.body.dataset.mesa = on ? 'on' : 'off';
+      this.root.dataset.players = String(this.players);
+      this.stage.classList.toggle('mesa-flip', Boolean(on && current && this.isTop(current)));
+      this.corners.forEach((corner, i) => {
+        const player = i + 1;
+        corner.hidden = !on || player > this.players;
+        corner.classList.toggle('is-current', player === current);
+        corner.classList.toggle('is-top', on && this.isTop(player));
+        corner.querySelector('.mesa-score').textContent = this.match ? this.match.scores[i] : 0;
+      });
+      if (this.state !== 'playing') this.renderClock(0);
+    }
+
+    renderClock(ms) {
+      this.corners.forEach((corner, i) => {
+        const mine = ms > 0 && this.match && this.match.current === i + 1;
+        const bar = corner.querySelector('.mesa-clock');
+        bar.style.transform = `scaleX(${mine ? ms / this.clock.limitMs : 0})`;
+        corner.classList.toggle('is-hurry', Boolean(mine && ms <= WARNING_MS));
+      });
+    }
+
+    showPodium(match) {
+      const ranking = match.ranking();
+      const winners = ranking.filter(r => r.position === 1).map(r => r.player);
+      this.winnerText.textContent = winners.length === 1
+        ? `¡Gana Jugador ${winners[0]}!`
+        : `¡Empate entre ${joinNames(winners)}!`;
+      this.rankingList.replaceChildren(...ranking.map(r => {
+        const row = el('li', `mesa-rank mesa-rank--${r.player}`);
+        row.append(
+          el('span', 'mesa-rank-pos', `${r.position}.º`),
+          el('span', 'mesa-rank-name', `Jugador ${r.player}`),
+          el('strong', '', r.score === 1 ? '1 punto' : `${r.score} puntos`)
+        );
+        return row;
+      }));
+      this.unevenText.hidden = match.isEven();
+      this.podium.classList.add('active');
+      this.repeatBtn.focus();
+    }
+
+    closePodium() {
+      this.podium.classList.remove('active');
+      document.getElementById('btnPlayPause').focus();
+    }
+  }
+
+  return { create: options => new Table(options) };
+})();
+
+window.LudovitaMesaUI = LudovitaMesaUI;

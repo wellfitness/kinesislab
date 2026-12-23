@@ -1,0 +1,158 @@
+/* La mesa de las partidas entre varios. La monta assets/js/mesa-ui.js. */
+
+.mesa { display: contents; }
+.mesa-corner[hidden], .mesa-handoff[hidden], .mesa-uneven[hidden] { display: none; }
+
+.mesa-setup {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px;
+  background: var(--gris-800);
+}
+body[data-mesa="off"] [data-mesa-group],
+body[data-mesa="on"] [data-solo-only],
+body[data-mesa="on"] .stats-bar { display: none; }
+
+/* Quien está al otro lado de la mesa tiene su esquina arriba. */
+body[data-mesa="on"] .mesa {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: 6px;
+  padding: 6px;
+  grid-template: "c3 c4" auto "stage stage" minmax(0, 1fr) "c1 c2" auto / 1fr 1fr;
+}
+body[data-mesa="on"] .mesa[data-players="2"] { grid-template-areas: "c2 c2" "stage stage" "c1 c1"; }
+body[data-mesa="on"] .mesa[data-players="3"] { grid-template-areas: "c3 c3" "stage stage" "c1 c2"; }
+body[data-mesa="on"] .mesa .stimulus-area {
+  grid-area: stage;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  container-type: size;
+}
+
+.mesa-corner {
+  --player: var(--turquesa-600);
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 16px;
+  border: 2px solid var(--player);
+  border-radius: 12px;
+  background: var(--gris-800);
+  color: white;
+}
+.mesa-corner--1 { grid-area: c1; }
+.mesa-corner--2 { grid-area: c2; --player: var(--tulip-tree-500); }
+.mesa-corner--3 { grid-area: c3; --player: var(--rosa-400); }
+.mesa-corner--4 { grid-area: c4; --player: #60a5fa; }
+.mesa-corner.is-top, .mesa-flip { transform: rotate(180deg); }
+.mesa-corner.is-current { background: var(--player); color: var(--gris-900); }
+.mesa-name { font-family: var(--font-display); font-size: 1rem; white-space: nowrap; }
+.mesa-score { font-family: var(--font-display); font-weight: 400; font-size: 1.6rem; line-height: 1; }
+.mesa-clock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 8px;
+  background: var(--gris-900);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.mesa-corner.is-hurry { outline: 4px solid white; outline-offset: -4px; }
+
+.mesa-handoff {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--gris-900);
+  text-align: center;
+  cursor: default;
+}
+.mesa-result { font-size: 1.1rem; color: var(--gris-200); }
+.mesa-result:empty { display: none; }
+.mesa-turn { font-family: var(--font-display); font-size: clamp(1.6rem, 7vmin, 2.8rem); line-height: 1.2; color: white; }
+.mesa-round { font-size: 1.1rem; color: var(--gris-300); }
+
+.mesa-btn {
+  min-height: 56px;
+  min-width: 140px;
+  padding: 0 24px;
+  border: 2px solid var(--gris-600);
+  border-radius: 12px;
+  background: var(--gris-800);
+  color: white;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.mesa-btn--primary { border-color: var(--turquesa-600); background: var(--turquesa-600); color: var(--gris-900); }
+.mesa-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.mesa-btn:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+
+.mesa-podium .info-modal { padding: 24px; text-align: center; }
+.mesa-winner { font-family: var(--font-display); font-weight: 400; font-size: 1.6rem; line-height: 1.25; color: var(--turquesa-400); }
+.mesa-ranking { list-style: none; margin: 20px 0; display: grid; gap: 8px; }
+.mesa-rank {
+  --player: var(--turquesa-600);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 2px solid var(--player);
+  border-radius: 12px;
+  text-align: left;
+}
+.mesa-rank--2 { --player: var(--tulip-tree-500); }
+.mesa-rank--3 { --player: var(--rosa-400); }
+.mesa-rank--4 { --player: #60a5fa; }
+.mesa-rank-pos { font-family: var(--font-display); }
+.mesa-rank-name { flex: 1; white-space: nowrap; }
+.mesa-rank strong { white-space: nowrap; }
+.mesa-uneven { margin-bottom: 20px; font-size: 1rem; color: var(--gris-200); }
+.mesa-podium-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.mesa-podium-actions .mesa-btn { flex: 1 1 140px; }
+
+@media (min-width: 768px) and (min-height: 600px) {
+  .mesa-corner { min-height: 72px; padding: 10px 24px; }
+  .mesa-name { font-size: 1.4rem; }
+  .mesa-score { font-size: 2.4rem; }
+  .mesa-clock { height: 10px; }
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+  .mesa-setup .control-group { flex: 1 1 calc(50% - 4px); }
+}
+
+/* Móvil en horizontal. Las esquinas pasan a los lados para no quitar alto. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .mesa-setup { padding: 0 8px 4px; }
+  body[data-mesa="on"] .mesa {
+    grid-template: "c3 stage c4" 1fr "c1 stage c2" 1fr / 92px minmax(0, 1fr) 92px;
+  }
+  body[data-mesa="on"] .mesa[data-players="2"] { grid-template-areas: "c1 stage c2" "c1 stage c2"; }
+  body[data-mesa="on"] .mesa[data-players="3"] { grid-template-areas: "c3 stage c2" "c1 stage c2"; }
+  .mesa-corner { flex-direction: column; justify-content: center; padding: 4px; }
+  .mesa-name { font-size: 0.9rem; }
+  .mesa-handoff { gap: 6px; }
+  .mesa-podium .info-modal { max-width: 620px; padding: 12px 20px; }
+  .mesa-winner { font-size: 1.3rem; }
+  .mesa-ranking { margin: 10px 0; grid-template-columns: 1fr 1fr; }
+  .mesa-uneven { margin-bottom: 10px; font-size: 0.9rem; }
+}

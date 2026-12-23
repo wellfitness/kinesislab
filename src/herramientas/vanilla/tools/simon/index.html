@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Righteous&family=ABeeZee&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../css/tool-base.css?v=2.2.0">
+  <link rel="stylesheet" href="../../css/mesa.css?v=2.2.0">
   <style>
     .simon-grid {
       display: grid;
@@ -48,6 +49,8 @@
       gap: 6px;
       color: var(--gris-900);
       min-height: 64px;
+      min-width: 0;
+      overflow: hidden;
     }
     .simon-btn .material-symbols-sharp {
       font-size: clamp(2.4rem, 9vmin, 4rem);
@@ -79,6 +82,11 @@
       #simonInstruction { margin-bottom: 6px; }
       .simon-grid { width: min(460px, 56vmin); max-width: min(460px, 56vmin); gap: 20px; margin: 0 auto; }
     }
+    /* Con las esquinas puestas manda el hueco que queda, a lo ancho y a lo alto. */
+    body[data-mesa="on"] .simon-grid { width: min(92cqw, 100cqh - 80px, 600px); max-width: none; }
+    @media (orientation: landscape) and (max-height: 500px) {
+      body[data-mesa="on"] .simon-grid { width: 96cqw; }
+    }
 </style>
 </head>
 <body>
@@ -106,7 +114,7 @@
           <option value="360">Vivo</option>
         </select>
       </div>
-      <button type="button" class="btn-secondary" onclick="tool.manualReset()" aria-label="Reiniciar cadena">
+      <button type="button" class="btn-secondary" data-solo-only onclick="tool.manualReset()" aria-label="Reiniciar cadena">
         <span class="material-symbols-sharp" aria-hidden="true">refresh</span><span>Reiniciar</span>
       </button>
       <button id="btnPlayPause" class="btn-primary" onclick="tool.togglePlay()">
@@ -170,6 +178,8 @@
   <script src="../../../../../assets/js/session-stats-ui.js?v=2.2.0"></script>
   <script src="../../../../../assets/js/session-mode.js?v=2.2.0"></script>
   <script src="../../../../../assets/js/tool-config.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/mesa.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/mesa-ui.js?v=2.2.0"></script>
   <script src="simon.js?v=2.2.0"></script>
 </body>
 </html>
