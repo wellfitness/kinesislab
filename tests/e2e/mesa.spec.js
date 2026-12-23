@@ -127,10 +127,17 @@ test('simon: los dos jugadores repiten la misma cantidad de notas, que crece cad
 
 test('la pantalla se gira hacia quien está enfrente, salvo que os sentéis al mismo lado', async ({ page }) => {
   await abrir(page, 'simon', { playersSelect: '4' });
-  await page.evaluate(() => { mesa.start(); mesa.match.current = 3; mesa.refresh(); });
-  await expect(page.locator('#stimulusContainer')).toHaveAttribute('data-mesa-flip');
-  await page.evaluate(() => { mesa.match.current = 2; mesa.refresh(); });
-  await expect(page.locator('#stimulusContainer')).not.toHaveAttribute('data-mesa-flip');
+  const escena = page.locator('#stimulusContainer');
+  await page.click('#btnPlayPause');
+  for (const girada of [false, false, true, true, false]) {
+    await expect(page.locator('.mesa-handoff')).toBeVisible();
+    if (girada) await expect(escena).toHaveAttribute('data-mesa-flip');
+    else await expect(escena).not.toHaveAttribute('data-mesa-flip');
+    await listo(page);
+    await responder(page, 'simon', false);
+    await seguir(page);
+  }
+  await page.click('#btnPlayPause');
   await page.selectOption('#seatsSelect', 'lado');
   await expect(page.locator('.mesa-corner.is-top')).toHaveCount(0);
 });

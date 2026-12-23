@@ -59,6 +59,10 @@
       background: rgba(6, 214, 224, 0.1);
     }
     .mimica-card-icon {
+      width: 1em;
+      height: 1em;
+      line-height: 1;
+      overflow: hidden;
       font-size: 3rem;
       color: var(--turquesa-400);
     }
@@ -132,7 +136,7 @@
       .mimica-card { min-height: 360px; }
     }
     @container (max-height: 620px) {
-      .mimica-card { min-height: 0; }
+      .mimica-card { min-height: 0; padding-block: 14px; }
     }
     @media (orientation: landscape) and (max-height: 500px) {
       .mimica-stage { gap: 6px; padding: 4px 10px; max-width: 700px; }
