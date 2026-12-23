@@ -54,7 +54,7 @@ body[data-mesa="on"] .mesa .stimulus-area {
 .mesa-corner--2 { grid-area: c2; --player: var(--tulip-tree-500); }
 .mesa-corner--3 { grid-area: c3; --player: var(--rosa-400); }
 .mesa-corner--4 { grid-area: c4; --player: #60a5fa; }
-.mesa-corner.is-top, .mesa-flip { transform: rotate(180deg); }
+.mesa-corner.is-top, [data-mesa-flip] { transform: rotate(180deg); }
 .mesa-corner.is-current { background: var(--player); color: var(--gris-900); }
 .mesa-name { font-family: var(--font-display); font-size: 1rem; white-space: nowrap; }
 .mesa-score { font-family: var(--font-display); font-weight: 400; font-size: 1.6rem; line-height: 1; }

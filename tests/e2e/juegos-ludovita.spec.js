@@ -335,7 +335,7 @@ test('memoria: con varios jugadores cuenta las parejas de cada uno', async ({ pa
     return tool.cards.map((c, i) => (c.icon === icono ? i : -1)).filter(i => i >= 0);
   });
   for (const i of pareja) await page.click(`#mcard-${i}`);
-  await expect(page.locator('#turnScores')).toHaveText(/J1\s1 · J2\s0/);
+  await expect(page.locator('.mesa-corner:not([hidden]) .mesa-score')).toHaveText(['1', '0']);
 });
 
 test('ojo-lince: en duelo hay que decir quién lo vio y quien va ganando descansa', async ({ page }) => {

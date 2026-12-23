@@ -36,9 +36,6 @@ class MemoriaTool {
       ]
     };
     this.currentLevel = 'easy';
-    this.playerCount = 1;
-    this.currentPlayer = 1;
-    this.playerPairs = [0, 0, 0, 0];
     this.deckKey = 'todo';
     this.cards = [];
     this.flipped = [];
@@ -66,36 +63,9 @@ class MemoriaTool {
     this.reset();
   }
 
-  changePlayers(val) {
-    const n = parseInt(val, 10);
-    this.playerCount = [1, 2, 3, 4].includes(n) ? n : 1;
-    this.currentPlayer = 1;
-    this.updateTurnBanner();
-  }
-
   changeDeck(val) {
     this.deckKey = ['todo', 'cotidiano', 'naturaleza'].includes(val) ? val : 'todo';
     this.reset();
-  }
-
-  scoreText() {
-    return this.playerPairs
-      .slice(0, this.playerCount)
-      .map((pairs, i) => `J${i + 1}\u00a0${pairs}`)
-      .join(' · ');
-  }
-
-  updateTurnBanner() {
-    const banner = document.getElementById('turnBanner');
-    const text = document.getElementById('turnBannerText');
-    if (!banner || !text) return;
-    if (this.playerCount > 1) {
-      banner.style.display = 'inline-flex';
-      text.textContent = `Turno de Jugador ${this.currentPlayer}`;
-      document.getElementById('turnScores').textContent = this.scoreText();
-    } else {
-      banner.style.display = 'none';
-    }
   }
 
   reset() {
@@ -108,8 +78,7 @@ class MemoriaTool {
     this.elapsed = 0;
     this.attempts = 0;
     this.matched = 0;
-    this.currentPlayer = 1;
-    this.playerPairs = [0, 0, 0, 0];
+    mesa.stop();
     this.flipped = [];
     this.locked = false;
     this.gameStarted = false;
@@ -121,7 +90,6 @@ class MemoriaTool {
     this.setFinalizeVisible(false);
     if (window.ScreenWakeLock) ScreenWakeLock.release();
     this.updateStats();
-    this.updateTurnBanner();
     this.buildBoard();
   }
 
@@ -131,11 +99,11 @@ class MemoriaTool {
     this.sessionActive = true;
     if (window.KinesisSession) KinesisSession.set('running');
     this.setFinalizeVisible(true);
-    if (window.SessionStats) {
+    if (mesa.active) mesa.start();
+    if (window.SessionStats && !mesa.active) {
       SessionStats.session.start('memoria', {
         level: this.currentLevel,
         deck: this.deckKey,
-        players: this.playerCount,
         totalPairs: this.totalPairs
       });
     }
@@ -149,6 +117,10 @@ class MemoriaTool {
 
   finalize() {
     if (!this.sessionActive) return;
+    if (mesa.match) {
+      mesa.finish();
+      return;
+    }
     clearInterval(this.timer);
     this.timer = null;
     this.gameStarted = false;
@@ -168,9 +140,7 @@ class MemoriaTool {
     }
 
     if (result && result.summary && result.summary.total >= 3 && window.SessionStatsUI) {
-      SessionStatsUI.showResults(result.summary, result.comparison, this.playerCount > 1
-        ? { customFeedback: `¡Partida terminada! Parejas de cada uno, ${this.scoreText()}` }
-        : undefined);
+      SessionStatsUI.showResults(result.summary, result.comparison);
     }
   }
 
@@ -185,6 +155,7 @@ class MemoriaTool {
     const grid = document.getElementById('memoriaGrid');
     if (!grid) return;
     grid.style.gridTemplateColumns = 'repeat(' + config.cols + ', 1fr)';
+    grid.style.setProperty('--board-ratio', config.cols / config.rows);
 
     const selected = this.shuffle(this.getDeckPool()).slice(0, config.pairs);
     const deck = this.shuffle([...selected, ...selected].map((item, i) => ({
@@ -259,8 +230,7 @@ class MemoriaTool {
       cardA.isMatched = true;
       cardB.isMatched = true;
       this.matched++;
-      this.playerPairs[this.currentPlayer - 1]++;
-      this.updateTurnBanner();
+      if (mesa.match) mesa.award(1);
 
       this.resolveTimer = setTimeout(() => {
         this.resolveTimer = null;
@@ -286,10 +256,7 @@ class MemoriaTool {
         if (elB) elB.classList.remove('flipped');
         this.flipped = [];
         this.locked = false;
-        if (this.playerCount > 1) {
-          this.currentPlayer = (this.currentPlayer % this.playerCount) + 1;
-          this.updateTurnBanner();
-        }
+        if (mesa.match) mesa.pass();
         this.updateStats();
       }, 900);
     }
@@ -321,13 +288,23 @@ class MemoriaTool {
 }
 
 const tool = new MemoriaTool();
+
+const mesa = LudovitaMesaUI.create({
+  freeTurns: true,
+  rotate: false,
+  soloLabel: 'Solo / Grupo',
+  scoring: 'Cada pareja vale un punto. Quien acierta repite turno y, si falla, le toca al siguiente.',
+  onEnd: () => tool.finalize(),
+  onCancel: () => tool.reset(),
+  onRepeat: () => tool.start()
+});
 document.addEventListener('DOMContentLoaded', () => tool.buildBoard());
 
 if (window.KinesisConfig) {
   KinesisConfig.bind('memoria', [
     { key: 'nivel', selector: 'select[name="level"]' },
-    { key: 'jugadores', selector: '#playersSelect' },
-    { key: 'baraja', selector: '#deckSelect' }
+    { key: 'baraja', selector: '#deckSelect' },
+    ...mesa.configControls
   ]);
 }
 

@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Righteous&family=ABeeZee&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../css/tool-base.css?v=2.2.0">
+  <link rel="stylesheet" href="../../css/mesa.css?v=2.2.0">
   <style>
     .memoria-grid {
       display: grid;
@@ -31,17 +32,6 @@
         gap: 14px;
       }
       #stimulusContainer .stimulus-instruction { display: none; }
-      .turn-banner {
-        flex-shrink: 0;
-        padding: 8px 12px;
-        font-size: 0.85rem;
-        margin-bottom: 0;
-        max-width: 140px;
-        flex-direction: column;
-        text-align: center;
-        border-radius: 14px;
-        gap: 4px;
-      }
       .memoria-grid {
         width: min(76vw, 540px);
         max-width: 540px;
@@ -55,19 +45,6 @@
       .memoria-icon--medium,
       .memoria-icon--hard { font-size: 1.65rem; }
       .memoria-icon--hint { font-size: 1.35rem; }
-    }
-    .turn-banner {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 16px;
-      border-radius: 999px;
-      background: rgba(6, 214, 224, 0.14);
-      border: 1px solid var(--turquesa-400);
-      color: var(--turquesa-100);
-      font-family: var(--font-display);
-      font-size: 1rem;
-      margin-bottom: 6px;
     }
     .memoria-card {
       aspect-ratio: 1;
@@ -131,19 +108,11 @@
     @media (min-width: 1280px) {
       .memoria-grid { max-width: min(680px, 58vh); }
     }
-    .turn-banner {
-      flex-wrap: wrap;
-      justify-content: center;
-      column-gap: 8px;
-      row-gap: 0;
-      border-radius: 16px;
-    }
-    .turn-scores {
-      flex-basis: 100%;
-      text-align: center;
-      color: white;
-      font-family: var(--font-sans);
-      font-variant-numeric: tabular-nums;
+    /* Con las esquinas puestas manda el hueco que queda, a lo ancho y a lo alto. */
+    body[data-mesa="on"] .memoria-grid { width: min(94cqw, (100cqh - 90px) * var(--board-ratio), 680px); max-width: none; }
+    @media (orientation: landscape) and (max-height: 500px) {
+      body[data-mesa="on"] .memoria-grid { width: 96cqw; }
+      body[data-mesa="on"] .memoria-grid:has(> :nth-child(13)) { grid-template-columns: repeat(7, 1fr) !important; }
     }
   </style>
 </head>
@@ -166,14 +135,6 @@
           <option value="hard">Amplio (10 parejas)</option>
         </select>
       </div>
-      <div class="control-group" data-session-hide data-prefix="Turnos">
-        <select aria-label="Turnos" id="playersSelect" class="speed-select" onchange="tool.changePlayers(this.value)">
-          <option value="1" selected>Solo / Grupo</option>
-          <option value="2">2 jugadores</option>
-          <option value="3">3 jugadores</option>
-          <option value="4">4 jugadores</option>
-        </select>
-      </div>
       <div class="control-group" data-session-hide data-prefix="Baraja">
         <select aria-label="Baraja" id="deckSelect" class="speed-select" onchange="tool.changeDeck(this.value)">
           <option value="todo" selected>Todo</option>
@@ -192,11 +153,6 @@
       </button>
     </div>
     <div id="stimulusContainer" class="stimulus-area" style="flex-direction: column;">
-      <div id="turnBanner" class="turn-banner" style="display: none;">
-        <span class="material-symbols-sharp" aria-hidden="true">person</span>
-        <span id="turnBannerText">Turno de Jugador 1</span>
-        <span id="turnScores" class="turn-scores"></span>
-      </div>
       <p class="stimulus-instruction">Encuentra las parejas sin prisa, volteando dos cartas por turno</p>
       <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 0;">
         <div class="memoria-grid" id="memoriaGrid"></div>
@@ -223,7 +179,6 @@
         <div class="info-section">
           <h4><span class="material-symbols-sharp">tune</span> Opciones</h4>
           <ul>
-            <li><strong>Turnos.</strong> Elige <strong>2, 3 o 4 jugadores</strong> para que veas en pantalla a qui&eacute;n le toca y cu&aacute;ntas parejas lleva cada uno.</li>
             <li><strong>Baraja.</strong> Elige objetos de <strong>Cotidiano</strong>, <strong>Naturaleza</strong> o <strong>Todo</strong> mezclado.</li>
           </ul>
         </div>
@@ -236,6 +191,8 @@
   <script src="../../../../../assets/js/session-stats-ui.js?v=2.2.0"></script>
   <script src="../../../../../assets/js/session-mode.js?v=2.2.0"></script>
   <script src="../../../../../assets/js/tool-config.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/mesa.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/mesa-ui.js?v=2.2.0"></script>
   <script src="memoria.js?v=2.2.0"></script>
 </body>
 </html>

@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Righteous&family=ABeeZee&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../css/tool-base.css?v=2.2.0">
+  <link rel="stylesheet" href="../../css/mesa.css?v=2.2.0">
   <style>
     .d50-answers {
       display: flex;
@@ -55,10 +56,10 @@
     }
     .d50-answer-btn:active { transform: scale(0.96); }
     .d50-answer-btn:disabled { opacity: 0.35; cursor: default; }
-    .d50-answer-btn.correct { border-color: #10b981; background: rgba(16, 185, 129, 0.22); }
-    .d50-answer-btn.wrong { border-color: var(--tulip-tree-400); background: rgba(234, 179, 8, 0.2); }
     .d50-answer-btn[data-answer="mayor"] { border-color: var(--turquesa-500); color: var(--turquesa-300); }
     .d50-answer-btn[data-answer="menor"] { border-color: var(--rosa-400); color: #f9a8d4; }
+    .d50-answer-btn.correct[data-answer] { border-color: #10b981; background: rgba(16, 185, 129, 0.22); }
+    .d50-answer-btn.wrong[data-answer] { border-color: var(--tulip-tree-400); background: rgba(234, 179, 8, 0.2); }
     .toolbar-check {
       display: inline-flex;
       align-items: center;
@@ -99,6 +100,9 @@
       .d50-answer-btn { padding: 8px 20px; min-height: 50px; font-size: 1.05rem; }
       .d50-answers { gap: 12px; margin-top: var(--space-2); }
     }
+    /* Con las esquinas puestas manda el hueco que queda, a lo ancho y a lo alto. */
+    body[data-mesa="on"] #d50Text { font-size: min(18cqw, 30cqh, 12rem) !important; }
+    body[data-mesa="on"] .d50-answer-btn:is(.correct, .wrong):disabled { opacity: 1; }
   </style>
 </head>
 <body>
@@ -120,7 +124,7 @@
           <option value="mixto">Mixto</option>
         </select>
       </div>
-      <div class="control-group" data-session-hide data-prefix="Ritmo">
+      <div class="control-group" data-session-hide data-solo-only data-prefix="Ritmo">
         <select aria-label="Ritmo" name="speed" class="speed-select" onchange="tool.changeSpeed(this.value)">
           <option value="manual">Sin prisa</option>
           <option value="7000">Tranquilo (7 s)</option>
@@ -189,6 +193,8 @@
   <script src="../../../../../assets/js/session-stats-ui.js?v=2.2.0"></script>
   <script src="../../../../../assets/js/session-mode.js?v=2.2.0"></script>
   <script src="../../../../../assets/js/tool-config.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/mesa.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/mesa-ui.js?v=2.2.0"></script>
   <script src="../../../../../assets/js/tap.js?v=2.2.0"></script>
   <script src="d50.js?v=2.2.0"></script>
 </body>

@@ -1,7 +1,12 @@
 /**
  * LudovitaMesaUI — la mesa de las partidas entre varios.
- * Uso: const mesa = LudovitaMesaUI.create({ thinks, onTurn, onTimeout, onEnd,
- *      onCancel, onRepeat }) y mesa.configControls dentro de KinesisConfig.bind.
+ * Uso: const mesa = LudovitaMesaUI.create({ onTurn, onTimeout, onEnd, onCancel,
+ *      onRepeat, onSetup, ... }) y mesa.configControls en KinesisConfig.bind.
+ *      thinks     hay que pensar, así que ofrece límite de tiempo por turno
+ *      freeTurns  sin relevo ni número de turnos, el juego llama a award y pass
+ *      rotate     false si girar el tablero estropea el juego
+ *      soloLabel  nombre de la opción de un solo jugador
+ *      scoring    cómo se puntúa, para la ayuda
  * La mesa pone los ajustes, las esquinas con los puntos, el relevo entre
  * turnos, el tiempo y la clasificación. El juego solo pone el reto.
  * Con un jugador no interviene y el juego funciona como siempre.
@@ -12,20 +17,24 @@ const LudovitaMesaUI = (() => {
 
   const SELECTS = [
     { id: 'playersSelect', key: 'jugadores', label: 'Jugadores', options: [['1', '1 jugador'], ['2', '2 jugadores'], ['3', '3 jugadores'], ['4', '4 jugadores']], initial: '1' },
-    { id: 'turnsSelect', key: 'turnos', label: 'Turnos por jugador', options: [['3', '3 turnos'], ['5', '5 turnos'], ['8', '8 turnos']], initial: '5', group: true },
+    { id: 'turnsSelect', key: 'turnos', label: 'Turnos por jugador', options: [['3', '3 turnos'], ['5', '5 turnos'], ['8', '8 turnos']], initial: '5', group: true, counted: true },
     { id: 'limitSelect', key: 'limite', label: 'Tiempo para responder', options: [['0', 'Sin límite'], ['20', 'Tranquilo (20 s)'], ['10', 'Normal (10 s)'], ['5', 'Rápido (5 s)']], initial: '0', group: true, thinks: true },
     { id: 'seatsSelect', key: 'asientos', label: 'Cómo os sentáis', options: [['enfrente', 'Enfrente'], ['lado', 'Al mismo lado']], initial: 'enfrente', group: true }
   ];
 
-  const HELP = `
-    <h4><span class="material-symbols-sharp" aria-hidden="true">groups</span> Entre varios</h4>
-    <ul>
-      <li>Elige de 2 a 4 jugadores. Si sois más, cada jugador puede ser un equipo.</li>
-      <li>Todos jugáis los mismos turnos y cada acierto vale un punto.</li>
-      <li>Deja la pantalla en el centro de la mesa. Entre turno y turno todo se para hasta que alguien toca <strong>Listo</strong>, así que podéis moverla con calma.</li>
-      <li>La pantalla se gira hacia quien juega. Si os sentáis juntos, elige <strong>Al mismo lado</strong>.</li>
-      <li>Estas partidas no se guardan en ningún perfil.</li>
-    </ul>`;
+  function helpItems({ freeTurns, rotate, scoring }) {
+    return [
+      'Elige de 2 a 4 jugadores. Si sois más, cada jugador puede ser un equipo.',
+      scoring || 'Todos jugáis los mismos turnos y cada acierto vale un punto.',
+      freeTurns
+        ? 'Deja la pantalla en el centro de la mesa. La esquina que se rellena de color es la de quien tiene el turno.'
+        : 'Deja la pantalla en el centro de la mesa. Entre turno y turno todo se para hasta que alguien toca <strong>Listo</strong>, así que podéis moverla con calma.',
+      rotate
+        ? 'La pantalla se gira hacia quien juega. Si os sentáis juntos, elige <strong>Al mismo lado</strong>.'
+        : 'El tablero se queda siempre en la misma posición, para que todo siga en su sitio.',
+      'Estas partidas no se guardan en ningún perfil.'
+    ];
+  }
 
   function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -41,7 +50,7 @@ const LudovitaMesaUI = (() => {
 
   class Table {
     constructor(options) {
-      this.options = options;
+      this.options = { rotate: true, onSetup: () => {}, onTimeout: () => {}, ...options };
       this.stage = document.getElementById('stimulusContainer');
       this.match = null;
       this.state = 'idle';
@@ -60,12 +69,15 @@ const LudovitaMesaUI = (() => {
     buildSetup() {
       const setup = el('div', 'mesa-setup');
       setup.dataset.sessionHide = '';
-      this.selects = SELECTS.filter(s => !s.thinks || this.options.thinks);
+      this.selects = SELECTS.filter(s => (!s.thinks || this.options.thinks) && !(s.counted && this.options.freeTurns));
       this.selects.forEach(s => {
         const select = el('select', 'speed-select');
         select.id = s.id;
         select.setAttribute('aria-label', s.label);
-        s.options.forEach(([value, text]) => select.add(new Option(text, value, value === s.initial, value === s.initial)));
+        s.options.forEach(([value, text]) => {
+          const label = s.id === 'playersSelect' && value === '1' && this.options.soloLabel ? this.options.soloLabel : text;
+          select.add(new Option(label, value, value === s.initial, value === s.initial));
+        });
         select.addEventListener('change', () => this.onSetupChange());
         const group = el('div', 'control-group');
         if (s.group) group.dataset.mesaGroup = '';
@@ -138,7 +150,8 @@ const LudovitaMesaUI = (() => {
       const body = document.querySelector('#infoModal .info-modal-body');
       if (!body) return;
       const section = el('div', 'info-section');
-      section.innerHTML = HELP;
+      section.innerHTML = '<h4><span class="material-symbols-sharp" aria-hidden="true">groups</span> Entre varios</h4><ul>'
+        + helpItems(this.options).map(item => `<li>${item}</li>`).join('') + '</ul>';
       body.append(section);
     }
 
@@ -168,6 +181,7 @@ const LudovitaMesaUI = (() => {
         this.options.onCancel();
       }
       this.refresh();
+      this.options.onSetup();
     }
 
     // ---------- Partida ----------
@@ -175,7 +189,7 @@ const LudovitaMesaUI = (() => {
       this.stop();
       this.match = new LudovitaMesa.Match({
         players: this.players,
-        turnsPerPlayer: parseInt(this.value('turnsSelect'), 10)
+        turnsPerPlayer: this.options.freeTurns ? Infinity : parseInt(this.value('turnsSelect'), 10)
       });
       this.clock = new LudovitaMesa.TurnClock({
         limitMs: (parseInt(this.value('limitSelect'), 10) || 0) * 1000,
@@ -186,7 +200,22 @@ const LudovitaMesaUI = (() => {
         }
       });
       this.lastResult = '';
-      this.showHandoff();
+      if (this.options.freeTurns) {
+        this.state = 'playing';
+        this.refresh();
+      } else {
+        this.showHandoff();
+      }
+    }
+
+    award(points) {
+      this.match.addPoints(this.match.current, points);
+      this.refresh();
+    }
+
+    pass() {
+      this.match.nextTurn();
+      this.refresh();
     }
 
     showHandoff() {
@@ -223,7 +252,7 @@ const LudovitaMesaUI = (() => {
 
     // El turno queda decidido en cuanto se responde. Pausar después no da una
     // segunda oportunidad.
-    resolve(points, message) {
+    resolve(points, message, holdMs = RESULT_MS) {
       if (this.state !== 'playing') return;
       this.state = 'resolved';
       this.clock.stop();
@@ -232,6 +261,7 @@ const LudovitaMesaUI = (() => {
       this.lastResult = points > 0
         ? `Jugador ${player} suma ${points === 1 ? '1 punto' : `${points} puntos`}`
         : `${message || 'Esta vez no'}. Jugador ${player} se queda con ${this.match.scores[player - 1]}`;
+      this.holdMs = holdMs;
       this.refresh();
       this.scheduleNext();
     }
@@ -242,7 +272,7 @@ const LudovitaMesaUI = (() => {
         this.match.nextTurn();
         if (this.match.isOver()) this.finish();
         else this.showHandoff();
-      }, RESULT_MS);
+      }, this.holdMs);
     }
 
     pause() {
@@ -271,7 +301,7 @@ const LudovitaMesaUI = (() => {
       const match = this.match;
       this.stop();
       this.options.onEnd();
-      if (match && match.turns.some(t => t > 0)) this.showPodium(match);
+      if (match && [...match.turns, ...match.scores].some(n => n > 0)) this.showPodium(match);
     }
 
     stop() {
@@ -290,7 +320,8 @@ const LudovitaMesaUI = (() => {
       const current = this.match && this.match.current;
       document.body.dataset.mesa = on ? 'on' : 'off';
       this.root.dataset.players = String(this.players);
-      this.stage.classList.toggle('mesa-flip', Boolean(on && current && this.isTop(current)));
+      // En un atributo y no en una clase, porque hay juegos que reescriben las clases de la escena.
+      this.stage.toggleAttribute('data-mesa-flip', Boolean(on && current && this.options.rotate && this.isTop(current)));
       this.corners.forEach((corner, i) => {
         const player = i + 1;
         corner.hidden = !on || player > this.players;
@@ -325,7 +356,7 @@ const LudovitaMesaUI = (() => {
         );
         return row;
       }));
-      this.unevenText.hidden = match.isEven();
+      this.unevenText.hidden = this.options.freeTurns || match.isEven();
       this.podium.classList.add('active');
       this.repeatBtn.focus();
     }
