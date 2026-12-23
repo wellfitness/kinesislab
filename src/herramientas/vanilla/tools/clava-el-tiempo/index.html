@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#00bec8">
+  <link rel="manifest" href="../../../../../manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../../assets/favicon-32x32.png?v=5">
+  <link rel="apple-touch-icon" href="../../../../../assets/apple-touch-icon.png?v=5">
+  <title>Clava el Tiempo · Ludovita</title>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Righteous&family=ABeeZee&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.2.0">
+  <link rel="stylesheet" href="../../css/mesa.css?v=2.2.0">
+  <style>
+    [hidden] { display: none !important; }
+
+    body[data-game="ciego"] .clava-bar,
+    body[data-game="freno"] .clava-icon { display: none; }
+    .clava-stage {
+      width: 100%;
+      height: 100%;
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(8px, 3vmin, 28px);
+      padding: 8px;
+    }
+    .clava-msg { text-align: center; }
+    .clava-title {
+      display: block;
+      font-family: var(--font-display);
+      font-size: clamp(1.4rem, 6vmin, 2.8rem);
+      line-height: 1.2;
+      color: white;
+    }
+    .clava-detail { display: block; font-size: clamp(1rem, 3vmin, 1.4rem); color: var(--gris-300); }
+    .clava-icon {
+      width: 1em;
+      height: 1em;
+      line-height: 1;
+      overflow: hidden;
+      font-size: clamp(3rem, 16vmin, 8rem);
+      color: var(--turquesa-400);
+    }
+    .clava-bar {
+      position: relative;
+      width: 100%;
+      height: clamp(48px, 12vmin, 96px);
+      border: 2px solid var(--gris-500);
+      border-radius: 12px;
+      background: var(--gris-800);
+      overflow: hidden;
+    }
+    .clava-zone { position: absolute; inset-block: 0; background: #10b981; }
+    .clava-zone::after { content: ""; position: absolute; inset-block: 0; left: calc(50% - 1px); width: 2px; background: var(--gris-900); }
+    .clava-fill {
+      position: absolute;
+      inset: 30% 0;
+      background: white;
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+    .clava-mark {
+      --player: var(--turquesa-400);
+      position: absolute;
+      inset-block: 0;
+      width: 4px;
+      margin-left: -2px;
+      background: var(--player);
+      outline: 1px solid var(--gris-900);
+      font-size: 0;
+    }
+    .clava-mark--2 { --player: var(--tulip-tree-400); }
+    .clava-mark--3 { --player: var(--rosa-400); }
+    .clava-mark--4 { --player: #60a5fa; }
+    .clava-stop {
+      width: min(100%, 420px);
+      min-height: clamp(72px, 22vmin, 160px);
+      border: 0;
+      border-radius: 16px;
+      background: var(--turquesa-600);
+      color: var(--gris-900);
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 6vmin, 2.6rem);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .clava-stop:disabled { background: var(--gris-700); color: var(--gris-300); cursor: not-allowed; }
+    .clava-stop:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+    @media (orientation: landscape) and (max-height: 500px) {
+      .clava-stage { gap: 6px; padding: 4px; }
+      .clava-stop { min-height: 56px; }
+      .clava-icon { font-size: 3rem; }
+    }
+  </style>
+</head>
+<body>
+  <h1 class="sr-only">Clava el Tiempo</h1>
+  <section class="view-execution">
+    <header class="exec-header">
+      <img src="../../../../../assets/logo-ludovita-icon.png" alt="Ludovita" class="exec-header-logo">
+      <h2 style="color: var(--turquesa-400); font-family: var(--font-display); font-size: 1.5rem;">Clava el Tiempo</h2>
+      <div class="exec-header-actions">
+        <button class="btn-info" onclick="document.getElementById('infoModal').classList.add('active')" aria-label="Ayuda"><span class="material-symbols-sharp">help_outline</span></button>
+        <button class="btn-secondary" onclick="window.location.href='../../dashboard.html'" aria-label="Volver"><span class="material-symbols-sharp">arrow_back</span></button>
+      </div>
+    </header>
+    <div class="exec-toolbar">
+      <div class="control-group" data-session-hide data-prefix="Modo">
+        <select aria-label="Modo" id="modeSelect" class="speed-select" onchange="tool.changeMode(this.value)">
+          <option value="ciego" selected>Cronómetro ciego</option>
+          <option value="freno">Freno de mano</option>
+        </select>
+      </div>
+      <button id="btnPlayPause" class="btn-primary" onclick="tool.togglePlay()">
+        <span id="playIcon" class="material-symbols-sharp">play_arrow</span><span id="playText">INICIAR</span>
+      </button>
+      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar partida">
+        <span class="material-symbols-sharp">stop</span><span>FINALIZAR</span>
+      </button>
+    </div>
+    <div id="stimulusContainer" class="stimulus-area">
+      <div class="clava-stage">
+        <p class="clava-msg mesa-mirror" aria-hidden="true"><span class="clava-title"></span><span class="clava-detail"></span></p>
+        <span class="material-symbols-sharp clava-icon" aria-hidden="true">timer</span>
+        <div class="clava-bar" aria-hidden="true">
+          <div id="clavaZone" class="clava-zone"></div>
+          <div id="clavaFill" class="clava-fill"></div>
+          <div id="clavaMarks"></div>
+        </div>
+        <p class="clava-msg" aria-live="polite"><span class="clava-title"></span><span class="clava-detail"></span></p>
+        <button type="button" id="btnStop" class="clava-stop" data-solo-only disabled>¡Parar!</button>
+      </div>
+    </div>
+    <div class="stats-bar" aria-live="polite" role="status">
+      <div class="stat-item"><span id="statTries" class="stat-value" style="color: white;">0</span><span class="stat-label">Intentos</span></div>
+      <div class="stat-item"><span id="statBest" class="stat-value" style="color: var(--turquesa-400);">·</span><span class="stat-label">Tu mejor distancia</span></div>
+    </div>
+  </section>
+
+  <div class="info-modal-overlay" id="infoModal" onclick="if(event.target===this)this.classList.remove('active')">
+    <div class="info-modal">
+      <div class="info-modal-header">
+        <h3>Clava el Tiempo</h3>
+        <button class="info-modal-close" onclick="document.getElementById('infoModal').classList.remove('active')" aria-label="Cerrar"><span class="material-symbols-sharp">close</span></button>
+      </div>
+      <div class="info-modal-body">
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp" aria-hidden="true">info</span> En qué consiste</h4>
+          <p>Dos retos de puntería con el tiempo. En los dos gana quien para más cerca del momento justo.</p>
+        </div>
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp" aria-hidden="true">tune</span> Dos modos</h4>
+          <ul><li><strong>Cronómetro ciego.</strong> Cuenta por dentro y para cuando creas que han pasado 10 segundos. Nadie ve su tiempo hasta que paran todos, y a los 20 segundos se cierra la ronda.</li><li><strong>Freno de mano.</strong> La barra avanza y hay que frenarla en el centro de la zona verde. Si te pasas de la zona, no puntúas. Quedarse corto vale, aunque estés más lejos.</li></ul>
+        </div>
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp" aria-hidden="true">pause_circle</span> Si paráis a medias</h4>
+          <p>La cuenta no se guarda. Al volver empieza otra desde cero, para que sea justa.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
+  <script src="../../../../../assets/js/session-stats.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/session-stats-ui.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/tap.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/tool-config.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/mesa.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/mesa-ui.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/juego.js?v=2.2.0"></script>
+  <script src="puntuacion.js?v=2.2.0"></script>
+  <script src="clava-el-tiempo.js?v=2.2.0"></script>
+</body>
+</html>

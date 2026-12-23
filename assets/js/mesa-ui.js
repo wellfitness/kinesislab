@@ -8,6 +8,8 @@
  *      race       cara a cara, todos a la vez y cada esquina es un botón. El
  *                 juego recibe onCorner(jugador) y llama a hold, block y
  *                 resolveRound
+ *      choices    cara a cara con cuatro respuestas en cada esquina. El juego las
+ *                 pone con setChoices y recibe onCorner(jugador, respuesta)
  *      enabled    función que dice si el modo elegido es entre varios
  *      minPlayers 2 si ese modo no se puede jugar en solitario
  *      playersAlways  true si los demás modos también preguntan cuántos sois
@@ -79,7 +81,9 @@ const LudovitaMesaUI = (() => {
       this.resultTimer = null;
       this.lastResult = '';
       this.holder = null;
+      this.winners = [];
       this.out = new Map();
+      this.choiceValues = null;
       this.clock = new LudovitaMesa.TurnClock({});
       this.buildSetup();
       this.buildTable();
@@ -122,15 +126,18 @@ const LudovitaMesaUI = (() => {
     }
 
     buildTable() {
-      this.root = el('div', this.options.race ? 'mesa mesa--race' : 'mesa');
+      const { race, choices } = this.options;
+      this.root = el('div', `mesa${race ? ' mesa--race' : ''}${choices ? ' mesa--choices' : ''}`);
       this.stage.before(this.root);
       this.corners = [1, 2, 3, 4].map(player => {
-        const corner = el(this.options.race ? 'button' : 'div', `mesa-corner mesa-corner--${player}`);
-        if (this.options.race) {
+        const isButton = race && !choices;
+        const corner = el(isButton ? 'button' : 'div', `mesa-corner mesa-corner--${player}`);
+        if (isButton) {
           corner.type = 'button';
           KinesisTap.bind(corner, () => this.tapCorner(player));
         }
         corner.append(el('span', 'mesa-name', `Jugador ${player}`), el('strong', 'mesa-score', '0'), el('span', 'mesa-clock'));
+        if (choices) corner.append(this.buildChoices(player));
         return corner;
       });
       this.root.append(...this.corners, this.stage);
@@ -149,6 +156,27 @@ const LudovitaMesaUI = (() => {
       this.readyBtn.addEventListener('click', () => this.ready());
       this.handoff.append(this.resultText, this.turnText, this.roundText, this.readyBtn);
       this.stage.append(this.handoff);
+    }
+
+    buildChoices(player) {
+      const group = el('div', 'mesa-choices');
+      group.setAttribute('role', 'group');
+      group.setAttribute('aria-label', `Respuestas de Jugador ${player}`);
+      for (let i = 0; i < 4; i++) {
+        const btn = el('button', 'mesa-choice');
+        btn.type = 'button';
+        KinesisTap.bind(btn, () => {
+          if (this.choiceValues) this.tapCorner(player, this.choiceValues[i]);
+        });
+        group.append(btn);
+      }
+      return group;
+    }
+
+    // null las deja en blanco hasta que se pueda responder.
+    setChoices(values) {
+      this.choiceValues = values;
+      this.refresh();
     }
 
     buildPodium() {
@@ -308,14 +336,15 @@ const LudovitaMesaUI = (() => {
     startRound() {
       this.state = 'playing';
       this.holder = null;
+      this.winners = [];
       this.out.clear();
       this.refresh();
       this.options.onTurn({ round: this.match.round });
     }
 
-    tapCorner(player) {
+    tapCorner(player, choice) {
       if (this.state !== 'playing' || this.paused || this.out.has(player)) return;
-      this.options.onCorner(player);
+      this.options.onCorner(player, choice);
     }
 
     hold(player) {
@@ -328,14 +357,20 @@ const LudovitaMesaUI = (() => {
       this.refresh();
     }
 
+    unblockAll() {
+      this.out.clear();
+      this.refresh();
+    }
+
     get allOut() { return this.out.size >= this.players; }
 
-    // player es null si la ronda se queda sin dueño.
-    resolveRound(player, holdMs = RESULT_MS) {
+    // winner es un jugador, una lista si hay empate o null si nadie puntúa.
+    resolveRound(winner, holdMs = RESULT_MS) {
       if (this.state !== 'playing') return;
       this.state = 'resolved';
-      if (player) this.match.addPoints(player, 1);
-      this.holder = player;
+      this.winners = [winner || []].flat();
+      this.winners.forEach(player => this.match.addPoints(player, 1));
+      this.holder = null;
       this.holdMs = holdMs;
       this.refresh();
       this.scheduleNext();
@@ -414,7 +449,9 @@ const LudovitaMesaUI = (() => {
       this.match = null;
       this.state = 'idle';
       this.holder = null;
+      this.winners = [];
       this.out.clear();
+      this.choiceValues = null;
       this.paused = false;
       this.handoff.hidden = true;
       this.refresh();
@@ -426,16 +463,21 @@ const LudovitaMesaUI = (() => {
       const current = this.match && (this.holder || (this.options.race ? null : this.match.current));
       document.body.dataset.mesa = on ? 'on' : 'off';
       this.root.dataset.players = String(this.players);
+      this.root.dataset.facing = String(on && this.facing);
       // En un atributo y no en una clase, porque hay juegos que reescriben las clases de la escena.
       this.stage.toggleAttribute('data-mesa-flip', Boolean(on && current && this.options.rotate && !this.options.race && this.isTop(current)));
       this.corners.forEach((corner, i) => {
         const player = i + 1;
         corner.hidden = !on || player > this.players;
-        corner.classList.toggle('is-current', player === current);
+        corner.classList.toggle('is-current', player === current || this.winners.includes(player));
         corner.classList.toggle('is-top', on && this.isTop(player));
         corner.classList.toggle('is-out', this.out.has(player));
         corner.querySelector('.mesa-name').textContent = this.out.get(player) || `Jugador ${player}`;
         corner.querySelector('.mesa-score').textContent = this.match ? this.match.scores[i] : 0;
+        corner.querySelectorAll('.mesa-choice').forEach((btn, n) => {
+          btn.textContent = this.choiceValues ? this.choiceValues[n] : '';
+          btn.disabled = !this.choiceValues || this.out.has(player);
+        });
       });
       if (this.state !== 'playing') this.renderClock(0);
     }

@@ -65,6 +65,37 @@ body[data-mesa="on"] .mesa .stimulus-area {
 }
 .mesa--race .mesa-corner:focus-visible { outline: 3px solid white; outline-offset: 2px; }
 .mesa-corner.is-out { border-style: dashed; background: var(--gris-900); color: var(--gris-300); cursor: not-allowed; }
+.mesa--choices .mesa-corner {
+  display: grid;
+  grid-template: auto auto / 1fr auto;
+  gap: 4px 8px;
+  padding: 6px 8px;
+  cursor: default;
+}
+.mesa-choices { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.mesa-choice {
+  min-width: 0;
+  min-height: 48px;
+  border: 1px solid var(--gris-500);
+  border-radius: 8px;
+  background: var(--gris-700);
+  color: white;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.mesa-choice:disabled { background: var(--gris-800); border-color: var(--gris-600); color: var(--gris-400); cursor: not-allowed; }
+.mesa-choice:focus-visible { outline: 3px solid white; outline-offset: 2px; }
+
+/* En pausa se esconden, para no ganar tiempo mirándolas. */
+body:not([data-session="running"]) .mesa-choices { display: none; }
+
+/* Copia de un texto para quien se sienta enfrente. */
+.mesa-mirror { display: none; }
+.mesa[data-facing="true"] .mesa-mirror { display: block; transform: rotate(180deg); }
+
+.mesa-corner.is-out.is-current { border-style: solid; background: var(--player); color: var(--gris-900); }
 .mesa-name { font-family: var(--font-display); font-size: 1rem; white-space: nowrap; }
 .mesa-score { font-family: var(--font-display); font-weight: 400; font-size: 1.6rem; line-height: 1; }
 .mesa-clock {
@@ -141,6 +172,8 @@ body[data-mesa="on"] .mesa .stimulus-area {
 @media (min-width: 768px) and (min-height: 600px) {
   .mesa-corner { min-height: 72px; padding: 10px 24px; }
   .mesa--race .mesa-corner { min-height: 104px; }
+  .mesa-choices { gap: 8px; }
+  .mesa-choice { min-height: 64px; font-size: 2rem; }
   .mesa-name { font-size: 1.4rem; }
   .mesa-score { font-size: 2.4rem; }
   .mesa-clock { height: 10px; }
@@ -148,6 +181,10 @@ body[data-mesa="on"] .mesa .stimulus-area {
 
 @media (max-width: 600px) and (orientation: portrait) {
   .mesa-setup .control-group { flex: 1 1 calc(50% - 4px); }
+}
+
+@media (min-width: 900px) and (min-height: 600px) {
+  .mesa-choices { grid-template-columns: repeat(4, 1fr); }
 }
 
 /* Móvil en horizontal. Las esquinas pasan a los lados para no quitar alto. */
@@ -160,6 +197,12 @@ body[data-mesa="on"] .mesa .stimulus-area {
   body[data-mesa="on"] .mesa[data-players="3"] { grid-template-areas: "c3 stage c2" "c1 stage c2"; }
   .mesa-corner { flex-direction: column; justify-content: center; padding: 4px; }
   .mesa-name { font-size: 0.9rem; }
+  body[data-mesa="on"] .mesa--choices { grid-template-columns: 116px minmax(0, 1fr) 116px; }
+  .mesa--choices .mesa-corner { align-content: center; gap: 2px 6px; padding: 2px 6px; }
+  .mesa--choices .mesa-name { line-height: 1.2; }
+  .mesa--choices .mesa-score { font-size: 1.2rem; }
+  .mesa-choices { gap: 2px 4px; }
+  .mesa-choice { min-height: 44px; font-size: 1.2rem; }
   .mesa-handoff { gap: 6px; }
   .mesa-podium .info-modal { max-width: 620px; padding: 12px 20px; }
   .mesa-winner { font-size: 1.3rem; }
