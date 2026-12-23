@@ -4,7 +4,8 @@
  *      (onStart, onPause, onResume, onReset, sessionConfig), y al final
  *      juego.connect(mesa, controles).
  * Lleva iniciar, pausar y finalizar, la pantalla encendida, el historial de
- * las partidas en solitario y un temporizador que se anula solo al parar.
+ * las partidas en solitario, un temporizador que se anula solo al parar y una
+ * cuenta atrás que se para y sigue con la partida.
  */
 class LudovitaJuego {
   constructor({ id, name }) {
@@ -14,7 +15,11 @@ class LudovitaJuego {
     this.sessionActive = false;
     this.timer = null;
     this.audioCtx = null;
+    this.countdown = null;
   }
+
+  // true mientras la cuenta atrás deba seguir parada aunque se reanude.
+  get frozen() { return false; }
 
   onStart() {}
   onPause() {}
@@ -62,6 +67,40 @@ class LudovitaJuego {
     this.timer = null;
   }
 
+  startCountdown(ms, onExpire, { visible = true } = {}) {
+    this.stopCountdown();
+    this.countdown = new LudovitaMesa.TurnClock({
+      limitMs: ms,
+      onTick: left => { if (visible) this.renderCountdown(left, ms); },
+      onExpire
+    });
+    this.countdown.start();
+  }
+
+  stopCountdown() {
+    if (this.countdown) this.countdown.stop();
+    this.countdown = null;
+    this.renderCountdown(0, 1);
+  }
+
+  renderCountdown(left, total) {
+    const bar = document.getElementById('turnBar');
+    if (!bar) return;
+    bar.style.transform = `scaleX(${left / total})`;
+    document.getElementById('turnSecs').textContent = left > 0 ? `${Math.ceil(left / 1000)} s` : '';
+  }
+
+  showReto({ note = '', title = '', big = '', detail = '' }) {
+    this.setText('.reto-note', note);
+    this.setText('.reto-title', title);
+    this.setText('.reto-big', big);
+    this.setText('.reto-detail', detail);
+  }
+
+  showButtons(ids) {
+    document.querySelectorAll('.reto-actions .mesa-btn').forEach(btn => { btn.hidden = !ids.includes(btn.id); });
+  }
+
   togglePlay() {
     if (!this.sessionActive) {
       this.onReset();
@@ -77,10 +116,12 @@ class LudovitaJuego {
     } else if (this.isPlaying) {
       this.setRunning(false);
       this.mesa.pause();
+      if (this.countdown) this.countdown.pause();
       this.onPause();
     } else {
       this.setRunning(true);
       if (this.mesa.match && this.mesa.resume()) return;
+      if (this.countdown && !this.frozen) this.countdown.resume();
       this.onResume();
     }
   }
@@ -127,6 +168,7 @@ class LudovitaJuego {
   close() {
     this.sessionActive = false;
     this.cancelLater();
+    this.stopCountdown();
     this.setRunning(false);
     this.setFinalizeVisible(false);
     this.onReset();

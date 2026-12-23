@@ -7,9 +7,10 @@
  *      rotate     false si girar el tablero estropea el juego
  *      race       cara a cara, todos a la vez y cada esquina es un botón. El
  *                 juego recibe onCorner(jugador) y llama a hold, block y
- *                 resolveRound
- *      choices    cara a cara con cuatro respuestas en cada esquina. El juego las
- *                 pone con setChoices y recibe onCorner(jugador, respuesta)
+ *                 resolveRound. Puede ser una función si solo lo son algunos
+ *                 modos
+ *      choices    respuestas en cada esquina, cuatro o las que se digan. El juego
+ *                 las pone con setChoices y recibe onCorner(jugador, respuesta)
  *      enabled    función que dice si el modo elegido es entre varios
  *      minPlayers 2 si ese modo no se puede jugar en solitario
  *      playersAlways  true si los demás modos también preguntan cuántos sois
@@ -84,6 +85,7 @@ const LudovitaMesaUI = (() => {
       this.winners = [];
       this.out = new Map();
       this.choiceValues = null;
+      this.minNow = this.options.minPlayers;
       this.clock = new LudovitaMesa.TurnClock({});
       this.buildSetup();
       this.buildTable();
@@ -130,7 +132,7 @@ const LudovitaMesaUI = (() => {
       this.root = el('div', `mesa${race ? ' mesa--race' : ''}${choices ? ' mesa--choices' : ''}`);
       this.stage.before(this.root);
       this.corners = [1, 2, 3, 4].map(player => {
-        const isButton = race && !choices;
+        const isButton = Boolean(race) && !choices;
         const corner = el(isButton ? 'button' : 'div', `mesa-corner mesa-corner--${player}`);
         if (isButton) {
           corner.type = 'button';
@@ -162,7 +164,9 @@ const LudovitaMesaUI = (() => {
       const group = el('div', 'mesa-choices');
       group.setAttribute('role', 'group');
       group.setAttribute('aria-label', `Respuestas de Jugador ${player}`);
-      for (let i = 0; i < 4; i++) {
+      const count = this.options.choices === true ? 4 : this.options.choices;
+      group.dataset.count = count;
+      for (let i = 0; i < count; i++) {
         const btn = el('button', 'mesa-choice');
         btn.type = 'button';
         KinesisTap.bind(btn, () => {
@@ -233,6 +237,12 @@ const LudovitaMesaUI = (() => {
 
     get players() { return parseInt(this.value('playersSelect'), 10) || 1; }
     get active() { return this.players > 1 && this.options.enabled(); }
+    // En los juegos con modos en los que no todos son cara a cara.
+    get race() {
+      const { race } = this.options;
+      return typeof race === 'function' ? race() : Boolean(race);
+    }
+
     get facing() { return this.value('seatsSelect') === 'enfrente'; }
 
     isTop(player) {
@@ -242,12 +252,28 @@ const LudovitaMesaUI = (() => {
     // Cambiar los ajustes con la partida en pausa la da por terminada. Si no,
     // quedarían puntos de jugadores que ya no están.
     onSetupChange() {
+      this.applyMinPlayers();
       if (this.match) {
         this.stop();
         this.options.onCancel();
       }
       this.refresh();
       this.options.onSetup();
+    }
+
+    // Para los juegos en los que solo algún modo se puede jugar a solas.
+    setMinPlayers(min) {
+      this.minNow = min;
+      this.applyMinPlayers();
+      this.refresh();
+    }
+
+    applyMinPlayers() {
+      const select = document.getElementById('playersSelect');
+      [...select.options].forEach(option => {
+        option.hidden = option.disabled = Number(option.value) < this.minNow;
+      });
+      if (Number(select.value) < this.minNow) select.value = String(this.minNow);
     }
 
     // ---------- Partida ----------
@@ -291,11 +317,13 @@ const LudovitaMesaUI = (() => {
 
     showHandoff() {
       const { current, round, turnsPerPlayer } = this.match;
-      if (this.options.race) {
-        this.relay(null, 'Cuando queráis', `Son ${turnsPerPlayer} rondas`, () => this.startRound());
+      const custom = this.options.handoff ? this.options.handoff({ player: current, players: this.players, round }) : {};
+      if (this.race) {
+        this.relay(null, custom.title || 'Cuando queráis', custom.note || `Son ${turnsPerPlayer} rondas`, () => this.startRound());
         return;
       }
-      const custom = this.options.handoff ? this.options.handoff({ player: current, players: this.players, round }) : {};
+      this.winners = [];
+      this.out.clear();
       this.relay(
         custom.player || current,
         custom.title || `Le toca a Jugador ${current}`,
@@ -403,13 +431,27 @@ const LudovitaMesaUI = (() => {
       this.scheduleNext();
     }
 
+    // Cierra el turno con un reparto propio, [[jugador, puntos], ...].
+    settle(awards, message, holdMs = RESULT_MS) {
+      if (this.state !== 'playing') return;
+      this.state = 'resolved';
+      this.holder = null;
+      this.clock.stop();
+      awards.forEach(([player, points]) => this.match.addPoints(player, points));
+      this.winners = awards.map(([player]) => player);
+      this.lastResult = message;
+      this.holdMs = holdMs;
+      this.refresh();
+      this.scheduleNext();
+    }
+
     scheduleNext() {
       clearTimeout(this.resultTimer);
       this.resultTimer = setTimeout(() => {
-        if (this.options.race) this.match.nextRound();
+        if (this.race) this.match.nextRound();
         else this.match.nextTurn();
         if (this.match.isOver()) this.finish();
-        else if (this.options.race) this.startRound();
+        else if (this.race) this.startRound();
         else this.showHandoff();
       }, this.holdMs);
     }
@@ -460,12 +502,13 @@ const LudovitaMesaUI = (() => {
     // ---------- Pantalla ----------
     refresh() {
       const on = this.active;
-      const current = this.match && (this.holder || (this.options.race ? null : this.match.current));
+      const current = this.match && (this.holder || (this.race ? null : this.match.current));
       document.body.dataset.mesa = on ? 'on' : 'off';
       this.root.dataset.players = String(this.players);
-      this.root.dataset.facing = String(on && this.facing);
+      // Si la escena no se gira hacia nadie, el texto se repite del revés para quien está enfrente.
+      this.root.dataset.facing = String(on && this.facing && (this.race || !this.options.rotate));
       // En un atributo y no en una clase, porque hay juegos que reescriben las clases de la escena.
-      this.stage.toggleAttribute('data-mesa-flip', Boolean(on && current && this.options.rotate && !this.options.race && this.isTop(current)));
+      this.stage.toggleAttribute('data-mesa-flip', Boolean(on && current && this.options.rotate && !this.race && this.isTop(current)));
       this.corners.forEach((corner, i) => {
         const player = i + 1;
         corner.hidden = !on || player > this.players;

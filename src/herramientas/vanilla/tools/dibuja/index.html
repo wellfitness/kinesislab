@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#00bec8">
+  <link rel="manifest" href="../../../../../manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../../../../assets/favicon-32x32.png?v=5">
+  <link rel="apple-touch-icon" href="../../../../../assets/apple-touch-icon.png?v=5">
+  <title>Dibuja y Adivina · Ludovita</title>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Righteous&family=ABeeZee&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.2.0">
+  <link rel="stylesheet" href="../../css/mesa.css?v=2.2.0">
+  <style>
+    .dib-paper, .dib-tools, .reto-clock { display: none; }
+    body[data-draw="drawing"] .reto-clock,
+    body[data-draw="drawing"] .dib-tools { display: flex; }
+    body[data-draw="drawing"] .dib-paper,
+    body[data-draw="who"] .dib-paper,
+    body[data-draw="done"] .dib-paper { display: block; }
+    .dib-paper {
+      flex: 1;
+      width: 100%;
+      height: 0;
+      min-height: 0;
+      border-radius: 12px;
+      background: white;
+      cursor: crosshair;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .dib-tools { justify-content: center; gap: 4px; }
+    .dib-tool {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--gris-600);
+      border-radius: 12px;
+      background: var(--gris-200);
+      color: var(--gris-900);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .dib-tool[aria-pressed="true"] { border-color: var(--tulip-tree-400); outline: 2px solid var(--tulip-tree-400); }
+    .dib-tool:focus-visible { outline: 3px solid white; }
+    .dib-tool .material-symbols-sharp { width: 1em; height: 1em; line-height: 1; overflow: hidden; font-size: 1.6rem; }
+    .dib-dot { width: 26px; height: 26px; border-radius: 9999px; }
+    .dib-line { width: 28px; height: 3px; border-radius: 9999px; background: var(--gris-900); }
+    .dib-line--1 { height: 10px; }
+    body[data-draw="drawing"] .reto-stage, body[data-draw="who"] .reto-stage, body[data-draw="done"] .reto-stage { gap: 6px; padding: 2px; }
+    body[data-draw="drawing"] .reto-note, body[data-draw="who"] .reto-note, body[data-draw="done"] .reto-note {
+      font-family: var(--font-display);
+      font-size: clamp(1.1rem, 4vmin, 2rem);
+      color: white;
+    }
+    @media (min-width: 768px) and (min-height: 600px) {
+      .dib-tools { gap: 12px; }
+      .dib-tool { width: 60px; height: 60px; }
+    }
+    @media (max-width: 400px) {
+      .reto-actions { gap: 6px; }
+      .reto-actions .mesa-btn { min-width: 0; padding: 0 16px; }
+    }
+    /* Con poco alto, el papel ocupa el centro y los mandos van a un lado. */
+    @media (orientation: landscape) and (max-height: 500px) {
+      body[data-draw="drawing"] .reto-stage,
+      body[data-draw="who"] .reto-stage {
+        display: grid;
+        grid-template: "clock clock" auto "paper note" auto "paper tools" 1fr "paper actions" auto / minmax(0, 1fr) 196px;
+        gap: 2px 8px;
+      }
+      .reto-clock { grid-area: clock; max-width: none; min-height: 18px; }
+      .reto-msg { grid-area: note; }
+      .dib-tools { grid-area: tools; flex-wrap: wrap; align-content: center; }
+      .dib-tool { width: 44px; height: 44px; }
+      .reto-actions { grid-area: actions; gap: 4px; }
+      body[data-draw="drawing"] .dib-paper, body[data-draw="who"] .dib-paper { grid-area: paper; height: 100%; }
+      body[data-draw="drawing"] .reto-actions .mesa-btn, body[data-draw="who"] .reto-actions .mesa-btn { padding: 0 4px; min-width: 94px; font-size: 0.9rem; flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <h1 class="sr-only">Dibuja y Adivina</h1>
+  <section class="view-execution">
+    <header class="exec-header">
+      <img src="../../../../../assets/logo-ludovita-icon.png" alt="Ludovita" class="exec-header-logo">
+      <h2 style="color: var(--turquesa-400); font-family: var(--font-display); font-size: 1.5rem;">Dibuja y Adivina</h2>
+      <div class="exec-header-actions">
+        <button class="btn-info" onclick="document.getElementById('infoModal').classList.add('active')" aria-label="Ayuda"><span class="material-symbols-sharp">help_outline</span></button>
+        <button class="btn-secondary" onclick="window.location.href='../../dashboard.html'" aria-label="Volver"><span class="material-symbols-sharp">arrow_back</span></button>
+      </div>
+    </header>
+    <div class="exec-toolbar">
+      <button id="btnPlayPause" class="btn-primary" onclick="tool.togglePlay()">
+        <span id="playIcon" class="material-symbols-sharp">play_arrow</span><span id="playText">INICIAR</span>
+      </button>
+      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar partida">
+        <span class="material-symbols-sharp">stop</span><span>FINALIZAR</span>
+      </button>
+    </div>
+    <div id="stimulusContainer" class="stimulus-area">
+      <div class="reto-stage">
+        <div class="reto-clock" aria-hidden="true"><div class="reto-track"><div id="turnBar"></div></div><span id="turnSecs"></span></div>
+        <p class="reto-msg"><span class="reto-note"></span><span class="reto-title"></span><span class="reto-big"></span><span class="reto-detail"></span></p>
+        <canvas id="paper" class="dib-paper" role="img" aria-label="Papel de dibujo"></canvas>
+        <div class="dib-tools" role="group" aria-label="Lápices">
+          <button type="button" class="dib-tool" data-color="0" aria-label="Negro" onclick="tool.setColor(0)"><span class="dib-dot" style="background: #111827;"></span></button>
+          <button type="button" class="dib-tool" data-color="1" aria-label="Turquesa" onclick="tool.setColor(1)"><span class="dib-dot" style="background: #088b96;"></span></button>
+          <button type="button" class="dib-tool" data-color="2" aria-label="Rosa" onclick="tool.setColor(2)"><span class="dib-dot" style="background: #e11d48;"></span></button>
+          <button type="button" class="dib-tool" data-width="0" aria-label="Trazo fino" onclick="tool.setWidth(0)"><span class="dib-line dib-line--0"></span></button>
+          <button type="button" class="dib-tool" data-width="1" aria-label="Trazo grueso" onclick="tool.setWidth(1)"><span class="dib-line dib-line--1"></span></button>
+          <button type="button" class="dib-tool" id="btnUndo" aria-label="Deshacer" onclick="tool.undo()"><span class="material-symbols-sharp" aria-hidden="true">undo</span></button>
+          <button type="button" class="dib-tool" id="btnClear" aria-label="Borrar todo" onclick="tool.clearPaper()"><span class="material-symbols-sharp" aria-hidden="true">delete</span></button>
+        </div>
+        <div class="reto-actions">
+          <button type="button" id="btnSolved" class="mesa-btn mesa-btn--primary" onclick="tool.solved()" hidden>¡Acertada!</button>
+          <button type="button" id="btnDraw" class="mesa-btn mesa-btn--primary" onclick="tool.startDrawing()" hidden>Dibujar</button>
+          <button type="button" id="btnWord" class="mesa-btn" onclick="tool.toggleWord()" hidden>Ver palabra</button>
+          <button type="button" id="btnSwap" class="mesa-btn" onclick="tool.swap()" hidden>Cambiar</button>
+          <button type="button" id="btnBack" class="mesa-btn" onclick="tool.notSolved()" hidden>Todavía no</button>
+          <button type="button" class="mesa-btn mesa-btn--primary" data-player="1" onclick="tool.chooseGuesser(1)" hidden>Jugador 1</button>
+          <button type="button" class="mesa-btn mesa-btn--primary" data-player="2" onclick="tool.chooseGuesser(2)" hidden>Jugador 2</button>
+          <button type="button" class="mesa-btn mesa-btn--primary" data-player="3" onclick="tool.chooseGuesser(3)" hidden>Jugador 3</button>
+          <button type="button" class="mesa-btn mesa-btn--primary" data-player="4" onclick="tool.chooseGuesser(4)" hidden>Jugador 4</button>
+        </div>
+      </div>
+    </div>
+    <div class="stats-bar" aria-live="polite" role="status">
+    </div>
+  </section>
+
+  <div class="info-modal-overlay" id="infoModal" onclick="if(event.target===this)this.classList.remove('active')">
+    <div class="info-modal">
+      <div class="info-modal-header">
+        <h3>Dibuja y Adivina</h3>
+        <button class="info-modal-close" onclick="document.getElementById('infoModal').classList.remove('active')" aria-label="Cerrar"><span class="material-symbols-sharp">close</span></button>
+      </div>
+      <div class="info-modal-body">
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp" aria-hidden="true">info</span> En qué consiste</h4>
+          <p>Uno dibuja con el dedo durante un minuto y los demás dicen en voz alta lo que creen que es.</p>
+        </div>
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp" aria-hidden="true">play_circle</span> Cómo se juega</h4>
+          <ol><li>Quien dibuja mira su palabra sin que la vean. Si no le va bien, puede cambiarla.</li><li>Toca <strong>Dibujar</strong> y empieza el minuto.</li><li>Cuando alguien la diga, toca <strong>¡Acertada!</strong>.</li></ol>
+        </div>
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp" aria-hidden="true">visibility</span> Ver la palabra otra vez</h4>
+          <p>Un toque la muestra y otro la tapa. Ni se borra el dibujo ni se para el tiempo, así que mirad hacia otro lado un momento.</p>
+        </div>
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp" aria-hidden="true">gavel</span> Qué no vale</h4>
+          <p>Letras, números, hablar ni hacer gestos.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
+  <script src="../../../../../assets/js/session-stats.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/session-stats-ui.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/tap.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/tool-config.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/mesa.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/mesa-ui.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/juego.js?v=2.2.0"></script>
+  <script src="palabras.js?v=2.2.0"></script>
+  <script src="trazos.js?v=2.2.0"></script>
+  <script src="dibuja.js?v=2.2.0"></script>
+</body>
+</html>
