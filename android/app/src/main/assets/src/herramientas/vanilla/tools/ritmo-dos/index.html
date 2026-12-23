@@ -7,12 +7,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#00bec8">
   <title>Ritmo de Dos · Ludovita</title>
-  <link rel="stylesheet" href="../../css/tool-base.css?v=2.2.0">
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.3.0">
+  <link rel="stylesheet" href="../../css/mesa.css?v=2.3.0">
   <style>
     .ritmo-board {
       flex: 1;
       width: 100%;
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       grid-template-rows: 1fr auto 1fr;
       gap: 10px;
       min-height: 0;
@@ -40,7 +42,7 @@
     .ritmo-pads {
       flex: 1;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
       min-height: 84px;
     }
@@ -56,7 +58,9 @@
       justify-content: center;
       gap: 6px;
       cursor: pointer;
+      min-width: 0;
       min-height: 76px;
+      overflow: hidden;
       opacity: 0.72;
       transition: transform 0.12s, opacity 0.12s, box-shadow 0.12s;
     }
@@ -117,7 +121,7 @@
     }
     @media (orientation: landscape) and (max-height: 500px) {
       .ritmo-board {
-        grid-template-columns: 1fr auto 1fr;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
         grid-template-rows: 1fr;
         gap: 8px;
         padding: 4px;
@@ -151,6 +155,15 @@
       .ritmo-pad { min-height: 120px; font-size: 1.5rem; }
       .ritmo-pad .material-symbols-sharp { font-size: 3.8rem; }
     }
+    .ritmo-center [hidden] { display: none; }
+    /* En Duelo los cuatro botones son de quien tiene el turno. */
+    body[data-mesa="on"] .ritmo-player-label { display: none; }
+    body[data-mesa="on"] .ritmo-half--top.is-flipped { transform: none; }
+    body[data-mesa="on"] .ritmo-board { height: 100%; }
+    body[data-mesa="on"] .ritmo-half { padding: 8px; }
+    body[data-mesa="on"] .ritmo-pads, body[data-mesa="on"] .ritmo-pad { min-height: 56px; }
+    body[data-mesa="on"] .ritmo-pad .material-symbols-sharp { font-size: min(3.8rem, 12cqh); }
+    body[data-mesa="on"] .ritmo-center { min-height: 64px; }
   </style>
 </head>
 <body>
@@ -169,9 +182,10 @@
         <select aria-label="Modo" id="modeSelect" class="speed-select" onchange="tool.changeMode(this.value)">
           <option value="guiada" selected>Melod&iacute;a guiada</option>
           <option value="inventada">Inventamos juntos</option>
+          <option value="duelo">Duelo</option>
         </select>
       </div>
-      <div class="control-group" data-session-hide data-prefix="Mesa">
+      <div class="control-group" data-session-hide data-solo-only data-prefix="Mesa">
         <select aria-label="Disposición" id="layoutSelect" class="speed-select" onchange="tool.changeLayout(this.value)">
           <option value="juntos" selected>Juntos</option>
           <option value="frente">Frente a frente</option>
@@ -208,9 +222,10 @@
 
         <div class="ritmo-center">
           <span id="ritmoStatus" class="ritmo-status">Pulsa INICIAR para empezar juntos</span>
-          <button type="button" id="btnReplaySeq" class="ritmo-aux-btn" onclick="tool.replaySequence()">
+          <button type="button" id="btnReplaySeq" class="ritmo-aux-btn" data-solo-only onclick="tool.replaySequence()">
             <span class="material-symbols-sharp" aria-hidden="true">replay</span>Escuchar otra vez
           </button>
+          <button type="button" id="btnInventDone" class="mesa-btn mesa-btn--primary" onclick="tool.finishInventing()" hidden>Ya est&aacute;</button>
         </div>
 
         <div id="halfP1" class="ritmo-half">
@@ -242,13 +257,14 @@
       <div class="info-modal-body">
         <div class="info-section">
           <h4><span class="material-symbols-sharp">info</span> En qu&eacute; consiste</h4>
-          <p>Un juego cooperativo para dos personas en la misma pantalla. Cada una cuida dos botones musicales con un sonido y un dibujo distintos.</p>
+          <p>Un juego de melod&iacute;as en la misma pantalla. Si jug&aacute;is a la vez, cada persona cuida dos botones musicales con un sonido y un dibujo distintos.</p>
         </div>
         <div class="info-section">
-          <h4><span class="material-symbols-sharp">tune</span> Dos modos</h4>
+          <h4><span class="material-symbols-sharp">tune</span> Tres modos</h4>
           <ul>
             <li><strong>Melod&iacute;a guiada.</strong> Escuch&aacute;is la secuencia y la repet&iacute;s entre los dos. Si alguien se despista, se repite esa misma ronda sin perder el hilo.</li>
             <li><strong>Inventamos juntos.</strong> Altern&aacute;is turnos a&ntilde;adiendo una nota nueva cada vez para crear vuestra propia melod&iacute;a.</li>
+            <li><strong>Duelo.</strong> De 2 a 4 jugadores. Una persona inventa una melod&iacute;a y la siguiente tiene que repetirla.</li>
           </ul>
         </div>
       </div>
@@ -256,11 +272,13 @@
   </div>
 
   <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
-  <script src="../../../../../assets/js/session-stats.js?v=2.2.0"></script>
-  <script src="../../../../../assets/js/session-stats-ui.js?v=2.2.0"></script>
-  <script src="../../../../../assets/js/session-mode.js?v=2.2.0"></script>
-  <script src="../../../../../assets/js/tap.js?v=2.2.0"></script>
-  <script src="../../../../../assets/js/tool-config.js?v=2.2.0"></script>
-  <script src="ritmo-dos.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/session-stats.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/session-stats-ui.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/tap.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/tool-config.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/mesa.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/mesa-ui.js?v=2.3.0"></script>
+  <script src="ritmo-dos.js?v=2.3.0"></script>
 </body>
 </html>

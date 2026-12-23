@@ -23,7 +23,11 @@ const TARGETS = [
   'session-mode.js',
   'tap.js',
   'tool-config.js',
+  'mesa.js',
+  'mesa-ui.js',
+  'juego.js',
   'tool-base.css',
+  'mesa.css',
   'dashboard.css'
 ];
 const SOURCE_DIRS = ['src/herramientas/vanilla'];
@@ -42,16 +46,16 @@ const files = [];
 for (const dir of SOURCE_DIRS) files.push(...walk(path.join(ROOT, dir)));
 files.push(path.join(ROOT, 'index.html'));
 
-// El JavaScript propio de cada herramienta (tools/<x>/<x>.js) se deduce de la
-// estructura de carpetas, no de una lista de nombres escrita a mano. Así, una
-// herramienta nueva queda cubierta desde el primer día.
+// El JavaScript propio de cada herramienta se deduce de los archivos de su
+// carpeta, no de una lista de nombres escrita a mano. Así, una herramienta
+// nueva queda cubierta desde el primer día, también con sus archivos de datos.
 function ownScriptsByTool() {
   const map = new Map();
   if (!fs.existsSync(TOOLS_DIR)) return map;
   for (const entry of fs.readdirSync(TOOLS_DIR, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
-    const own = `${entry.name}.js`;
-    if (fs.existsSync(path.join(TOOLS_DIR, entry.name, own))) map.set(entry.name, own);
+    const own = fs.readdirSync(path.join(TOOLS_DIR, entry.name)).filter(name => name.endsWith('.js'));
+    map.set(entry.name, own);
   }
   return map;
 }
@@ -75,9 +79,9 @@ for (const file of files) {
   // para no subir el número de un archivo con el mismo nombre en otro sitio.
   const toolDir = path.basename(path.dirname(file));
   const parentDir = path.basename(path.dirname(path.dirname(file)));
-  const own = OWN_SCRIPTS.get(toolDir);
-  if (own && parentDir === 'tools') {
-    const re = new RegExp(`(${escapeRegExp(own)}\\?v=)([0-9.]+)`, 'g');
+  const own = parentDir === 'tools' ? OWN_SCRIPTS.get(toolDir) || [] : [];
+  for (const name of own) {
+    const re = new RegExp(`("${escapeRegExp(name)}\\?v=)([0-9.]+)`, 'g');
     out = out.replace(re, `$1${version}`);
   }
 

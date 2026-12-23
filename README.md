@@ -2,16 +2,16 @@
 
 *Vivir también es jugar.*
 
-Ludovita es una colección de **21 juegos interactivos** para despertar reflejos, cuidar la memoria y compartir un buen rato a partir de los 40. Se juega a solas o con hasta 4 personas en la misma pantalla, en móvil, tablet u ordenador. Es gratuita, no pide registro y funciona sin conexión.
+Ludovita es una colección de **24 juegos interactivos** para despertar reflejos, cuidar la memoria y compartir un buen rato a partir de los 40. Se juega a solas o con hasta 4 personas en la misma pantalla, en móvil, tablet u ordenador. Es gratuita, no pide registro y funciona sin conexión.
 
 Web: https://ludovita.movimientofuncional.app
 
 ## Los juegos
 
-- **En compañía.** Mímica de Cada Día, Ritmo de Dos, Ojo de Lince en Mesa, La Maleta del Grupo y El Semáforo de la Mesa.
-- **Reflejos.** Toca y Frena, Flechas con Trampa, Colores y Gestos, y Escucha y Actúa.
-- **Ritmo y movimiento.** Dibuja en el Aire, El Director de Orquesta, Estatua al Son, Mini Coreografía y Manos al Compás.
-- **Memoria y mente.** Parejas, Simon Musical, Mapa de Luces, Encuentra al Intruso, ¿Iban en Orden?, Dime Cosas de... y ¿Pasa de 50?
+- **Palabras y risas.** La Bomba, Palabra Prohibida, Dibuja y Adivina, ¿Quién Soy?, Verdad o Trola, Sin Vocales, Mímica de Cada Día y La Maleta del Grupo.
+- **Reflejos y puntería.** ¿Cuántos Hay?, Clava el Tiempo, Ojo de Lince en Mesa, El Semáforo de la Mesa, Toca y Frena y Escucha y Actúa.
+- **Memoria y mente.** Parejas, Simon Musical, Mapa de Luces, ¿Iban en Orden?, ¿Pasa de 50? y Ritmo de Dos.
+- **En movimiento.** Colores y Gestos, Flechas con Trampa, El Director de Orquesta y Estatua al Son.
 
 ## Cómo está hecho
 

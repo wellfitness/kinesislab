@@ -30,6 +30,7 @@ class D50Tool {
 
   abortSessionIfRunning() {
     if (this.isPlaying || this.sessionActive) {
+      mesa.stop();
       this.stopEngine();
       if (window.SessionStats) SessionStats.session.abort();
       this.isPlaying = false;
@@ -72,7 +73,7 @@ class D50Tool {
       this.setFinalizeVisible(true);
       this.resetStats();
       if (this.voiceEnabled && window.KinesisTTS) KinesisTTS.warmup();
-      if (window.SessionStats) {
+      if (window.SessionStats && !mesa.active) {
         SessionStats.session.start('d50', {
           mode: this.mode,
           cadence: this.isManual ? 0 : this.currentSpeed
@@ -82,8 +83,13 @@ class D50Tool {
       if (window.KinesisSession) KinesisSession.set('running');
       document.getElementById('playIcon').textContent = 'pause';
       document.getElementById('playText').textContent = 'PAUSA';
-      this.startEngine();
-      this.setButtonsEnabled(true);
+      if (mesa.active) {
+        if (window.ScreenWakeLock) ScreenWakeLock.request();
+        mesa.start();
+      } else {
+        this.startEngine();
+        this.setButtonsEnabled(true);
+      }
     } else if (this.isPlaying) {
       this.isPlaying = false;
       if (window.KinesisSession) KinesisSession.set('paused');
@@ -91,18 +97,39 @@ class D50Tool {
       document.getElementById('playText').textContent = 'REANUDAR';
       this.stopEngine();
       this.setButtonsEnabled(false);
+      mesa.pause();
     } else {
       this.isPlaying = true;
       if (window.KinesisSession) KinesisSession.set('running');
       document.getElementById('playIcon').textContent = 'pause';
       document.getElementById('playText').textContent = 'PAUSA';
+      if (mesa.match) {
+        if (window.ScreenWakeLock) ScreenWakeLock.request();
+        if (!mesa.resume()) this.playTurn();
+        return;
+      }
       this.startEngine();
       this.setButtonsEnabled(true);
     }
   }
 
+  playTurn() {
+    this.showTrial();
+    this.setButtonsEnabled(true);
+    mesa.startClock();
+  }
+
+  revealAnswer() {
+    const btn = document.querySelector(`.d50-answer-btn[data-answer="${this.currentAnswer}"]`);
+    if (btn) btn.classList.add('correct');
+  }
+
   finalize() {
     if (!this.sessionActive) return;
+    if (mesa.match) {
+      mesa.finish();
+      return;
+    }
     this.isPlaying = false;
     this.sessionActive = false;
     if (window.KinesisSession) KinesisSession.set('idle');
@@ -225,8 +252,7 @@ class D50Tool {
     if (!this.isPlaying || this.isManual || this.responded) return;
     this.responded = true;
     this.misses++;
-    const correctBtn = document.querySelector(`.d50-answer-btn[data-answer="${this.currentAnswer}"]`);
-    if (correctBtn) correctBtn.classList.add('correct');
+    this.revealAnswer();
     this.recordTrial({ stimulus: this.currentAnswer, correct: false, errorType: 'omission' });
     this.updateStats();
     this.scheduleNextTrial(900);
@@ -260,12 +286,16 @@ class D50Tool {
       this.misses++;
       this.beep(310, 120, 0.08);
       if (btn) btn.classList.add('wrong');
-      const rightBtn = document.querySelector(`.d50-answer-btn[data-answer="${this.currentAnswer}"]`);
-      if (rightBtn) rightBtn.classList.add('correct');
+      this.revealAnswer();
       this.recordTrial({ stimulus: this.currentAnswer, rt, correct: false, errorType: 'commission' });
     }
     this.updateStats();
 
+    if (mesa.match) {
+      this.setButtonsEnabled(false);
+      mesa.resolve(correct ? 1 : 0);
+      return;
+    }
     this.scheduleNextTrial(1000);
   }
 
@@ -294,11 +324,25 @@ class D50Tool {
 
 const tool = new D50Tool();
 
+const mesa = LudovitaMesaUI.create({
+  thinks: true,
+  onTurn: () => tool.playTurn(),
+  onTimeout: () => {
+    tool.responded = true;
+    tool.setButtonsEnabled(false);
+    tool.revealAnswer();
+  },
+  onEnd: () => tool.finalize(),
+  onCancel: () => tool.abortSessionIfRunning(),
+  onRepeat: () => tool.togglePlay()
+});
+
 if (window.KinesisConfig) {
   KinesisConfig.bind('d50', [
     { key: 'operacion', selector: 'select[name="mode"]' },
     { key: 'tiempo', selector: 'select[name="speed"]' },
-    { key: 'voz', selector: '#voiceToggle' }
+    { key: 'voz', selector: '#voiceToggle' },
+    ...mesa.configControls
   ]);
 }
 

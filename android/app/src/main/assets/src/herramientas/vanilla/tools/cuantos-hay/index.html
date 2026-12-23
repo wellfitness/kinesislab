@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/fonts/local-fonts.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#00bec8">
+  <title>¿Cuántos Hay? · Ludovita</title>
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.3.0">
+  <link rel="stylesheet" href="../../css/mesa.css?v=2.3.0">
+  <style>
+    [hidden] { display: none !important; }
+
+    .hay-stage {
+      width: 100%;
+      height: 100%;
+      max-width: 900px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+    }
+    .hay-prompt {
+      font-family: var(--font-display);
+      font-size: clamp(1.1rem, 4vmin, 2rem);
+      line-height: 1.25;
+      color: var(--tulip-tree-400);
+      text-align: center;
+    }
+    .hay-field {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      container-type: size;
+      display: grid;
+      grid-template: repeat(4, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr));
+      place-items: center;
+      border: 2px solid var(--gris-700);
+      border-radius: 16px;
+      background: var(--gris-800);
+      overflow: hidden;
+    }
+    .hay-icon {
+      width: 1em;
+      height: 1em;
+      line-height: 1;
+      overflow: hidden;
+      font-size: min(13cqw, 18cqh);
+    }
+    .hay-target { grid-area: 1 / 1 / -1 / -1; font-size: min(50cqw, 60cqh); }
+    .hay-field.is-reveal .hay-icon:not(.is-target) { opacity: 0.18; }
+    body:not([data-session="running"]) .hay-field { display: none; }
+    .hay-stage { justify-content: center; }
+    .hay-solo {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+      max-width: 520px;
+    }
+    .hay-solo .mesa-choice { min-height: 64px; font-size: 1.8rem; }
+    @media (orientation: landscape) and (max-height: 500px) {
+      .hay-solo .mesa-choice { min-height: 48px; }
+      .hay-stage { gap: 4px; padding: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <h1 class="sr-only">¿Cuántos Hay?</h1>
+  <section class="view-execution">
+    <header class="exec-header">
+      <img src="../../../../../assets/logo-ludovita-icon.png" alt="Ludovita" class="exec-header-logo">
+      <h2 style="color: var(--turquesa-400); font-family: var(--font-display); font-size: 1.5rem;">¿Cuántos Hay?</h2>
+      <div class="exec-header-actions">
+        <button class="btn-info" onclick="document.getElementById('infoModal').classList.add('active')" aria-label="Ayuda"><span class="material-symbols-sharp">help_outline</span></button>
+        <button class="btn-secondary" onclick="window.location.href='../../dashboard.html'" aria-label="Volver"><span class="material-symbols-sharp">arrow_back</span></button>
+      </div>
+    </header>
+    <div class="exec-toolbar">
+      <div class="control-group" data-session-hide data-prefix="Dibujos a la vista">
+        <select aria-label="Dibujos a la vista" id="showSelect" class="speed-select" onchange="tool.changeShow(this.value)">
+          <option value="5000">5 segundos</option>
+          <option value="3000" selected>3 segundos</option>
+          <option value="2000">2 segundos</option>
+        </select>
+      </div>
+      <button id="btnPlayPause" class="btn-primary" onclick="tool.togglePlay()">
+        <span id="playIcon" class="material-symbols-sharp">play_arrow</span><span id="playText">INICIAR</span>
+      </button>
+      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar partida">
+        <span class="material-symbols-sharp">stop</span><span>FINALIZAR</span>
+      </button>
+    </div>
+    <div id="stimulusContainer" class="stimulus-area">
+      <div class="hay-stage">
+        <p class="hay-prompt mesa-mirror" aria-hidden="true"></p>
+        <div id="hayField" class="hay-field"></div>
+        <p class="hay-prompt" aria-live="polite"></p>
+        <div id="soloChoices" class="hay-solo" data-solo-only role="group" aria-label="Respuestas">
+          <button type="button" class="mesa-choice" disabled></button>
+          <button type="button" class="mesa-choice" disabled></button>
+          <button type="button" class="mesa-choice" disabled></button>
+          <button type="button" class="mesa-choice" disabled></button>
+        </div>
+      </div>
+    </div>
+    <div class="stats-bar" aria-live="polite" role="status">
+      <div class="stat-item"><span id="statHits" class="stat-value" style="color: var(--turquesa-400);">0</span><span class="stat-label">Aciertos</span></div>
+      <div class="stat-item"><span id="statRounds" class="stat-value" style="color: white;">0</span><span class="stat-label">Rondas</span></div>
+      <div class="stat-item"><span id="statStreak" class="stat-value" style="color: white;">0</span><span class="stat-label">Seguidos</span></div>
+    </div>
+  </section>
+
+  <div class="info-modal-overlay" id="infoModal" onclick="if(event.target===this)this.classList.remove('active')">
+    <div class="info-modal">
+      <div class="info-modal-header">
+        <h3>¿Cuántos Hay?</h3>
+        <button class="info-modal-close" onclick="document.getElementById('infoModal').classList.remove('active')" aria-label="Cerrar"><span class="material-symbols-sharp">close</span></button>
+      </div>
+      <div class="info-modal-body">
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp" aria-hidden="true">info</span> En qué consiste</h4>
+          <p>Salen de 6 a 15 dibujos durante unos segundos y se tapan. Hay que decir cuántas veces salía el que os han pedido.</p>
+        </div>
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp" aria-hidden="true">play_circle</span> Cómo se juega</h4>
+          <ol><li>Primero aparece solo el dibujo que hay que contar.</li><li>Después se mezcla con otros. Cuéntalo antes de que se tapen.</li><li>Elige una de las cuatro respuestas.</li><li>Al final vuelven a salir todos, con el buscado bien visible para comprobarlo.</li></ol>
+        </div>
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp" aria-hidden="true">tune</span> Dibujos a la vista</h4>
+          <p>Elige 5, 3 o 2 segundos. Con 5 da tiempo a contar uno a uno y con 2 hay que fiarse del primer vistazo.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
+  <script src="../../../../../assets/js/session-stats.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/session-stats-ui.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/tap.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/tool-config.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/mesa.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/mesa-ui.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/juego.js?v=2.3.0"></script>
+  <script src="rondas.js?v=2.3.0"></script>
+  <script src="cuantos-hay.js?v=2.3.0"></script>
+</body>
+</html>

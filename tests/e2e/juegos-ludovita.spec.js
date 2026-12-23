@@ -32,9 +32,7 @@ async function tocarALaVez(page, puntos) {
 
 const MUSICALES = [
   { juego: 'director-orquesta', control: '#speedSelect', valor: '1200', leer: () => tool.beatMs, esperado: 1200, avanzar: () => { for (let i = 0; i < 9; i++) { tool.stopTimer(); tool.tick(); } } },
-  { juego: 'estatua-son', control: '#speedSelect', valor: 'lento', leer: () => tool.speed, esperado: 'lento', avanzar: () => tool.startFreezePhase() },
-  { juego: 'manos-compas', control: '#speedSelect', valor: '1800', leer: () => tool.beatMs, esperado: 1800, avanzar: () => { tool.stopTimer(); tool.tick(); } },
-  { juego: 'mini-coreografia', control: '#speedSelect', valor: '2000', leer: () => tool.stepMs, esperado: 2000, avanzar: () => { for (let i = 0; i < 5; i++) { tool.stopTimer(); tool.tick(); } } }
+  { juego: 'estatua-son', control: '#speedSelect', valor: 'lento', leer: () => tool.speed, esperado: 'lento', avanzar: () => tool.startFreezePhase() }
 ];
 
 for (const m of MUSICALES) {
@@ -200,20 +198,6 @@ test('director-orquesta: en Coreografía la voz no se acumula y se calla al paus
   expect(await page.evaluate(() => window.__cancel)).toBe(3);
 });
 
-test('mini-coreografia: la voz no se acumula y se calla al pausar', async ({ page }) => {
-  await abrir(page, 'mini-coreografia');
-  await page.evaluate(() => {
-    window.__cancel = 0;
-    const original = KinesisTTS.cancel;
-    KinesisTTS.cancel = () => { window.__cancel++; original(); };
-  });
-  await page.click('#btnPlayPause');
-  await page.evaluate(() => { tool.stopTimer(); tool.tick(); });
-  expect(await page.evaluate(() => window.__cancel)).toBe(2);
-  await page.click('#btnPlayPause');
-  expect(await page.evaluate(() => window.__cancel)).toBe(3);
-});
-
 test.describe('Dos dedos a la vez', () => {
   test.use({ hasTouch: true });
 
@@ -300,17 +284,6 @@ test('maleta: la segunda partida empieza limpia y en pausa no se juega', async (
   await expect(page.locator('#scenarioTitle')).not.toHaveText(primero);
 });
 
-test('fluency: el tema nuevo dura su tiempo completo y se ve cuánto queda', async ({ page }) => {
-  await abrir(page, 'fluency');
-  await page.evaluate(() => { tool.currentSpeed = 3000; });
-  await page.click('#btnPlayPause');
-  await expect(page.locator('#fluencyTime')).toContainText('Quedan');
-  await page.waitForTimeout(1800);
-  await page.click('#btnNextTopic');
-  await page.waitForTimeout(2000);
-  await expect(page.locator('#statRounds')).toHaveText('2');
-});
-
 test('d50: la suma y la resta reparten por igual por encima y por debajo de 50', async ({ page }) => {
   await abrir(page, 'd50');
   const r = await page.evaluate(() => {
@@ -332,23 +305,16 @@ test('d50: la suma y la resta reparten por igual por encima y por debajo de 50',
   }
 });
 
-test('d50 y search: con ritmo fijo, al contestar se pasa a la siguiente', async ({ page }) => {
+test('d50: con ritmo fijo, al contestar se pasa a la siguiente', async ({ page }) => {
   await abrir(page, 'd50');
   await page.evaluate(() => { tool.currentSpeed = 20000; });
   await page.click('#btnPlayPause');
   const respuesta = await page.evaluate(() => tool.currentAnswer);
   await page.click(`.d50-answer-btn[data-answer="${respuesta}"]`);
   await expect(page.locator('#statTotal')).toHaveText('2', { timeout: 3000 });
-
-  await abrir(page, 'search');
-  await page.selectOption('select[name="speed"]', '10000');
-  await page.click('#btnPlayPause');
-  const idx = await page.evaluate(() => tool.targetIndex);
-  await page.click(`.search-item[data-index="${idx}"]`);
-  await expect(page.locator('#statTotal')).toHaveText('2', { timeout: 3000 });
 });
 
-for (const juego of ['d50', 'search']) {
+for (const juego of ['d50']) {
   test(`${juego}: pausar y reanudar no suma rondas`, async ({ page }) => {
     await abrir(page, juego);
     await page.click('#btnPlayPause');
@@ -490,7 +456,7 @@ test('resultados: a quien juega como Invitado no se le dice que se ha guardado',
   expect(texto).not.toMatch(/guardada|Inicia sesión/);
 });
 
-for (const juego of ['simon', 'matrix', 'memoria', 'search', 'list-sorting']) {
+for (const juego of ['simon', 'matrix', 'memoria', 'list-sorting']) {
   test(`${juego}: con perfil, la segunda partida se compara con la primera`, async ({ page }) => {
     await abrir(page, juego);
     const texto = await page.evaluate(id => {
@@ -507,7 +473,7 @@ for (const juego of ['simon', 'matrix', 'memoria', 'search', 'list-sorting']) {
   });
 }
 
-for (const juego of ['sonidos', 'trace']) {
+for (const juego of ['sonidos']) {
   test(`${juego}: una partida corta que enseña resultados también se guarda`, async ({ page }) => {
     await abrir(page, juego);
     const guardadas = await page.evaluate(id => {

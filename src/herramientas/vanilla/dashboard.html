@@ -12,7 +12,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <title>Retos &mdash; Ludovita</title>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
-  <link rel="stylesheet" href="./css/dashboard.css?v=2.2.0">
+  <link rel="stylesheet" href="./css/dashboard.css?v=2.3.0">
   <script src="../../../assets/js/sw-updater.js" defer></script>
 </head>
 <body>
@@ -27,7 +27,7 @@
           <span class="ludovita-lockup__tagline">Vivir tambi&eacute;n es jugar</span>
         </div>
       </div>
-      <h1 class="sr-only">Ludovita, 21 juegos interactivos</h1>
+      <h1 class="sr-only">Ludovita, 24 juegos interactivos</h1>
     </header>
 
     <!-- FILTROS -->
@@ -38,10 +38,10 @@
     <div class="dashboard-filters">
       <div class="filter-categories">
         <button class="filter-btn filter-btn--active" data-filter="all">Todos</button>
-        <button class="filter-btn" data-filter="juntos" style="--filter-color: var(--turquesa-400);">Para jugar juntos</button>
-        <button class="filter-btn" data-filter="atencion" style="--filter-color: var(--tulip-tree-400);">Reflejos y despistes</button>
-        <button class="filter-btn" data-filter="movimiento" style="--filter-color: var(--rosa-400);">Movimiento y ritmo</button>
-        <button class="filter-btn" data-filter="memoria" style="--filter-color: var(--turquesa-400);">Memoria, palabras y n&uacute;meros</button>
+        <button class="filter-btn" data-filter="palabras" style="--filter-color: var(--turquesa-400);">Palabras y risas</button>
+        <button class="filter-btn" data-filter="reflejos" style="--filter-color: var(--tulip-tree-400);">Reflejos y puntería</button>
+        <button class="filter-btn" data-filter="memoria" style="--filter-color: var(--turquesa-400);">Memoria y mente</button>
+        <button class="filter-btn" data-filter="movimiento" style="--filter-color: var(--rosa-400);">En movimiento</button>
       </div>
       <div class="filter-search">
         <span class="material-symbols-sharp" style="color: var(--gris-400);" aria-hidden="true">search</span>
@@ -67,179 +67,197 @@
     </p>
 
     <!-- ══════════════════════════════════════════════════ -->
-    <!-- PARA JUGAR JUNTOS (2 A 4 PERSONAS)                 -->
+    <!-- PALABRAS Y RISAS                                   -->
     <!-- ══════════════════════════════════════════════════ -->
-    <section class="category-section" data-category="juntos">
+    <section class="category-section" data-category="palabras">
       <header class="category-header">
-        <span class="material-symbols-sharp" style="color: var(--turquesa-400);" aria-hidden="true">groups</span>
-        <h2 style="color: var(--turquesa-400);">PARA JUGAR JUNTOS &middot; 2 A 4</h2>
+        <span class="material-symbols-sharp" style="color: var(--turquesa-400);" aria-hidden="true">forum</span>
+        <h2 style="color: var(--turquesa-400);">PALABRAS Y RISAS</h2>
       </header>
-      <p class="category-desc">En la misma pantalla, sin registro y sin que nadie quede eliminado. Pensados para mesa, sof&aacute; o familia.</p>
+      <p class="category-desc">Para hablar, dibujar y adivinar con la gente que tienes delante. Se juega por turnos y los puntos de cada persona están siempre a la vista.</p>
 
       <div class="tools-grid">
-        <article class="tool-card card-turquesa" onclick="window.location.href='./tools/mimica/index.html'">
+        <article class="tool-card card-turquesa" onclick="window.location.href='./tools/bomba/index.html'">
+          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">bomb</span></div>
+          <h3 class="tool-title">La Bomba</h3>
+          <p class="tool-desc">Di una palabra y pasa la bomba antes de que estalle. De 2 a 4, o a solas contra el reloj.</p>
+        </article>
+
+        <article class="tool-card card-turquesa" onclick="window.location.href='./tools/palabra-prohibida/index.html'">
+          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">voice_over_off</span></div>
+          <h3 class="tool-title">Palabra Prohibida</h3>
+          <p class="tool-desc">Haz que adivinen la palabra sin decir ninguna de las tres prohibidas. De 2 a 4 jugadores o equipos.</p>
+        </article>
+
+        <article class="tool-card card-turquesa" onclick="window.location.href='./tools/dibuja/index.html'">
+          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">draw</span></div>
+          <h3 class="tool-title">Dibuja y Adivina</h3>
+          <p class="tool-desc">Un minuto para dibujar con el dedo mientras los demás intentan acertar. De 2 a 4.</p>
+        </article>
+
+        <article class="tool-card card-turquesa" onclick="window.location.href='./tools/quien-soy/index.html'">
+          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">person_search</span></div>
+          <h3 class="tool-title">¿Quién Soy?</h3>
+          <p class="tool-desc">Todos ven quién eres menos tú. Pregunta lo que quieras, que solo te dirán sí o no. De 2 a 4.</p>
+        </article>
+
+        <article class="tool-card card-turquesa" onclick="window.location.href='./tools/verdad-o-trola/index.html'">
           <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">theater_comedy</span></div>
-          <h3 class="tool-title">M&iacute;mica de Cada D&iacute;a</h3>
-          <p class="tool-desc">Representa escenas cotidianas con gestos mientras los dem&aacute;s adivinan. Modo sentado o de pie.</p>
+          <h3 class="tool-title">Verdad o Trola</h3>
+          <p class="tool-desc">Cuenta algo cierto o cuela una trola con mucha cara, y que voten los demás. De 3 a 4.</p>
         </article>
 
-        <article class="tool-card card-turquesa" onclick="window.location.href='./tools/ritmo-dos/index.html'">
-          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">piano</span></div>
-          <h3 class="tool-title">Ritmo de Dos</h3>
-          <p class="tool-desc">Pantalla dividida para construir y repetir melod&iacute;as entre dos personas sin prisa.</p>
+        <article class="tool-card card-turquesa" onclick="window.location.href='./tools/sin-vocales/index.html'">
+          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">abc</span></div>
+          <h3 class="tool-title">Sin Vocales</h3>
+          <p class="tool-desc">Adivina la palabra o la frase a la que le han quitado las vocales. A solas o hasta 4.</p>
         </article>
 
-        <article class="tool-card card-turquesa" onclick="window.location.href='./tools/ojo-lince/index.html'">
-          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">visibility</span></div>
-          <h3 class="tool-title">Ojo de Lince en Mesa</h3>
-          <p class="tool-desc">Dos tarjetas comparten un solo dibujo. B&uacute;scalo juntos o en duelo amable con turnos equilibrados.</p>
+        <article class="tool-card card-turquesa" onclick="window.location.href='./tools/mimica/index.html'">
+          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">sign_language</span></div>
+          <h3 class="tool-title">Mímica de Cada Día</h3>
+          <p class="tool-desc">Representa escenas cotidianas o pon caras mientras los demás adivinan. Sentado o de pie.</p>
         </article>
 
         <article class="tool-card card-turquesa" onclick="window.location.href='./tools/maleta/index.html'">
           <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">luggage</span></div>
           <h3 class="tool-title">La Maleta del Grupo</h3>
-          <p class="tool-desc">Recordad juntos una cadena de objetos cada vez m&aacute;s loca, con pistas del grupo y sin eliminaciones.</p>
-        </article>
-
-        <article class="tool-card card-turquesa" onclick="window.location.href='./tools/semaforo-mesa/index.html'">
-          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">traffic</span></div>
-          <h3 class="tool-title">El Sem&aacute;foro de la Mesa</h3>
-          <p class="tool-desc">Cada persona cuida su esquina y de vez en cuando toc&aacute;is o choc&aacute;is palmas a la vez.</p>
+          <p class="tool-desc">Recordad una cadena de objetos cada vez más loca, con pistas del grupo o por puntos.</p>
         </article>
       </div>
     </section>
 
     <!-- ══════════════════════════════════════════════════ -->
-    <!-- REFLEJOS Y DESPISTES                               -->
+    <!-- REFLEJOS Y PUNTERÍA                                -->
     <!-- ══════════════════════════════════════════════════ -->
-    <section class="category-section" data-category="atencion">
+    <section class="category-section" data-category="reflejos">
       <header class="category-header">
         <span class="material-symbols-sharp" style="color: var(--tulip-tree-400);" aria-hidden="true">bolt</span>
-        <h2 style="color: var(--tulip-tree-400);">REFLEJOS Y DESPISTES</h2>
+        <h2 style="color: var(--tulip-tree-400);">REFLEJOS Y PUNTERÍA</h2>
       </header>
-      <p class="category-desc">Despierta la atenci&oacute;n con juegos breves, giros divertidos y ritmos c&oacute;modos.</p>
+      <p class="category-desc">Juegos breves para mirar rápido, tocar a tiempo y picarse un poco.</p>
 
       <div class="tools-grid">
+        <article class="tool-card card-amarillo" onclick="window.location.href='./tools/cuantos-hay/index.html'">
+          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">pin</span></div>
+          <h3 class="tool-title">¿Cuántos Hay?</h3>
+          <p class="tool-desc">Los dibujos se ven tres segundos. Di cuántos había antes que nadie. A solas o hasta 4.</p>
+        </article>
+
+        <article class="tool-card card-amarillo" onclick="window.location.href='./tools/clava-el-tiempo/index.html'">
+          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">timer</span></div>
+          <h3 class="tool-title">Clava el Tiempo</h3>
+          <p class="tool-desc">Para el reloj a los diez segundos sin verlo, o frena la barra justo en la zona verde. A solas o hasta 4.</p>
+        </article>
+
+        <article class="tool-card card-amarillo" onclick="window.location.href='./tools/ojo-lince/index.html'">
+          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">visibility</span></div>
+          <h3 class="tool-title">Ojo de Lince en Mesa</h3>
+          <p class="tool-desc">Dos tarjetas comparten un solo dibujo. Buscadlo juntos o en duelo. De 2 a 4.</p>
+        </article>
+
+        <article class="tool-card card-amarillo" onclick="window.location.href='./tools/semaforo-mesa/index.html'">
+          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">traffic</span></div>
+          <h3 class="tool-title">El Semáforo de la Mesa</h3>
+          <p class="tool-desc">Cada persona cuida su esquina, en equipo o en duelo a ver quién toca primero. De 2 a 4.</p>
+        </article>
+
         <article class="tool-card card-amarillo" onclick="window.location.href='./tools/go-nogo/index.html'">
           <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">do_not_touch</span></div>
           <h3 class="tool-title">Toca y Frena</h3>
-          <p class="tool-desc">Verde, toca. Rojo, frena. Con modos de despiste y al rev&eacute;s para echar unas risas.</p>
-        </article>
-
-        <article class="tool-card card-amarillo" onclick="window.location.href='./tools/flechas/index.html'">
-          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">directions</span></div>
-          <h3 class="tool-title">Flechas con Trampa</h3>
-          <p class="tool-desc">Sigue la flecha, la palabra o lo que escuchas aunque la pantalla intente despistarte.</p>
-        </article>
-
-        <article class="tool-card card-amarillo" onclick="window.location.href='./tools/colores/index.html'">
-          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">palette</span></div>
-          <h3 class="tool-title">Colores y Gestos</h3>
-          <p class="tool-desc">Di el color, haz un gesto sencillo o combina color y sonido a tu propio ritmo.</p>
+          <p class="tool-desc">Verde, toca. Rojo, frena. Con modos de despiste y al revés para echar unas risas. A solas o hasta 4.</p>
         </article>
 
         <article class="tool-card card-amarillo" onclick="window.location.href='./tools/sonidos/index.html'">
           <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">hearing</span></div>
-          <h3 class="tool-title">Escucha y Act&uacute;a</h3>
-          <p class="tool-desc">Campanilla, tambor y silbido con gestos amables o para adivinar qu&eacute; ha sonado sin prisa.</p>
+          <h3 class="tool-title">Escucha y Actúa</h3>
+          <p class="tool-desc">Campanilla, tambor y silbido para hacer un gesto o adivinar qué ha sonado. A solas o hasta 4.</p>
         </article>
       </div>
     </section>
 
     <!-- ══════════════════════════════════════════════════ -->
-    <!-- MOVIMIENTO Y RITMO                                 -->
-    <!-- ══════════════════════════════════════════════════ -->
-    <section class="category-section" data-category="movimiento">
-      <header class="category-header">
-        <span class="material-symbols-sharp" style="color: #ff2d78;" aria-hidden="true">music_note</span>
-        <h2 style="color: #ff2d78;">MOVIMIENTO Y RITMO</h2>
-      </header>
-      <p class="category-desc">Soltar hombros, seguir el comp&aacute;s y coordinar manos sin material ni saltos.</p>
-
-      <div class="tools-grid">
-        <article class="tool-card card-rosa" onclick="window.location.href='./tools/trace/index.html'">
-          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">draw</span></div>
-          <h3 class="tool-title">Dibuja en el Aire</h3>
-          <p class="tool-desc">Traza formas, letras o retos para adivinar en pareja moviendo suavemente manos y brazos.</p>
-        </article>
-
-        <article class="tool-card card-rosa" onclick="window.location.href='./tools/director-orquesta/index.html'">
-          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">music_note</span></div>
-          <h3 class="tool-title">El Director de Orquesta</h3>
-          <p class="tool-desc">Sigue el comp&aacute;s con palmas, gestos sencillos y silencios sorpresa para pillar despistes con humor.</p>
-        </article>
-
-        <article class="tool-card card-rosa" onclick="window.location.href='./tools/estatua-son/index.html'">
-          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">accessibility_new</span></div>
-          <h3 class="tool-title">Estatua al Son</h3>
-          <p class="tool-desc">Mu&eacute;vete al ritmo de la m&uacute;sica y congela una pose graciosa cuando el sonido se corta.</p>
-        </article>
-
-        <article class="tool-card card-rosa" onclick="window.location.href='./tools/mini-coreografia/index.html'">
-          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">self_improvement</span></div>
-          <h3 class="tool-title">Mini Coreograf&iacute;a</h3>
-          <p class="tool-desc">Enlaza gestos suaves de brazos, hombros y mu&ntilde;ecas siguiendo la frase en pantalla.</p>
-        </article>
-
-        <article class="tool-card card-rosa" onclick="window.location.href='./tools/manos-compas/index.html'">
-          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">front_hand</span></div>
-          <h3 class="tool-title">Manos al Comp&aacute;s</h3>
-          <p class="tool-desc">Coordina izquierda y derecha sentado en la mesa con gestos iguales o alternos al pulso.</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- ══════════════════════════════════════════════════ -->
-    <!-- MEMORIA, PALABRAS Y N&Uacute;MEROS                 -->
+    <!-- MEMORIA Y MENTE                                    -->
     <!-- ══════════════════════════════════════════════════ -->
     <section class="category-section" data-category="memoria">
       <header class="category-header">
         <span class="material-symbols-sharp" style="color: var(--turquesa-400);" aria-hidden="true">memory</span>
-        <h2 style="color: var(--turquesa-400);">MEMORIA, PALABRAS Y N&Uacute;MEROS</h2>
+        <h2 style="color: var(--turquesa-400);">MEMORIA Y MENTE</h2>
       </header>
-      <p class="category-desc">Recordar, observar, jugar con palabras y hacer cuentas sencillas con calma, a solas o compartiendo mesa.</p>
+      <p class="category-desc">Recordar, ordenar y hacer cuentas sencillas con calma, a solas o por turnos.</p>
 
       <div class="tools-grid">
         <article class="tool-card card-turquesa" onclick="window.location.href='./tools/memoria/index.html'">
           <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">grid_on</span></div>
           <h3 class="tool-title">Parejas</h3>
-          <p class="tool-desc">Encuentra las parejas ocultas sin prisa. Ideal a solas o por turnos en mesa.</p>
+          <p class="tool-desc">Encuentra las parejas ocultas sin prisa, a solas o por turnos hasta 4.</p>
         </article>
 
         <article class="tool-card card-turquesa" onclick="window.location.href='./tools/simon/index.html'">
           <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">psychology</span></div>
           <h3 class="tool-title">Simon Musical</h3>
-          <p class="tool-desc">Sigue la melod&iacute;a de colores e iconos. Si fallas, repites esa misma ronda sin perder todo.</p>
+          <p class="tool-desc">Repite una melodía de colores e iconos que crece nota a nota. A solas o hasta 4.</p>
         </article>
 
         <article class="tool-card card-turquesa" onclick="window.location.href='./tools/matrix/index.html'">
           <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">grid_view</span></div>
           <h3 class="tool-title">Mapa de Luces</h3>
-          <p class="tool-desc">Recuerda qu&eacute; casillas se encendieron y t&oacute;calas a tu ritmo, con orden y celda trampa opcionales.</p>
-        </article>
-
-        <article class="tool-card card-turquesa" onclick="window.location.href='./tools/search/index.html'">
-          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">travel_explore</span></div>
-          <h3 class="tool-title">Encuentra al Intruso</h3>
-          <p class="tool-desc">Localiza el dibujo distinto con iconos grandes, alto contraste y pistas cuando quieras.</p>
+          <p class="tool-desc">Recuerda qué casillas se encendieron y tócalas, con orden y celda trampa opcionales. A solas o hasta 4.</p>
         </article>
 
         <article class="tool-card card-turquesa" onclick="window.location.href='./tools/list-sorting/index.html'">
           <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">format_list_numbered</span></div>
-          <h3 class="tool-title">&iquest;Iban en Orden?</h3>
-          <p class="tool-desc">Recuerda animales, cosas de casa o n&uacute;meros y decide si aparecieron ordenados, con apoyo de voz.</p>
-        </article>
-
-        <article class="tool-card card-turquesa" onclick="window.location.href='./tools/fluency/index.html'">
-          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">record_voice_over</span></div>
-          <h3 class="tool-title">Dime Cosas de...</h3>
-          <p class="tool-desc">M&aacute;s de 50 temas cotidianos y letras para decir ideas en voz alta sin miedo al fallo.</p>
+          <h3 class="tool-title">¿Iban en Orden?</h3>
+          <p class="tool-desc">Recuerda animales, cosas de casa o números y decide si aparecieron ordenados. A solas o hasta 4.</p>
         </article>
 
         <article class="tool-card card-turquesa" onclick="window.location.href='./tools/d50/index.html'">
           <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">calculate</span></div>
-          <h3 class="tool-title">&iquest;Pasa de 50?</h3>
-          <p class="tool-desc">Mira o escucha la cuenta y decide si se queda corta o pasa de 50, con opci&oacute;n sin prisa.</p>
+          <h3 class="tool-title">¿Pasa de 50?</h3>
+          <p class="tool-desc">Mira o escucha la cuenta y decide si se queda corta o pasa de 50. A solas o hasta 4.</p>
+        </article>
+
+        <article class="tool-card card-turquesa" onclick="window.location.href='./tools/ritmo-dos/index.html'">
+          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">piano</span></div>
+          <h3 class="tool-title">Ritmo de Dos</h3>
+          <p class="tool-desc">Inventad melodías juntos o retaos a repetir la del otro. De 2 a 4.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════ -->
+    <!-- EN MOVIMIENTO                                      -->
+    <!-- ══════════════════════════════════════════════════ -->
+    <section class="category-section" data-category="movimiento">
+      <header class="category-header">
+        <span class="material-symbols-sharp" style="color: var(--rosa-400);" aria-hidden="true">directions_run</span>
+        <h2 style="color: var(--rosa-400);">EN MOVIMIENTO</h2>
+      </header>
+      <p class="category-desc">Para soltar hombros, seguir el compás y moverse sin material ni saltos.</p>
+
+      <div class="tools-grid">
+        <article class="tool-card card-rosa" onclick="window.location.href='./tools/colores/index.html'">
+          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">palette</span></div>
+          <h3 class="tool-title">Colores y Gestos</h3>
+          <p class="tool-desc">Di el color, haz un gesto o busca antes que nadie algo de ese color a tu alcance.</p>
+        </article>
+
+        <article class="tool-card card-rosa" onclick="window.location.href='./tools/flechas/index.html'">
+          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">directions</span></div>
+          <h3 class="tool-title">Flechas con Trampa</h3>
+          <p class="tool-desc">Sigue la flecha, la palabra o lo que escuchas aunque la pantalla intente despistarte.</p>
+        </article>
+
+        <article class="tool-card card-rosa" onclick="window.location.href='./tools/director-orquesta/index.html'">
+          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">music_note</span></div>
+          <h3 class="tool-title">El Director de Orquesta</h3>
+          <p class="tool-desc">Palmas, gestos y silencios sorpresa al compás, con coreografías y retos a dos manos.</p>
+        </article>
+
+        <article class="tool-card card-rosa" onclick="window.location.href='./tools/estatua-son/index.html'">
+          <div class="tool-icon-container"><span class="material-symbols-sharp" aria-hidden="true">accessibility_new</span></div>
+          <h3 class="tool-title">Estatua al Son</h3>
+          <p class="tool-desc">Muévete al ritmo de la música y congela una pose graciosa cuando el sonido se corta.</p>
         </article>
       </div>
     </section>
@@ -256,7 +274,7 @@
     </p>
   </footer>
 
-  <script src="../../../assets/js/tts-bridge.js?v=2.2.0"></script>
+  <script src="../../../assets/js/tts-bridge.js?v=2.3.0"></script>
   <script>
     document.querySelectorAll('.tool-card[onclick]').forEach(card => {
       card.setAttribute('role', 'link');

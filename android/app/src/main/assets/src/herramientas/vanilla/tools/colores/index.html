@@ -7,7 +7,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#00bec8">
   <title>Colores y Gestos · Ludovita</title>
-  <link rel="stylesheet" href="../../css/tool-base.css?v=2.2.0">
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.3.0">
+  <link rel="stylesheet" href="../../css/mesa.css?v=2.3.0">
   <style>
     .color-action {
       font-family: var(--font-display);
@@ -151,6 +152,13 @@
         gap: 0;
       }
     }
+    .other-color { margin-top: 20px; }
+    body[data-mesa="on"] #stimulus-colores { border-radius: 12px; }
+    /* El negro se confundiría con el fondo de la página sin este borde. */
+    body[data-mesa="on"] #stimulus-colores[style*="background-color"] { box-shadow: inset 0 0 0 2px var(--gris-300); }
+    body[data-mesa="on"] #coloresTextWrap { padding-bottom: 0 !important; }
+    body[data-mesa="on"] #coloresText { font-size: min(15cqw, 34cqh, 9rem) !important; }
+    body[data-mesa="on"] .color-action { display: none; }
 </style>
 </head>
 <body>
@@ -169,23 +177,24 @@
         <select aria-label="Modo" id="modeSelect" class="speed-select" onchange="tool.changeMode(this.value)">
           <option value="visual" selected>Visual</option>
           <option value="voice">Visual + Voz</option>
+          <option value="busca">Busca el color</option>
         </select>
       </div>
-      <div class="control-group" data-session-hide data-prefix="Nivel">
+      <div class="control-group" data-session-hide data-solo-only data-prefix="Nivel">
         <select aria-label="Nivel" name="level" class="speed-select" onchange="tool.changeLevel(this.value)">
           <option value="color-action" selected>Color y gesto</option>
           <option value="stroop">Di el color</option>
           <option value="color-sound">Color y se&ntilde;al</option>
         </select>
       </div>
-      <div id="cadenceGroup" class="control-group" data-session-hide data-prefix="Ritmo">
+      <div id="cadenceGroup" class="control-group" data-session-hide data-solo-only data-prefix="Ritmo">
         <select aria-label="Ritmo" name="speed" class="speed-select" onchange="tool.changeSpeed(this.value)">
           <option value="4500">Tranquilo (4,5 s)</option>
           <option value="3000" selected>C&oacute;modo (3 s)</option>
           <option value="2000">Vivo (2 s)</option>
         </select>
       </div>
-      <button id="btnJitter" data-session-hide class="btn-jitter" onclick="tool.toggleJitter()" aria-label="Cadencia variable" title="Cadencia variable (intervalos impredecibles)">
+      <button id="btnJitter" data-session-hide data-solo-only class="btn-jitter" onclick="tool.toggleJitter()" aria-label="Cadencia variable" title="Cadencia variable (intervalos impredecibles)">
         <span class="material-symbols-sharp">shuffle</span><span>Variable</span>
       </button>
       <button id="btnPlayPause" class="btn-primary" onclick="tool.togglePlay()">
@@ -204,9 +213,10 @@
            </div>
            <div id="coloresText" style="font-size: clamp(3rem, 13vw, 14rem); font-weight: bold; color: white; text-shadow: 0px 4px 10px rgba(0,0,0,0.5); line-height: 1.1; text-align: center; max-width: 100%; overflow-wrap: normal;">Color</div>
            <div id="coloresAction" class="color-action"></div>
+           <button type="button" id="btnOtherColor" class="mesa-btn other-color" onclick="tool.showSearchColor()" hidden>Otro color</button>
          </div>
       </div>
-      <div id="coloresLegend" class="legend-panel">
+      <div id="coloresLegend" class="legend-panel" data-solo-only>
         <div class="legend-item"><span class="legend-signal" style="color:#ff5c8a;"><span class="material-symbols-sharp legend-shape" aria-hidden="true">favorite</span>ROJO</span><span class="legend-arrow">&rarr;</span><input name="action-rojo" aria-label="Gesto para rojo" class="legend-action" data-session-lock value="APLAUSO" onchange="tool.updateAction(0, this.value)" maxlength="20"></div>
         <div class="legend-item"><span class="legend-signal" style="color:#60a5fa;"><span class="material-symbols-sharp legend-shape" aria-hidden="true">square</span>AZUL</span><span class="legend-arrow">&rarr;</span><input name="action-azul" aria-label="Gesto para azul" class="legend-action" data-session-lock value="MANOS ARRIBA" onchange="tool.updateAction(1, this.value)" maxlength="20"></div>
         <div class="legend-item"><span class="legend-signal" style="color:#34d399;"><span class="material-symbols-sharp legend-shape" aria-hidden="true">circle</span>VERDE</span><span class="legend-arrow">&rarr;</span><input name="action-verde" aria-label="Gesto para verde" class="legend-action" data-session-lock value="TOCA MESA" onchange="tool.updateAction(2, this.value)" maxlength="20"></div>
@@ -233,6 +243,7 @@
           <ul>
             <li><strong>Color y gesto.</strong> Asocia cada color a un gesto sencillo. Las primeras rondas te recuerdan qu&eacute; toca hacer y puedes cambiar los textos antes de empezar.</li>
             <li><strong>Di el color.</strong> Aparece el nombre de un color sobre un fondo distinto. El reto es decir en voz alta el color del fondo, no la palabra escrita.</li>
+            <li><strong>Busca el color.</strong> De 2 a 4 jugadores. Sale un color y gana quien antes toca algo que lo tenga y despu&eacute;s su esquina. Vale lo que hay al alcance de la mano, sin levantarse. Si nadie lo encuentra, pulsad <strong>Otro color</strong>.</li>
             <li><strong>Color y se&ntilde;al.</strong> Con el azul y su tono agudo tocas la mesa, y con el rojo y su tono grave te quedas quieto. Cada se&ntilde;al dura al menos un segundo y medio.</li>
           </ul>
         </div>
@@ -256,12 +267,15 @@
   </div>
 
   <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
-  <script src="../../../../../assets/js/tts-bridge.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/tts-bridge.js?v=2.3.0"></script>
   <script src="../../../../../assets/js/cadence-scheduler.js?v=2.0.5"></script>
-  <script src="../../../../../assets/js/session-stats.js?v=2.2.0"></script>
-  <script src="../../../../../assets/js/session-stats-ui.js?v=2.2.0"></script>
-  <script src="../../../../../assets/js/session-mode.js?v=2.2.0"></script>
-  <script src="../../../../../assets/js/tool-config.js?v=2.2.0"></script>
-  <script src="colores.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/session-stats.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/session-stats-ui.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/tap.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/tool-config.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/mesa.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/mesa-ui.js?v=2.3.0"></script>
+  <script src="colores.js?v=2.3.0"></script>
 </body>
 </html>

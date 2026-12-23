@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/fonts/local-fonts.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#00bec8">
+  <title>Verdad o Trola · Ludovita</title>
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.3.0">
+  <link rel="stylesheet" href="../../css/mesa.css?v=2.3.0">
+  <style>
+    body:not([data-trola="talking"]) .reto-clock { display: none; }
+  </style>
+</head>
+<body>
+  <h1 class="sr-only">Verdad o Trola</h1>
+  <section class="view-execution">
+    <header class="exec-header">
+      <img src="../../../../../assets/logo-ludovita-icon.png" alt="Ludovita" class="exec-header-logo">
+      <h2 style="color: var(--turquesa-400); font-family: var(--font-display); font-size: 1.5rem;">Verdad o Trola</h2>
+      <div class="exec-header-actions">
+        <button class="btn-info" onclick="document.getElementById('infoModal').classList.add('active')" aria-label="Ayuda"><span class="material-symbols-sharp">help_outline</span></button>
+        <button class="btn-secondary" onclick="window.location.href='../../dashboard.html'" aria-label="Volver"><span class="material-symbols-sharp">arrow_back</span></button>
+      </div>
+    </header>
+    <div class="exec-toolbar">
+      <button id="btnPlayPause" class="btn-primary" onclick="tool.togglePlay()">
+        <span id="playIcon" class="material-symbols-sharp">play_arrow</span><span id="playText">INICIAR</span>
+      </button>
+      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar partida">
+        <span class="material-symbols-sharp">stop</span><span>FINALIZAR</span>
+      </button>
+    </div>
+    <div id="stimulusContainer" class="stimulus-area">
+      <div class="reto-stage">
+        <div class="reto-clock" aria-hidden="true"><div class="reto-track"><div id="turnBar"></div></div><span id="turnSecs"></span></div>
+        <p class="reto-msg"><span class="reto-note"></span><span class="reto-title"></span><span class="reto-big"></span><span class="reto-detail"></span></p>
+        <div class="reto-actions">
+          <button type="button" id="btnTalk" class="mesa-btn mesa-btn--primary" onclick="tool.talk()" hidden>Empezar a contar</button>
+          <button type="button" id="btnSee" class="mesa-btn mesa-btn--primary" onclick="tool.peek()" hidden>Ver mi consigna</button>
+          <button type="button" id="btnSwap" class="mesa-btn" onclick="tool.swap()" hidden>Cambiar</button>
+          <button type="button" id="btnVote" class="mesa-btn mesa-btn--primary" onclick="tool.openVote()" hidden>Ya está, a votar</button>
+        </div>
+      </div>
+    </div>
+    <div class="stats-bar" aria-live="polite" role="status">
+    </div>
+  </section>
+
+  <div class="info-modal-overlay" id="infoModal" onclick="if(event.target===this)this.classList.remove('active')">
+    <div class="info-modal">
+      <div class="info-modal-header">
+        <h3>Verdad o Trola</h3>
+        <button class="info-modal-close" onclick="document.getElementById('infoModal').classList.remove('active')" aria-label="Cerrar"><span class="material-symbols-sharp">close</span></button>
+      </div>
+      <div class="info-modal-body">
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp" aria-hidden="true">info</span> En qué consiste</h4>
+          <p>A uno le sale un tema en secreto y la orden de decir la verdad o de colar una trola. Tiene 20 segundos para contarlo y los demás votan si se lo creen.</p>
+        </div>
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp" aria-hidden="true">play_circle</span> Cómo se juega</h4>
+          <ol><li>Quien habla lee su consigna sin que la vean. Si no le va bien, puede cambiarla.</li><li>La cuenta en voz alta en 20 segundos.</li><li>Cada uno vota en su esquina. Nadie ve los votos hasta que han votado todos.</li></ol>
+        </div>
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp" aria-hidden="true">lightbulb</span> Un truco</h4>
+          <p>Las mejores trolas llevan un detalle pequeño que sea verdad.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
+  <script src="../../../../../assets/js/session-stats.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/session-stats-ui.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/tap.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/tool-config.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/mesa.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/mesa-ui.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/juego.js?v=2.3.0"></script>
+  <script src="consignas.js?v=2.3.0"></script>
+  <script src="verdad-o-trola.js?v=2.3.0"></script>
+</body>
+</html>

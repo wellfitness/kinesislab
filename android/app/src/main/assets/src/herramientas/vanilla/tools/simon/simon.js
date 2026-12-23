@@ -52,11 +52,12 @@ class SimonTool {
       if (window.KinesisSession) KinesisSession.set('running');
       if (window.ScreenWakeLock) ScreenWakeLock.request();
       this.resetStats();
-      if (window.SessionStats) {
+      if (window.SessionStats && !mesa.active) {
         SessionStats.session.start('simon', { direction: this.direction, cadence: this.stepMs });
       }
       this.setPlayButton('pause', 'PAUSA');
-      this.nextRound();
+      if (mesa.active) mesa.start();
+      else this.nextRound();
     } else if (this.isPlaying) {
       this.isPlaying = false;
       this.runToken++;
@@ -64,6 +65,7 @@ class SimonTool {
       this.setPlayButton('play_arrow', 'REANUDAR');
       if (window.ScreenWakeLock) ScreenWakeLock.release();
       this.phase = 'idle';
+      mesa.pause();
       this.setInstruction('En pausa. Pulsa REANUDAR cuando quieras');
       this.setButtonsClickable(false);
     } else {
@@ -71,7 +73,10 @@ class SimonTool {
       if (window.KinesisSession) KinesisSession.set('running');
       if (window.ScreenWakeLock) ScreenWakeLock.request();
       this.setPlayButton('pause', 'PAUSA');
-      if (this.sequence.length === 0) {
+      if (mesa.match) {
+        // Una melodía nueva, para que pausar no sirva para escucharla otra vez.
+        if (!mesa.resume()) this.playTurn(mesa.match.round);
+      } else if (this.sequence.length === 0) {
         this.nextRound();
       } else {
         this.playSequence();
@@ -93,6 +98,10 @@ class SimonTool {
 
   finalize() {
     if (!this.sessionActive) return;
+    if (mesa.match) {
+      mesa.finish();
+      return;
+    }
     this.isPlaying = false;
     this.sessionActive = false;
     this.runToken++;
@@ -133,7 +142,12 @@ class SimonTool {
 
   changeDirection(val) {
     this.direction = val === 'reverse' ? 'reverse' : 'forward';
+    this.abortSession();
+  }
+
+  abortSession() {
     if (this.isPlaying || this.sessionActive) {
+      mesa.stop();
       this.isPlaying = false;
       this.sessionActive = false;
       this.runToken++;
@@ -172,6 +186,19 @@ class SimonTool {
     this.playSequence();
   }
 
+  playTurn(round) {
+    const notes = round + SimonTool.TURN_EXTRA_NOTES;
+    this.sequence = Array.from({ length: notes }, () => Math.floor(Math.random() * 4));
+    this.playSequence();
+  }
+
+  endTurn(points) {
+    this.phase = 'idle';
+    this.runToken++;
+    this.setButtonsClickable(false);
+    mesa.resolve(points);
+  }
+
   async playSequence() {
     const token = ++this.runToken;
     this.phase = 'showing';
@@ -204,6 +231,7 @@ class SimonTool {
         : 'Tu turno, repite la melodía'
     );
     this.setButtonsClickable(true);
+    mesa.startClock();
   }
 
   expectedIdAt(index) {
@@ -223,6 +251,11 @@ class SimonTool {
     if (expected === id) {
       this.playerIndex++;
       if (this.playerIndex === this.sequence.length) {
+        if (mesa.match) {
+          this.setInstruction('¡Muy bien!');
+          this.endTurn(1);
+          return;
+        }
         this.hits++;
         if (this.sequence.length > this.bestStreak) this.bestStreak = this.sequence.length;
         this.updateStats();
@@ -234,6 +267,11 @@ class SimonTool {
           if (this.isPlaying && token === this.runToken) this.nextRound();
         }, 1000);
       }
+    } else if (mesa.match) {
+      this.setInstruction('¡Casi! Era la que se ilumina');
+      this.flashError(id);
+      this.endTurn(0);
+      setTimeout(() => this.highlightCorrect(expected), 380);
     } else {
       this.misses++;
       this.updateStats();
@@ -301,12 +339,30 @@ class SimonTool {
   }
 }
 
+// En partida, la primera ronda tiene ya tres notas. Con menos acierta todo el mundo.
+SimonTool.TURN_EXTRA_NOTES = 2;
+
 const tool = new SimonTool();
+
+const mesa = LudovitaMesaUI.create({
+  thinks: true,
+  onTurn: ({ round }) => tool.playTurn(round),
+  onTimeout: () => {
+    tool.phase = 'idle';
+    tool.runToken++;
+    tool.setButtonsClickable(false);
+    tool.setInstruction('Se acabó el tiempo');
+  },
+  onEnd: () => tool.finalize(),
+  onCancel: () => tool.abortSession(),
+  onRepeat: () => tool.togglePlay()
+});
 
 if (window.KinesisConfig) {
   KinesisConfig.bind('simon', [
     { key: 'sentido', selector: '#directionSelect' },
-    { key: 'ritmo', selector: '#speedSelect' }
+    { key: 'ritmo', selector: '#speedSelect' },
+    ...mesa.configControls
   ]);
 }
 

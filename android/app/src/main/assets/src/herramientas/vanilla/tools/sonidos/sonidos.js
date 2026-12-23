@@ -32,6 +32,7 @@ class SonidosTool {
     this.roundResolved = false;
     this.roundHadMistake = false;
     this.sequenceTimer = null;
+    this.canAnswer = false;
   }
 
   getAudioCtx() {
@@ -204,7 +205,7 @@ class SonidosTool {
       this.learningDone = false;
       this.updateStats();
       if (this.mode === 'gestos') this.renderLegend();
-      if (window.SessionStats) {
+      if (window.SessionStats && !mesa.active) {
         SessionStats.session.start('sonidos', {
           mode: this.mode,
           cadence: this.mode === 'identifica' ? 0 : this.currentSpeed,
@@ -214,25 +215,30 @@ class SonidosTool {
       this.isPlaying = true;
       if (window.KinesisSession) KinesisSession.set('running');
       this.setPlayButton('pause', 'PAUSA');
-      this.startEngine();
+      if (mesa.active) mesa.start();
+      else this.startEngine();
       if (window.ScreenWakeLock) ScreenWakeLock.request();
     } else if (this.isPlaying) {
       this.isPlaying = false;
       if (window.KinesisSession) KinesisSession.set('paused');
       this.setPlayButton('play_arrow', 'REANUDAR');
       this.stopEngine();
+      mesa.pause();
       if (window.ScreenWakeLock) ScreenWakeLock.release();
     } else {
       this.isPlaying = true;
       if (window.KinesisSession) KinesisSession.set('running');
       this.setPlayButton('pause', 'PAUSA');
-      this.startEngine();
+      // Entre varios suena algo nuevo, para que pausar no sirva para oírlo otra vez.
+      if (!mesa.match) this.startEngine();
+      else if (!mesa.resume()) this.nextIdentRound();
       if (window.ScreenWakeLock) ScreenWakeLock.request();
     }
   }
 
   abortSessionIfRunning() {
     if (this.isPlaying || this.sessionActive) {
+      mesa.stop();
       this.stopEngine();
       if (window.SessionStats) SessionStats.session.abort();
       this.isPlaying = false;
@@ -250,6 +256,10 @@ class SonidosTool {
 
   finalize() {
     if (!this.sessionActive) return;
+    if (mesa.match) {
+      mesa.finish();
+      return;
+    }
     this.isPlaying = false;
     this.sessionActive = false;
     if (window.KinesisSession) KinesisSession.set('idle');
@@ -396,7 +406,9 @@ class SonidosTool {
 
     const ids = this.sonidosData.map(s => s.id);
     const seq = [];
-    for (let i = 0; i < this.identLevel; i++) {
+    // Entre varios se añade un sonido por ronda. Si no, acertaría todo el mundo.
+    const length = this.identLevel + (mesa.match ? mesa.match.round - 1 : 0);
+    for (let i = 0; i < length; i++) {
       seq.push(ids[Math.floor(Math.random() * ids.length)]);
     }
     this.targetSequence = seq;
@@ -405,9 +417,9 @@ class SonidosTool {
     const feedback = document.getElementById('identFeedback');
     const nextBtn = document.getElementById('btnNextIdent');
     if (prompt) {
-      prompt.textContent = this.identLevel === 1
+      prompt.textContent = length === 1
         ? '¿Qué sonido acabas de escuchar?'
-        : 'Toca los 2 sonidos en el mismo orden';
+        : `Toca los ${length} sonidos en el mismo orden`;
     }
     if (feedback) feedback.textContent = '';
     if (nextBtn) nextBtn.style.display = 'none';
@@ -420,10 +432,15 @@ class SonidosTool {
       clearTimeout(this.sequenceTimer);
       this.sequenceTimer = null;
     }
+    this.canAnswer = !mesa.match;
     const playStep = (index) => {
-      if (index >= seq.length) return;
+      if (index >= seq.length) {
+        this.canAnswer = true;
+        mesa.startClock();
+        return;
+      }
       this.playTimbre(seq[index]);
-      if (index + 1 < seq.length) {
+      if (index + 1 < seq.length || mesa.match) {
         this.sequenceTimer = setTimeout(() => playStep(index + 1), 760);
       }
     };
@@ -443,7 +460,7 @@ class SonidosTool {
   }
 
   answerIdent(soundId) {
-    if (!this.isPlaying || !this.targetSequence.length || this.roundResolved) return;
+    if (!this.isPlaying || !this.targetSequence.length || this.roundResolved || !this.canAnswer) return;
     this.playTimbre(soundId);
 
     const step = this.enteredSequence.length;
@@ -456,6 +473,11 @@ class SonidosTool {
       if (btn) btn.classList.add('is-correct');
       if (this.enteredSequence.length === this.targetSequence.length) {
         this.roundResolved = true;
+        if (mesa.match) {
+          if (feedback) feedback.textContent = '¡Muy bien!';
+          mesa.resolve(1);
+          return;
+        }
         this.totalTrials++;
         this.identHits++;
         if (window.SessionStats && this.sessionActive) {
@@ -470,8 +492,12 @@ class SonidosTool {
         if (nextBtn) nextBtn.style.display = 'inline-flex';
         this.updateStats();
       } else if (feedback) {
-        feedback.textContent = 'Bien el primero. ¿Cuál sonó después?';
+        feedback.textContent = this.enteredSequence.length === 1 ? 'Bien el primero. ¿Cuál sonó después?' : 'Vas bien. ¿Y después?';
       }
+    } else if (mesa.match) {
+      if (btn) btn.classList.add('is-try-again');
+      this.revealSequence();
+      mesa.resolve(0, 'Esta vez no', 2600);
     } else {
       this.roundHadMistake = true;
       this.enteredSequence = [];
@@ -484,6 +510,20 @@ class SonidosTool {
         feedback.textContent = 'Casi. Pulsa "Repetir sonido" para escucharlo con calma.';
       }
     }
+  }
+
+  revealSequence() {
+    this.roundResolved = true;
+    const names = this.targetSequence.map(id => this.sonidosData.find(s => s.id === id).name.toLowerCase());
+    document.getElementById('identFeedback').textContent = `Era ${names.join(', ')}`;
+  }
+
+  // Entre varios solo se juega a adivinar el sonido, que es lo que la app puede puntuar.
+  applyMesaMode() {
+    const select = document.getElementById('modeSelect');
+    if (!mesa.active || select.value === 'identifica') return;
+    select.value = 'identifica';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
   resetIdentButtons() {
@@ -509,6 +549,17 @@ class SonidosTool {
 
 const tool = new SonidosTool();
 
+const mesa = LudovitaMesaUI.create({
+  thinks: true,
+  scoring: 'Se juega a <strong>¿Qué ha sonado?</strong> Todos jugáis los mismos turnos, cada acierto vale un punto y en cada ronda se añade un sonido.',
+  onSetup: () => tool.applyMesaMode(),
+  onTurn: () => tool.nextIdentRound(),
+  onTimeout: () => tool.revealSequence(),
+  onEnd: () => tool.finalize(),
+  onCancel: () => tool.abortSessionIfRunning(),
+  onRepeat: () => tool.togglePlay()
+});
+
 if (window.KinesisConfig) {
   KinesisConfig.bind('sonidos', [
     { key: 'modo', selector: '#modeSelect' },
@@ -516,7 +567,8 @@ if (window.KinesisConfig) {
     { key: 'tiempo', selector: 'select[name="speed"]' },
     { key: 'identNivel', selector: '#identLevelSelect' },
     { key: 'pausa', selector: '#includePauseToggle' },
-    { key: 'icono', selector: '#showIconToggle' }
+    { key: 'icono', selector: '#showIconToggle' },
+    ...mesa.configControls
   ]);
 }
 

@@ -45,6 +45,9 @@ class GoNoGoTool {
     this.responded = false;
     this.audioCtx = null;
     this.feedbackTimeout = null;
+    this.series = [];
+    this.leadTimer = null;
+    this.signalAnswered = false;
   }
 
   getAudioCtx() {
@@ -102,7 +105,7 @@ class GoNoGoTool {
       this.sessionActive = true;
       this.setFinalizeVisible(true);
       if (this.currentMode === 'voice' && window.KinesisTTS) KinesisTTS.warmup();
-      if (window.SessionStats) {
+      if (window.SessionStats && !mesa.active) {
         SessionStats.session.start('go-nogo', {
           level: this.currentLevel,
           cadence: this.currentSpeed,
@@ -113,24 +116,83 @@ class GoNoGoTool {
       this.isPlaying = true;
       if (window.KinesisSession) KinesisSession.set('running');
       this.setPlayButton('pause', 'PAUSA');
-      this.startEngine();
+      if (mesa.active) {
+        ScreenWakeLock.request();
+        mesa.start();
+      } else {
+        this.startEngine();
+      }
     } else if (this.isPlaying) {
       // Pausar
       this.isPlaying = false;
       if (window.KinesisSession) KinesisSession.set('paused');
       this.setPlayButton('play_arrow', 'REANUDAR');
       this.stopEngine();
+      mesa.pause();
     } else {
       // Reanudar
       this.isPlaying = true;
       if (window.KinesisSession) KinesisSession.set('running');
       this.setPlayButton('pause', 'PAUSA');
-      this.startEngine();
+      if (!mesa.match) {
+        this.startEngine();
+      } else {
+        ScreenWakeLock.request();
+        if (!mesa.resume()) this.runSeries();
+      }
     }
+  }
+
+  // Entre varios todos reciben las mismas señales de tocar y de frenar, en
+  // distinto orden. Si salieran al azar, unos podrían puntuar más que otros.
+  startSeries() {
+    this.resetStats();
+    this.signalAnswered = false;
+    this.series = [
+      ...new Array(GoNoGoTool.SERIES_GO).fill(true),
+      ...new Array(GoNoGoTool.SERIES_NOGO).fill(false)
+    ];
+    for (let i = this.series.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [this.series[i], this.series[j]] = [this.series[j], this.series[i]];
+    }
+    this.runSeries();
+  }
+
+  runSeries() {
+    // Una señal ya contestada antes de la pausa no vuelve a salir.
+    if (this.signalAnswered && this.finishSignal()) return;
+    this.resetVisual();
+    this.responded = true;
+    this.leadTimer = setTimeout(() => this.startEngine(), GoNoGoTool.LEAD_MS);
+  }
+
+  // Devuelve true si era la última de la tanda.
+  finishSignal() {
+    this.signalAnswered = false;
+    this.series.shift();
+    if (this.series.length) return false;
+    this.endSeries();
+    return true;
+  }
+
+  static seriesScore(hits, falseAlarms) {
+    return Math.max(0, hits - falseAlarms);
+  }
+
+  endSeries() {
+    this.stopEngine();
+    this.responded = true;
+    const points = GoNoGoTool.seriesScore(this.hits, this.falseAlarms);
+    mesa.resolve(points, `Bien tocadas ${this.hits}, de más ${this.falseAlarms}`, 900);
   }
 
   finalize() {
     if (!this.sessionActive) return;
+    if (mesa.match) {
+      mesa.finish();
+      return;
+    }
     this.isPlaying = false;
     this.sessionActive = false;
     if (window.KinesisSession) KinesisSession.set('idle');
@@ -186,6 +248,7 @@ class GoNoGoTool {
 
   stopEngine() {
     ScreenWakeLock.release();
+    clearTimeout(this.leadTimer);
     if (this.scheduler) this.scheduler.stop();
   }
 
@@ -199,6 +262,7 @@ class GoNoGoTool {
     const config = this.levels[this.currentLevel];
     this.applyInstructionText(config);
     if (this.isPlaying || this.sessionActive) {
+      mesa.stop();
       this.stopEngine();
       if (window.SessionStats) SessionStats.session.abort();
       this.isPlaying = false;
@@ -218,6 +282,7 @@ class GoNoGoTool {
     this.applyModeUI();
     document.body.classList.toggle('mode-voice', mode === 'voice');
     if (this.isPlaying || this.sessionActive) {
+      mesa.stop();
       this.stopEngine();
       if (window.SessionStats) SessionStats.session.abort();
       this.isPlaying = false;
@@ -263,12 +328,13 @@ class GoNoGoTool {
   showTrial() {
     const config = this.levels[this.currentLevel];
     const goRatio = config.goRatio != null ? config.goRatio : 0.6;
-    const isGo = Math.random() < goRatio;
+    const isGo = mesa.match ? this.series[0] : Math.random() < goRatio;
     const container = document.getElementById('stimulusContainer');
     const circle = document.getElementById('goCircle');
     const label = document.getElementById('goLabel');
 
     this.responded = false;
+    this.signalAnswered = false;
     this.trialStart = performance.now();
     this.clearFeedback();
 
@@ -324,6 +390,8 @@ class GoNoGoTool {
       }
     }
 
+    if (mesa.match && this.finishSignal()) return;
+
     this.showTrial();
     // Después de showTrial, que limpia los avisos de la señal anterior.
     if (missed) this.showFeedback('miss');
@@ -334,6 +402,7 @@ class GoNoGoTool {
     if (!this.isPlaying || this.responded) return;
     if (this.currentMode === 'voice') return;  // modo voz: tap deshabilitado
     this.responded = true;
+    this.signalAnswered = true;
 
     if (this.currentTrial === 'go') {
       const rt = Math.round(performance.now() - this.trialStart);
@@ -404,7 +473,26 @@ class GoNoGoTool {
   }
 }
 
+GoNoGoTool.SERIES_GO = 6;
+GoNoGoTool.SERIES_NOGO = 4;
+GoNoGoTool.LEAD_MS = 1000;
+
 const tool = new GoNoGoTool();
+
+const mesa = LudovitaMesaUI.create({
+  scoring: 'En cada turno salen 10 señales, 6 de tocar y 4 de frenar. Tocar bien suma un punto y tocar cuando no toca resta uno, sin bajar nunca de cero.',
+  // Con la voz no se toca la pantalla, así que no habría nada que puntuar.
+  onSetup: () => {
+    const select = document.getElementById('modeSelect');
+    if (!mesa.active || select.value === 'touch') return;
+    select.value = 'touch';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  },
+  onTurn: () => tool.startSeries(),
+  onEnd: () => tool.finalize(),
+  onCancel: () => tool.changeLevel(tool.currentLevel),
+  onRepeat: () => tool.togglePlay()
+});
 
 // Recordar la última configuración de la herramienta.
 if (window.KinesisConfig) {
@@ -412,7 +500,8 @@ if (window.KinesisConfig) {
     { key: 'modo', selector: '#modeSelect' },
     { key: 'nivel', selector: '#levelSelect' },
     { key: 'tiempo', selector: 'select[name="speed"]' },
-    { key: 'cadencia', selector: '#btnJitter' }
+    { key: 'cadencia', selector: '#btnJitter' },
+    ...mesa.configControls
   ]);
 }
 

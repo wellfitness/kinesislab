@@ -74,9 +74,7 @@ class MaletaTool {
         hints: ['Baraja', 'Dominó', 'Dados', 'Libreta', 'Bolígrafo', 'Cuenco de nueces', 'Té de menta', 'Cojines', 'Lámpara', 'Reloj de arena', 'Fichas', 'Manta']
       }
     ];
-    this.players = '4';
     this.voiceEnabled = true;
-    this.currentPlayer = 1;
     this.scenarioIndex = 0;
     this.scenarioCount = 1;
     this.itemsCount = 0;
@@ -84,6 +82,7 @@ class MaletaTool {
     this.isPlaying = false;
     this.sessionActive = false;
     this.hasPlayed = false;
+    this.turnOpen = false;
     this.shuffleScenarios();
     this.renderScenario();
   }
@@ -115,7 +114,6 @@ class MaletaTool {
   showScenario() {
     this.itemsCount = 0;
     this.hintIndex = 0;
-    this.currentPlayer = 1;
     document.getElementById('hintBox').style.display = 'none';
     this.renderScenario();
     this.updateChainChips();
@@ -123,20 +121,40 @@ class MaletaTool {
     this.updateStats();
   }
 
-  setActionsEnabled(enabled) {
+  syncActions() {
+    const canAct = this.isPlaying && (!mesa.match || this.turnOpen);
     ['btnAddNext', 'btnHint', 'btnNewScenario'].forEach(id => {
-      document.getElementById(id).disabled = !enabled;
+      document.getElementById(id).disabled = this.sessionActive && !canAct;
     });
+    ['btnAllSaid', 'btnForgot'].forEach(id => {
+      document.getElementById(id).disabled = !mesa.match || !canAct;
+    });
+  }
+
+  // ---------- Por puntos ----------
+  startTurn(player) {
+    document.getElementById('hintBox').style.display = 'none';
+    this.setTurnOpen(true);
+    this.speak(this.itemsCount ? `Turno de jugador ${player}` : this.scenarios[this.scenarioIndex].phrase);
+    mesa.startClock();
+  }
+
+  closeTurn(remembered) {
+    if (!this.isPlaying || !this.turnOpen) return;
+    this.setTurnOpen(false);
+    this.silenceVoice();
+    if (remembered) this.itemsCount++;
+    this.updateTurnLabel();
+    mesa.resolve(remembered ? 1 : 0, 'Algo se ha quedado en casa');
+  }
+
+  setTurnOpen(open) {
+    this.turnOpen = open;
+    this.syncActions();
   }
 
   silenceVoice() {
     if (window.KinesisTTS) KinesisTTS.cancel();
-  }
-
-  changePlayers(val) {
-    this.players = ['2', '3', '4', 'group'].includes(val) ? val : '4';
-    this.currentPlayer = 1;
-    this.updateTurnLabel();
   }
 
   setVoiceEnabled(checked) {
@@ -159,14 +177,16 @@ class MaletaTool {
       if (this.voiceEnabled && window.KinesisTTS) KinesisTTS.warmup();
       if (window.KinesisSession) KinesisSession.set('running');
       if (window.ScreenWakeLock) ScreenWakeLock.request();
-      if (window.SessionStats) {
-        SessionStats.session.start('maleta', { players: this.players });
+      if (window.SessionStats && !mesa.active) {
+        SessionStats.session.start('maleta', { players: 'group' });
       }
       this.setPlayButton('pause', 'PAUSA');
       this.setFinalizeVisible(true);
-      this.speak(this.scenarios[this.scenarioIndex].phrase);
+      if (mesa.active) mesa.start();
+      else this.speak(this.scenarios[this.scenarioIndex].phrase);
     } else if (this.isPlaying) {
       this.isPlaying = false;
+      mesa.pause();
       this.silenceVoice();
       if (window.KinesisSession) KinesisSession.set('paused');
       if (window.ScreenWakeLock) ScreenWakeLock.release();
@@ -176,26 +196,42 @@ class MaletaTool {
       if (window.KinesisSession) KinesisSession.set('running');
       if (window.ScreenWakeLock) ScreenWakeLock.request();
       this.setPlayButton('pause', 'PAUSA');
+      if (mesa.match && !mesa.resume()) mesa.startClock();
     }
-    this.setActionsEnabled(this.isPlaying);
+    this.syncActions();
     this.updateStats();
   }
 
   finalize() {
     if (!this.sessionActive) return;
-    this.isPlaying = false;
-    this.sessionActive = false;
-    this.silenceVoice();
-    this.setActionsEnabled(true);
-    if (window.KinesisSession) KinesisSession.set('idle');
-    if (window.ScreenWakeLock) ScreenWakeLock.release();
-    this.setPlayButton('play_arrow', 'INICIAR');
-    this.setFinalizeVisible(false);
+    if (mesa.match) {
+      mesa.finish();
+      return;
+    }
+    this.closeSession();
     let result = null;
     if (window.SessionStats) result = SessionStats.session.end({ minTrials: 1 });
     if (result && result.summary && result.summary.total >= 1 && window.SessionStatsUI) {
       SessionStatsUI.showResults(result.summary, result.comparison);
     }
+  }
+
+  abortSessionIfRunning() {
+    if (!this.sessionActive) return;
+    mesa.stop();
+    if (window.SessionStats) SessionStats.session.abort();
+    this.closeSession();
+  }
+
+  closeSession() {
+    this.isPlaying = false;
+    this.sessionActive = false;
+    this.silenceVoice();
+    this.setTurnOpen(false);
+    if (window.KinesisSession) KinesisSession.set('idle');
+    if (window.ScreenWakeLock) ScreenWakeLock.release();
+    this.setPlayButton('play_arrow', 'INICIAR');
+    this.setFinalizeVisible(false);
   }
 
   nextTurn() {
@@ -204,16 +240,12 @@ class MaletaTool {
     if (window.SessionStats && this.sessionActive) {
       SessionStats.session.recordTrial({ stimulus: this.scenarios[this.scenarioIndex].title, correct: true });
     }
-    if (this.players !== 'group') {
-      const total = parseInt(this.players, 10) || 4;
-      this.currentPlayer = (this.currentPlayer % total) + 1;
-    }
     const hintBox = document.getElementById('hintBox');
     if (hintBox) hintBox.style.display = 'none';
     this.updateChainChips();
     this.updateTurnLabel();
     this.updateStats();
-    this.speak(this.players === 'group' ? 'Siguiente idea del grupo' : `Turno de jugador ${this.currentPlayer}`);
+    this.speak('Siguiente idea del grupo');
   }
 
   showHint() {
@@ -256,11 +288,9 @@ class MaletaTool {
   }
 
   updateTurnLabel() {
-    const el = document.getElementById('turnLabel');
-    if (!el) return;
-    el.textContent = this.players === 'group'
-      ? 'Turno del grupo'
-      : `Turno de Jugador ${this.currentPlayer}`;
+    const n = this.itemsCount;
+    const packed = n ? `Hay ${n} ${n === 1 ? 'cosa' : 'cosas'} en la lista` : 'La lista está vacía';
+    document.getElementById('turnLabel').textContent = mesa.active ? packed : 'Turno del grupo';
   }
 
   setPlayButton(icon, text) {
@@ -281,10 +311,26 @@ class MaletaTool {
 
 const tool = new MaletaTool();
 
+const mesa = LudovitaMesaUI.create({
+  thinks: true,
+  soloLabel: 'En grupo',
+  scoring: 'En tu turno repites toda la lista en orden y añades una cosa nueva. El grupo decide. <strong>Lo ha dicho todo</strong> suma un punto y <strong>Se le ha olvidado</strong> pasa el turno sin sumar ni añadir nada.',
+  onSetup: () => tool.updateTurnLabel(),
+  onTurn: ({ player }) => tool.startTurn(player),
+  onTimeout: () => {
+    tool.silenceVoice();
+    tool.setTurnOpen(false);
+  },
+  onEnd: () => tool.finalize(),
+  onCancel: () => tool.abortSessionIfRunning(),
+  onRepeat: () => tool.togglePlay()
+});
+tool.updateTurnLabel();
+
 if (window.KinesisConfig) {
   KinesisConfig.bind('maleta', [
-    { key: 'jugadores', selector: '#playersSelect' },
-    { key: 'voz', selector: '#voiceToggle' }
+    { key: 'voz', selector: '#voiceToggle' },
+    ...mesa.configControls
   ]);
 }
 

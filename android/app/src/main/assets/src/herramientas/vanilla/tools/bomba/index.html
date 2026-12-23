@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/fonts/local-fonts.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#00bec8">
+  <title>La Bomba · Ludovita</title>
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.3.0">
+  <link rel="stylesheet" href="../../css/mesa.css?v=2.3.0">
+  <style>
+    body:not([data-game="contrarreloj"]) .reto-clock { display: none; }
+    .bomba-icon {
+      display: none;
+      width: 1em;
+      height: 1em;
+      line-height: 1;
+      overflow: hidden;
+      font-size: 2.2rem;
+    }
+    body[data-bomb="ticking"][data-session="running"] .mesa-corner.is-current .bomba-icon,
+    body[data-bomb="boom"] .mesa-corner.is-out .bomba-icon { display: block; }
+    body[data-bomb="ticking"] .mesa-corner.is-current .bomba-icon { animation: latido 1s ease-in-out infinite; }
+    @keyframes latido { 50% { transform: scale(1.25); } }
+    @media (prefers-reduced-motion: reduce) { .bomba-icon { animation: none !important; } }
+    #btnIdea { min-width: 260px; min-height: clamp(64px, min(18vmin, 22cqh), 140px); font-size: 1.6rem; touch-action: manipulation; }
+    @media (min-width: 768px) and (min-height: 600px) { .bomba-icon { font-size: 3.4rem; } }
+    @media (orientation: landscape) and (max-height: 500px) { #btnIdea { min-height: 56px; } }
+  </style>
+</head>
+<body>
+  <h1 class="sr-only">La Bomba</h1>
+  <section class="view-execution">
+    <header class="exec-header">
+      <img src="../../../../../assets/logo-ludovita-icon.png" alt="Ludovita" class="exec-header-logo">
+      <h2 style="color: var(--turquesa-400); font-family: var(--font-display); font-size: 1.5rem;">La Bomba</h2>
+      <div class="exec-header-actions">
+        <button class="btn-info" onclick="document.getElementById('infoModal').classList.add('active')" aria-label="Ayuda"><span class="material-symbols-sharp">help_outline</span></button>
+        <button class="btn-secondary" onclick="window.location.href='../../dashboard.html'" aria-label="Volver"><span class="material-symbols-sharp">arrow_back</span></button>
+      </div>
+    </header>
+    <div class="exec-toolbar">
+      <div class="control-group" data-session-hide data-prefix="Modo">
+        <select aria-label="Modo" id="modeSelect" class="speed-select" onchange="tool.changeMode(this.value)">
+          <option value="categorias" selected>Categorías</option>
+          <option value="encadenados">Encadenados</option>
+          <option value="rimas">Rimas</option>
+          <option value="eslabon">Eslabón perdido</option>
+          <option value="contrarreloj">Contrarreloj</option>
+        </select>
+      </div>
+      <button id="btnPlayPause" class="btn-primary" onclick="tool.togglePlay()">
+        <span id="playIcon" class="material-symbols-sharp">play_arrow</span><span id="playText">INICIAR</span>
+      </button>
+      <button id="btnFinalize" class="btn-finalize" onclick="tool.finalize()" aria-label="Finalizar partida">
+        <span class="material-symbols-sharp">stop</span><span>FINALIZAR</span>
+      </button>
+    </div>
+    <div id="stimulusContainer" class="stimulus-area">
+      <div class="reto-stage">
+        <p class="reto-msg mesa-mirror" aria-hidden="true"><span class="reto-note"></span><span class="reto-title"></span><span class="reto-big"></span><span class="reto-detail"></span></p>
+        <div class="reto-clock" aria-hidden="true"><div class="reto-track"><div id="turnBar"></div></div><span id="turnSecs"></span></div>
+        <p class="reto-msg" aria-live="polite"><span class="reto-note"></span><span class="reto-title"></span><span class="reto-big"></span><span class="reto-detail"></span></p>
+        <div class="reto-actions">
+          <button type="button" id="btnIdea" class="mesa-btn mesa-btn--primary" hidden>Una idea más</button>
+          <button type="button" id="btnNext" class="mesa-btn mesa-btn--primary" onclick="tool.newTopic()" hidden>Otro tema</button>
+        </div>
+      </div>
+    </div>
+    <div class="stats-bar" aria-live="polite" role="status">
+      <div class="stat-item"><span id="statIdeas" class="stat-value" style="color: var(--turquesa-400);">0</span><span class="stat-label">Ideas</span></div>
+      <div class="stat-item"><span id="statTopics" class="stat-value" style="color: white;">0</span><span class="stat-label">Temas</span></div>
+    </div>
+  </section>
+
+  <div class="info-modal-overlay" id="infoModal" onclick="if(event.target===this)this.classList.remove('active')">
+    <div class="info-modal">
+      <div class="info-modal-header">
+        <h3>La Bomba</h3>
+        <button class="info-modal-close" onclick="document.getElementById('infoModal').classList.remove('active')" aria-label="Cerrar"><span class="material-symbols-sharp">close</span></button>
+      </div>
+      <div class="info-modal-body">
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp" aria-hidden="true">info</span> En qué consiste</h4>
+          <p>La bomba está en la esquina de quien tiene el turno. Hay que decir una palabra y tocar esa esquina para que salte a la siguiente. Estalla sin avisar, entre 20 y 45 segundos después.</p>
+        </div>
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp" aria-hidden="true">table_restaurant</span> La tablet no se mueve</h4>
+          <p>Se queda quieta en el centro de la mesa toda la partida. La que cambia de sitio es la bomba, así que solo hay que tocar tu esquina.</p>
+        </div>
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp" aria-hidden="true">tune</span> Cinco modos</h4>
+          <ul><li><strong>Categorías.</strong> Algo de esa categoría con la letra que sale. La letra cambia en cada turno.</li><li><strong>Encadenados.</strong> Cada palabra empieza por la última sílaba de la anterior.</li><li><strong>Rimas.</strong> Algo que rime, sin repetir lo que ya se ha dicho.</li><li><strong>Eslabón perdido.</strong> Salen dos palabras y hay que decir otra que las una. Con «Huevo y tortilla» vale «Sartén».</li><li><strong>Contrarreloj.</strong> 30 segundos por persona para decir todas las ideas posibles. También se juega a solas.</li></ul>
+        </div>
+        <div class="info-section">
+          <h4><span class="material-symbols-sharp" aria-hidden="true">gavel</span> Si hay dudas</h4>
+          <p>Si el grupo no da por buena la palabra, la bomba no pasa.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
+  <script src="../../../../../assets/js/session-stats.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/session-stats-ui.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/tap.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/tool-config.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/mesa.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/mesa-ui.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/juego.js?v=2.3.0"></script>
+  <script src="retos.js?v=2.3.0"></script>
+  <script src="bomba.js?v=2.3.0"></script>
+</body>
+</html>

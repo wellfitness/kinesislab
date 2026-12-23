@@ -60,9 +60,10 @@ test('go-nogo: un valor guardado que ya no existe usa el valor por defecto', asy
 });
 
 const HERRAMIENTAS = [
-  'colores', 'd50', 'director-orquesta', 'estatua-son', 'flechas', 'fluency', 'go-nogo',
-  'list-sorting', 'maleta', 'manos-compas', 'matrix', 'memoria', 'mimica', 'mini-coreografia',
-  'ojo-lince', 'ritmo-dos', 'search', 'semaforo-mesa', 'simon', 'sonidos', 'trace'
+  'bomba', 'clava-el-tiempo', 'colores', 'cuantos-hay', 'd50', 'dibuja', 'director-orquesta',
+  'estatua-son', 'flechas', 'go-nogo', 'list-sorting', 'maleta', 'matrix', 'memoria',
+  'mimica', 'ojo-lince', 'palabra-prohibida', 'quien-soy', 'ritmo-dos', 'semaforo-mesa', 'simon',
+  'sin-vocales', 'sonidos', 'verdad-o-trola'
 ];
 
 function valoresDeConfiguracion(page) {

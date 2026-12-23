@@ -10,7 +10,7 @@
   <title>Ranking &mdash; Ludovita</title>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Righteous&family=ABeeZee&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/tool-base.css?v=2.2.0">
+  <link rel="stylesheet" href="css/tool-base.css?v=2.3.0">
   <style>
     body {
       background: var(--gris-900);
@@ -262,28 +262,45 @@
     <div class="ranking-meta" id="rankingMeta"></div>
   </div>
 
-  <script src="../../../assets/js/session-stats.js?v=2.2.0"></script>
+  <script src="../../../assets/js/session-stats.js?v=2.3.0"></script>
   <script>
     // Mapa de nombres bonitos por toolId. Las tools no listadas aquí
     // se muestran con su toolId tal cual (fallback seguro).
     const TOOL_NAMES = {
-      'go-nogo': 'Go / No-Go',
-      'flechas': 'Flechas Reactivas',
-      'colores': 'Colores Reactivos',
-      'sonidos': 'Sonidos Audiomotores',
+      'bomba': 'La Bomba',
+      'palabra-prohibida': 'Palabra Prohibida',
+      'dibuja': 'Dibuja y Adivina',
+      'quien-soy': '¿Quién Soy?',
+      'verdad-o-trola': 'Verdad o Trola',
+      'sin-vocales': 'Sin Vocales',
+      'mimica': 'Mímica de Cada Día',
+      'maleta': 'La Maleta del Grupo',
+      'cuantos-hay': '¿Cuántos Hay?',
+      'clava-el-tiempo': 'Clava el Tiempo',
+      'ojo-lince': 'Ojo de Lince en Mesa',
+      'semaforo-mesa': 'El Semáforo de la Mesa',
+      'go-nogo': 'Toca y Frena',
+      'sonidos': 'Escucha y Actúa',
+      'memoria': 'Parejas',
+      'simon': 'Simon Musical',
+      'matrix': 'Mapa de Luces',
+      'list-sorting': '¿Iban en Orden?',
+      'd50': '¿Pasa de 50?',
+      'ritmo-dos': 'Ritmo de Dos',
+      'colores': 'Colores y Gestos',
+      'flechas': 'Flechas con Trampa',
+      'director-orquesta': 'El Director de Orquesta',
+      'estatua-son': 'Estatua al Son',
+      'search': 'Encuentra al Intruso',
+      'trace': 'Dibuja en el Aire',
+      'fluency': 'Dime Cosas de...',
+      'mini-coreografia': 'Mini Coreografía',
+      'manos-compas': 'Manos al Compás',
       'reactive': 'Señales Reactivas',
-      'search': 'Búsqueda Visual',
       'tracking': 'Seguimiento Continuo',
       'arrows': 'Conflicto Audiovisual',
-      'trace': 'Trazado Alfanumérico',
       'sort': 'De Menor a Mayor',
-      'list-sorting': 'Listas de Objetos',
       'nback': 'N-Back Visual',
-      'simon': 'Secuencias Simon',
-      'matrix': 'Matriz Visoespacial',
-      'memoria': 'Memoria Visual',
-      'd50': 'Decisión D50',
-      'fluency': 'Fluencia Verbal',
       'clock': 'Reloj Auditivo',
       'comba': 'Comba Reactiva',
       'boxing': 'Boxeo Reactivo'

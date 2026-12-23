@@ -7,7 +7,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#00bec8">
   <title>Escucha y Act&uacute;a · Ludovita</title>
-  <link rel="stylesheet" href="../../css/tool-base.css?v=2.2.0">
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.3.0">
+  <link rel="stylesheet" href="../../css/mesa.css?v=2.3.0">
   <style>
     .sonidos-action {
       font-family: var(--font-display);
@@ -312,6 +313,14 @@
       .sonidos-action:empty { display: none; min-height: 0; }
       #sonidosText:empty { display: none; }
     }
+    /* Entre varios, antes de empezar ya están los botones de prueba. El oído solo cabe si sobra alto. */
+    body[data-mesa="on"] #sonidosText { font-size: min(8cqw, 9cqh, 3.4rem) !important; }
+    body[data-mesa="on"] .preview-btn--pausa { display: none; }
+    @container (max-height: 520px) {
+      body[data-mesa="on"] #sonidosIcon { display: none; }
+      body[data-mesa="on"] .sound-preview-bar ~ .sonidos-main .ident-choice-btn { min-height: min(82px, 24cqh); }
+      body[data-mesa="on"][data-session="idle"] #sonidosText { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -326,7 +335,7 @@
       </div>
     </header>
     <div class="exec-toolbar">
-      <div class="control-group" data-session-hide data-prefix="Modo">
+      <div class="control-group" data-session-hide data-solo-only data-prefix="Modo">
         <select aria-label="Modo" id="modeSelect" class="speed-select" onchange="tool.changeMode(this.value)">
           <option value="gestos" selected>O&iacute;do y gesto</option>
           <option value="identifica">&iquest;Qu&eacute; ha sonado?</option>
@@ -378,7 +387,7 @@
         <button type="button" class="preview-btn" onclick="tool.previewSound('silbido')">
           <span class="material-symbols-sharp" aria-hidden="true">air</span>Silbido
         </button>
-        <button type="button" class="preview-btn" onclick="tool.previewSound('pausa')">
+        <button type="button" class="preview-btn preview-btn--pausa" onclick="tool.previewSound('pausa')">
           <span class="material-symbols-sharp" aria-hidden="true">pan_tool</span>Pausa
         </button>
       </div>
@@ -406,7 +415,7 @@
           </div>
           <p id="identFeedback" class="ident-feedback" aria-live="polite"></p>
           <div class="ident-actions">
-            <button type="button" id="btnRepeatSound" class="ident-aux-btn" onclick="tool.repeatIdentSound()">
+            <button type="button" id="btnRepeatSound" class="ident-aux-btn" data-solo-only onclick="tool.repeatIdentSound()">
               <span class="material-symbols-sharp" aria-hidden="true">replay</span>Repetir sonido
             </button>
             <button type="button" id="btnNextIdent" class="ident-aux-btn" style="display: none;" onclick="tool.nextIdentRound()">
@@ -461,10 +470,12 @@
 
   <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
   <script src="../../../../../assets/js/cadence-scheduler.js?v=2.0.5"></script>
-  <script src="../../../../../assets/js/session-stats.js?v=2.2.0"></script>
-  <script src="../../../../../assets/js/session-stats-ui.js?v=2.2.0"></script>
-  <script src="../../../../../assets/js/session-mode.js?v=2.2.0"></script>
-  <script src="../../../../../assets/js/tool-config.js?v=2.2.0"></script>
-  <script src="sonidos.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/session-stats.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/session-stats-ui.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/tool-config.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/mesa.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/mesa-ui.js?v=2.3.0"></script>
+  <script src="sonidos.js?v=2.3.0"></script>
 </body>
 </html>

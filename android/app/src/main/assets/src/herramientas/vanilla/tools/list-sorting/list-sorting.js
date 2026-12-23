@@ -109,7 +109,7 @@ class ListSortingTool {
       this.setFinalizeVisible(true);
       this.resetStats();
       if (this.voiceEnabled && window.KinesisTTS) KinesisTTS.warmup();
-      if (window.SessionStats) {
+      if (window.SessionStats && !mesa.active) {
         SessionStats.session.start('list-sorting', {
           topic: this.topic,
           level: this.level,
@@ -122,7 +122,8 @@ class ListSortingTool {
       document.getElementById('playIcon').textContent = 'pause';
       document.getElementById('playText').textContent = 'PAUSA';
       if (window.ScreenWakeLock) ScreenWakeLock.request();
-      this.startRound();
+      if (mesa.active) mesa.start();
+      else this.startRound();
     } else if (this.isPlaying) {
       this.isPlaying = false;
       this.runToken++;
@@ -133,6 +134,7 @@ class ListSortingTool {
       if (window.KinesisTTS) KinesisTTS.cancel();
       if (window.ScreenWakeLock) ScreenWakeLock.release();
       this.clearTimers();
+      mesa.pause();
     } else {
       this.isPlaying = true;
       if (window.KinesisSession) KinesisSession.set('running');
@@ -140,12 +142,16 @@ class ListSortingTool {
       document.getElementById('playIcon').textContent = 'pause';
       document.getElementById('playText').textContent = 'PAUSA';
       if (window.ScreenWakeLock) ScreenWakeLock.request();
-      this.startRound();
+      if (!mesa.match || !mesa.resume()) this.startRound();
     }
   }
 
   finalize() {
     if (!this.sessionActive) return;
+    if (mesa.match) {
+      mesa.finish();
+      return;
+    }
     this.isPlaying = false;
     this.sessionActive = false;
     this.runToken++;
@@ -176,6 +182,7 @@ class ListSortingTool {
 
   abortSessionIfRunning() {
     if (this.isPlaying || this.sessionActive) {
+      mesa.stop();
       this.clearTimers();
       this.runToken++;
       if (window.KinesisTTS) KinesisTTS.cancel();
@@ -422,6 +429,7 @@ class ListSortingTool {
     );
     this.setBtnState(true);
     this.roundStart = performance.now();
+    mesa.startClock();
   }
 
   handleAnswer(answer) {
@@ -447,6 +455,10 @@ class ListSortingTool {
 
     this.showFeedback(correct);
     this.updateStats();
+    if (mesa.match) {
+      mesa.resolve(correct ? 1 : 0, 'Esta vez no', correct ? 1300 : 2600);
+      return;
+    }
     const token = this.runToken;
     this.timer = setTimeout(() => {
       if (token !== this.runToken) return;
@@ -513,16 +525,35 @@ class ListSortingTool {
 }
 
 let tool = null;
+let mesa = null;
 if (typeof document !== 'undefined' && document.getElementById('btnPlayPause')) {
   tool = new ListSortingTool();
   window.tool = tool;
+
+  mesa = LudovitaMesaUI.create({
+    thinks: true,
+    onTurn: () => tool.startRound(),
+    onTimeout: () => {
+      tool.phase = 'feedback';
+      tool.setBtnState(false);
+      tool.showFeedback(false);
+    },
+    onEnd: () => tool.finalize(),
+    onCancel: () => {
+      tool.abortSessionIfRunning();
+      tool.resetStats();
+      tool.showIdle();
+    },
+    onRepeat: () => tool.togglePlay()
+  });
 
   if (window.KinesisConfig) {
     KinesisConfig.bind('list-sorting', [
       { key: 'tema', selector: '#topicSelect' },
       { key: 'nivel', selector: 'select[name="level"]' },
       { key: 'tiempo', selector: 'select[name="speed"]' },
-      { key: 'voz', selector: '#voiceToggle' }
+      { key: 'voz', selector: '#voiceToggle' },
+      ...mesa.configControls
     ]);
   }
 

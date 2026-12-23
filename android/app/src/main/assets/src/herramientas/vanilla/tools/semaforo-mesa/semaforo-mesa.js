@@ -11,6 +11,8 @@ class SemaforoMesaTool {
       'chocad palmas y tocad',
       'manos arriba y tocad'
     ];
+    this.mode = 'equipo';
+    this.lit = false;
     this.playerCount = 2;
     this.currentSpeed = 2800;
     this.voiceEnabled = true;
@@ -114,6 +116,74 @@ class SemaforoMesaTool {
     if (this.isPlaying) this.nextRound();
   }
 
+  changeMode(val) {
+    this.mode = val === 'duelo' ? 'duelo' : 'equipo';
+    this.abortSessionIfRunning();
+    mesa.onSetupChange();
+    this.showIntro();
+  }
+
+  abortSessionIfRunning() {
+    if (!this.sessionActive) return;
+    clearTimeout(this.roundTimer);
+    if (window.KinesisTTS) KinesisTTS.cancel();
+    if (window.SessionStats) SessionStats.session.abort();
+    mesa.stop();
+    this.isPlaying = false;
+    this.sessionActive = false;
+    this.setLight(false);
+    this.activeZones.clear();
+    this.renderLitZones();
+    if (window.KinesisSession) KinesisSession.set('idle');
+    if (window.ScreenWakeLock) ScreenWakeLock.release();
+    this.setPlayButton('play_arrow', 'INICIAR');
+    this.setFinalizeVisible(false);
+    this.showIntro();
+  }
+
+  showIntro() {
+    this.setBanner(this.mode === 'duelo'
+      ? 'Cuando se enciendan las esquinas, toca la tuya antes que nadie'
+      : 'Cada persona cuida su esquina y sumáis armonía juntos');
+  }
+
+  // ---------- Duelo ----------
+  setLight(on) {
+    this.lit = on;
+    document.body.dataset.light = on ? 'on' : 'off';
+  }
+
+  // La espera cambia cada vez para que nadie pueda contar los segundos.
+  waitForLight() {
+    clearTimeout(this.roundTimer);
+    this.setLight(false);
+    this.setBanner('Atentos a la luz');
+    this.roundTimer = setTimeout(() => {
+      this.setLight(true);
+      this.setBanner('¡Ya!');
+      this.softTone(783.99);
+    }, 1800 + Math.random() * 3200);
+  }
+
+  handleCorner(player) {
+    if (this.lit) {
+      this.setLight(false);
+      this.setBanner(`Punto para Jugador ${player}`);
+      this.softTone(1046.5);
+      mesa.resolveRound(player);
+      return;
+    }
+    mesa.block(player, 'Fuera');
+    this.softTone(261.63);
+    if (mesa.allOut) {
+      clearTimeout(this.roundTimer);
+      this.setBanner('Todos antes de tiempo. Nadie puntúa');
+      mesa.resolveRound(null);
+    } else {
+      this.setBanner(`Jugador ${player} se ha adelantado`);
+    }
+  }
+
   changeSpeed(ms) {
     const parsed = parseInt(ms, 10);
     this.currentSpeed = [4000, 2800, 1800].includes(parsed) ? parsed : 2800;
@@ -133,12 +203,13 @@ class SemaforoMesaTool {
       if (this.voiceEnabled && window.KinesisTTS) KinesisTTS.warmup();
       if (window.KinesisSession) KinesisSession.set('running');
       if (window.ScreenWakeLock) ScreenWakeLock.request();
-      if (window.SessionStats) {
+      if (window.SessionStats && !mesa.active) {
         SessionStats.session.start('semaforo-mesa', { players: this.playerCount, cadence: this.currentSpeed });
       }
       this.setPlayButton('pause', 'PAUSA');
       this.setFinalizeVisible(true);
-      this.nextRound();
+      if (mesa.active) mesa.start();
+      else this.nextRound();
     } else if (this.isPlaying) {
       this.isPlaying = false;
       clearTimeout(this.roundTimer);
@@ -146,18 +217,25 @@ class SemaforoMesaTool {
       if (window.KinesisSession) KinesisSession.set('paused');
       if (window.ScreenWakeLock) ScreenWakeLock.release();
       this.setPlayButton('play_arrow', 'REANUDAR');
+      this.setLight(false);
+      mesa.pause();
     } else {
       this.isPlaying = true;
       if (window.KinesisSession) KinesisSession.set('running');
       if (window.ScreenWakeLock) ScreenWakeLock.request();
       this.setPlayButton('pause', 'PAUSA');
-      this.nextRound();
+      if (!mesa.match) this.nextRound();
+      else if (!mesa.resume()) this.waitForLight();
     }
     this.updateStats();
   }
 
   finalize() {
     if (!this.sessionActive) return;
+    if (mesa.match) {
+      mesa.finish();
+      return;
+    }
     clearTimeout(this.roundTimer);
     if (window.KinesisTTS) KinesisTTS.cancel();
     this.isPlaying = false;
@@ -170,7 +248,8 @@ class SemaforoMesaTool {
     this.setFinalizeVisible(false);
     let result = null;
     if (window.SessionStats) result = SessionStats.session.end({ minTrials: 1 });
-    this.setBanner('Cada persona cuida su esquina y sumáis armonía juntos');
+    this.setLight(false);
+    this.showIntro();
     if (result && result.summary && result.summary.total >= 1 && window.SessionStatsUI) {
       SessionStatsUI.showResults(result.summary, result.comparison);
     }
@@ -269,11 +348,26 @@ class SemaforoMesaTool {
 
 const tool = new SemaforoMesaTool();
 
+const mesa = LudovitaMesaUI.create({
+  race: true,
+  minPlayers: 2,
+  playersAlways: true,
+  enabled: () => tool.mode === 'duelo',
+  scoring: 'Se juega en <strong>Duelo</strong>. Las esquinas se encienden todas a la vez y puntúa la primera que se toca. Quien toca antes de la luz se queda fuera de esa ronda.',
+  onSetup: () => tool.changePlayers(mesa.players),
+  onTurn: () => tool.waitForLight(),
+  onCorner: player => tool.handleCorner(player),
+  onEnd: () => tool.finalize(),
+  onCancel: () => tool.abortSessionIfRunning(),
+  onRepeat: () => tool.togglePlay()
+});
+
 if (window.KinesisConfig) {
   KinesisConfig.bind('semaforo-mesa', [
-    { key: 'jugadores', selector: '#playersSelect' },
+    { key: 'modo', selector: '#modeSelect' },
     { key: 'ritmo', selector: '#speedSelect' },
-    { key: 'voz', selector: '#voiceToggle' }
+    { key: 'voz', selector: '#voiceToggle' },
+    ...mesa.configControls
   ]);
 }
 

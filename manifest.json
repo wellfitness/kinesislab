@@ -1,7 +1,7 @@
 {
   "name": "Ludovita — Vivir también es jugar",
   "short_name": "Ludovita",
-  "description": "21 juegos interactivos para despertar reflejos, cuidar la memoria y compartir un buen rato a partir de los 40.",
+  "description": "24 juegos interactivos para despertar reflejos, cuidar la memoria y compartir un buen rato a partir de los 40.",
   "start_url": "./index.html",
   "id": "kinesislab-ecm",
   "scope": "./",

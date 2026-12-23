@@ -179,10 +179,10 @@ test.describe('Pausa al salir de la app', () => {
 // Todas las herramientas con pausa automática y togglePlay(). Memoria no usa
 // pausa automática por visibilidad.
 const HERRAMIENTAS_CON_PAUSA = [
-  'colores', 'd50', 'director-orquesta', 'estatua-son', 'flechas', 'fluency',
-  'go-nogo', 'list-sorting', 'maleta', 'manos-compas', 'matrix', 'mimica',
-  'mini-coreografia', 'ojo-lince', 'ritmo-dos', 'search', 'semaforo-mesa',
-  'simon', 'sonidos', 'trace'
+  'bomba', 'clava-el-tiempo', 'colores', 'cuantos-hay', 'd50', 'dibuja', 'director-orquesta',
+  'estatua-son', 'flechas', 'go-nogo', 'list-sorting', 'maleta', 'matrix', 'mimica',
+  'ojo-lince', 'palabra-prohibida', 'quien-soy', 'ritmo-dos', 'semaforo-mesa', 'simon', 'sin-vocales',
+  'sonidos', 'verdad-o-trola'
 ];
 
 const CONTADORES = ['hits', 'misses', 'rounds', 'totalTrials', 'falseAlarms', 'trialStart', 'roundStart'];

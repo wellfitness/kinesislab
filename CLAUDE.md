@@ -24,36 +24,43 @@ personales y de grupos.
 - `src/herramientas/vanilla/` — Herramientas migradas (producción)
 - `src/herramientas/` — Originales React/TSX (solo referencia, NO editar)
 
-### Herramientas (20)
+### Juegos (24)
 
-#### Atención y Velocidad de Procesamiento (amarillo)
-- `go-nogo/` — Go / No-Go (toca verde, frena rojo)
-- `flechas/` — Flechas Reactivas (cambios de dirección en 8 ejes)
-- `colores/` — Colores Reactivos (3 niveles: Stroop, Color+Acción, Stroop+Acción)
-- `sonidos/` — Sonidos Audiomotores (reacción auditiva)
-- `reactive/` — Señales Reactivas (agilidad multimodal)
-- `search/` — Búsqueda Visual (atención selectiva visuoespacial)
-- `tracking/` — Seguimiento Continuo (seguir objetivo en movimiento)
-- `arrows/` — Conflicto Audiovisual (estímulos incongruentes)
-- `trace/` — Trazado Alfanumérico (coordinación visomotora)
+#### Palabras y risas
+- `bomba/` — La Bomba
+- `palabra-prohibida/` — Palabra Prohibida
+- `dibuja/` — Dibuja y Adivina
+- `quien-soy/` — ¿Quién Soy?
+- `verdad-o-trola/` — Verdad o Trola
+- `sin-vocales/` — Sin Vocales
+- `mimica/` — Mímica de Cada Día
+- `maleta/` — La Maleta del Grupo
 
-#### Memoria de Trabajo (turquesa)
-- `sort/` — De Menor a Mayor (memorizar números, decidir si estaban ordenados)
-- `list-sorting/` — Listas de Objetos (NIH Toolbox List Sorting adaptado)
-- `nback/` — N-Back Visual (memoria de trabajo)
-- `simon/` — Secuencias Simon (memoria de secuencias)
-- `matrix/` — Matriz Visoespacial (memorizar posiciones)
-- `memoria/` — Memoria Visual (emparejar cartas)
+#### Reflejos y puntería
+- `cuantos-hay/` — ¿Cuántos Hay?
+- `clava-el-tiempo/` — Clava el Tiempo
+- `ojo-lince/` — Ojo de Lince en Mesa
+- `semaforo-mesa/` — El Semáforo de la Mesa
+- `go-nogo/` — Toca y Frena
+- `sonidos/` — Escucha y Actúa
 
-#### Razonamiento y Cálculo (turquesa)
-- `d50/` — Decisión D50 (¿mayor o menor que 50?)
-- `fluency/` — Fluencia Verbal (categorías semánticas y fonémicas)
-- `clock/` — Reloj Auditivo ACT (posición de agujas)
+#### Memoria y mente
+- `memoria/` — Parejas
+- `simon/` — Simon Musical
+- `matrix/` — Mapa de Luces
+- `list-sorting/` — ¿Iban en Orden?
+- `d50/` — ¿Pasa de 50?
+- `ritmo-dos/` — Ritmo de Dos
 
-#### Herramientas de Soporte (gris)
-- `timers/` — Temporizador Clínico (AMRAP, EMOM, pausas)
-- `comba/` — Comba Reactiva (salto guiado por voz)
-- `boxing/` — Boxeo Reactivo (combos bajo estrés verbal)
+#### En movimiento
+- `colores/` — Colores y Gestos
+- `flechas/` — Flechas con Trampa
+- `director-orquesta/` — El Director de Orquesta
+- `estatua-son/` — Estatua al Son
+
+Los juegos por turnos comparten `assets/js/mesa.js`, `mesa-ui.js` y `juego.js`, más `css/mesa.css`.
+
+Las carpetas `search/`, `trace/`, `fluency/`, `mini-coreografia/` y `manos-compas/` solo redirigen al juego que las sustituye.
 
 ---
 
@@ -73,12 +80,12 @@ ECM-cognitivo-motor/
 │   └── (iconos PWA, imágenes, APK)
 ├── src/herramientas/
 │   ├── vanilla/                        ← HERRAMIENTAS (ÚNICA fuente de verdad)
-│   │   ├── dashboard.html              ← Menú principal con las 20 herramientas
+│   │   ├── dashboard.html              ← Menú principal con los 24 juegos
 │   │   ├── acerca.html                 ← Página "Acerca de"
 │   │   ├── css/
 │   │   │   ├── dashboard.css
 │   │   │   └── tool-base.css           ← CSS base compartido por todas las herramientas
-│   │   └── tools/<nombre>/index.html   ← 20 herramientas (ver lista arriba)
+│   │   └── tools/<nombre>/index.html   ← 24 juegos (ver lista arriba)
 │   └── (originales React/TSX — solo referencia, NO editar)
 ├── android/                            ← App Android nativa (WebView bundled)
 │   ├── app/

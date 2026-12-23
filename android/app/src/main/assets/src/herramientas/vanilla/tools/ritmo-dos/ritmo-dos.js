@@ -6,7 +6,7 @@ class RitmoDosTool {
     this.stepMs = 520;
     this.isPlaying = false;
     this.sessionActive = false;
-    this.phase = 'idle'; // idle | showing | input
+    this.phase = 'idle'; // idle | showing | input | invent | done
     this.sequence = [];
     this.inputIndex = 0;
     this.rounds = 0;
@@ -46,8 +46,67 @@ class RitmoDosTool {
   }
 
   changeMode(val) {
-    this.mode = val === 'inventada' ? 'inventada' : 'guiada';
+    this.mode = ['inventada', 'duelo'].includes(val) ? val : 'guiada';
     if (this.sessionActive) this.abortAndReset();
+    mesa.onSetupChange();
+    this.showIntro();
+  }
+
+  showIntro() {
+    this.setStatus(this.mode === 'duelo'
+      ? 'Una persona inventa y la siguiente repite'
+      : 'Pulsa INICIAR para empezar juntos');
+  }
+
+  // ---------- Duelo ----------
+  startInventing() {
+    this.sequence = [];
+    this.phase = 'invent';
+    this.updateInvention();
+  }
+
+  updateInvention() {
+    const n = this.sequence.length;
+    const { MIN_NOTES, MAX_NOTES } = RitmoDosTool;
+    this.setStatus(n < MIN_NOTES
+      ? `Inventa una melodía de ${MIN_NOTES} a ${MAX_NOTES} notas. Llevas ${n}`
+      : `Llevas ${n} notas`);
+    const done = document.getElementById('btnInventDone');
+    done.hidden = false;
+    done.disabled = n < MIN_NOTES;
+  }
+
+  finishInventing() {
+    if (!this.isPlaying || this.phase !== 'invent' || this.sequence.length < RitmoDosTool.MIN_NOTES) return;
+    this.phase = 'done';
+    document.getElementById('btnInventDone').hidden = true;
+    const player = mesa.match.current;
+    mesa.relay(player, `Le toca a Jugador ${player}`, 'Escucha la melodía y repítela', () => this.playSequence());
+  }
+
+  resumeDuel() {
+    if (this.phase === 'invent') {
+      this.updateInvention();
+    } else if (this.phase === 'input') {
+      this.setStatus('Sigue por donde ibas');
+      mesa.startClock();
+    } else {
+      this.playSequence();
+    }
+  }
+
+  repeatNote(id) {
+    if (id !== this.sequence[this.inputIndex]) {
+      this.phase = 'done';
+      this.setStatus('Esa no era');
+      mesa.resolve(0);
+      return;
+    }
+    this.inputIndex++;
+    if (this.inputIndex < this.sequence.length) return;
+    this.phase = 'done';
+    this.setStatus('¡Clavada!');
+    mesa.resolve(1);
   }
 
   changeLayout(val) {
@@ -62,6 +121,8 @@ class RitmoDosTool {
   }
 
   abortAndReset() {
+    mesa.stop();
+    document.getElementById('btnInventDone').hidden = true;
     this.runToken++;
     this.isPlaying = false;
     this.sessionActive = false;
@@ -74,7 +135,7 @@ class RitmoDosTool {
     if (window.ScreenWakeLock) ScreenWakeLock.release();
     this.setPlayButton('play_arrow', 'INICIAR');
     this.setFinalizeVisible(false);
-    this.setStatus('Pulsa INICIAR para empezar juntos');
+    this.showIntro();
     this.updateStats();
   }
 
@@ -88,12 +149,14 @@ class RitmoDosTool {
       this.inventTurn = 1;
       if (window.KinesisSession) KinesisSession.set('running');
       if (window.ScreenWakeLock) ScreenWakeLock.request();
-      if (window.SessionStats) {
+      if (window.SessionStats && !mesa.active) {
         SessionStats.session.start('ritmo-dos', { mode: this.mode, layout: this.layout });
       }
       this.setPlayButton('pause', 'PAUSA');
       this.setFinalizeVisible(true);
-      if (this.mode === 'guiada') {
+      if (mesa.active) {
+        mesa.start();
+      } else if (this.mode === 'guiada') {
         this.nextGuidedRound();
       } else {
         this.phase = 'input';
@@ -107,12 +170,15 @@ class RitmoDosTool {
       if (window.ScreenWakeLock) ScreenWakeLock.release();
       this.setPlayButton('play_arrow', 'REANUDAR');
       this.setStatus('En pausa. Pulsa REANUDAR');
+      mesa.pause();
     } else {
       this.isPlaying = true;
       if (window.KinesisSession) KinesisSession.set('running');
       if (window.ScreenWakeLock) ScreenWakeLock.request();
       this.setPlayButton('pause', 'PAUSA');
-      if (this.mode === 'guiada') {
+      if (mesa.match) {
+        if (!mesa.resume()) this.resumeDuel();
+      } else if (this.mode === 'guiada') {
         this.playSequence();
       } else {
         this.phase = 'input';
@@ -123,6 +189,10 @@ class RitmoDosTool {
 
   finalize() {
     if (!this.sessionActive) return;
+    if (mesa.match) {
+      mesa.finish();
+      return;
+    }
     this.runToken++;
     this.isPlaying = false;
     this.sessionActive = false;
@@ -133,7 +203,8 @@ class RitmoDosTool {
     this.setFinalizeVisible(false);
     let result = null;
     if (window.SessionStats) result = SessionStats.session.end({ minTrials: 1 });
-    this.setStatus('Pulsa INICIAR para empezar juntos');
+    document.getElementById('btnInventDone').hidden = true;
+    this.showIntro();
     if (result && result.summary && result.summary.total >= 1 && window.SessionStatsUI) {
       SessionStatsUI.showResults(result.summary, result.comparison);
     }
@@ -154,7 +225,7 @@ class RitmoDosTool {
   async playSequence() {
     const token = ++this.runToken;
     this.phase = 'showing';
-    this.setStatus('Escuchad la melodía...');
+    this.setStatus(mesa.match ? 'Escucha la melodía...' : 'Escuchad la melodía...');
     await this.sleep(360);
     for (let i = 0; i < this.sequence.length; i++) {
       if (!this.isPlaying || token !== this.runToken) return;
@@ -166,6 +237,11 @@ class RitmoDosTool {
     if (!this.isPlaying || token !== this.runToken) return;
     this.phase = 'input';
     this.inputIndex = 0;
+    if (mesa.match) {
+      this.setStatus('Repite la melodía');
+      mesa.startClock();
+      return;
+    }
     this.setStatus(this.mode === 'guiada'
       ? 'Vuestro turno, repetidla juntos'
       : `Turno de Jugador ${this.inventTurn} para añadir una nota`);
@@ -174,7 +250,18 @@ class RitmoDosTool {
   handlePad(id) {
     this.flashPad(id, 240);
     this.playNote(id, 280);
+    if (this.isPlaying && this.phase === 'invent') {
+      this.sequence.push(id);
+      this.updateInvention();
+      if (this.sequence.length === RitmoDosTool.MAX_NOTES) this.finishInventing();
+      return;
+    }
     if (!this.isPlaying || this.phase !== 'input') return;
+
+    if (mesa.match) {
+      this.repeatNote(id);
+      return;
+    }
 
     if (this.mode === 'inventada') {
       const owner = id < 2 ? 1 : 2;
@@ -242,13 +329,34 @@ class RitmoDosTool {
   }
 }
 
+RitmoDosTool.MIN_NOTES = 3;
+RitmoDosTool.MAX_NOTES = 6;
+
 const tool = new RitmoDosTool();
+
+const mesa = LudovitaMesaUI.create({
+  thinks: true,
+  minPlayers: 2,
+  enabled: () => tool.mode === 'duelo',
+  scoring: 'Se juega en <strong>Duelo</strong>. Una persona inventa de 3 a 6 notas y la siguiente las repite. Si las clava suma un punto. Todos inventáis y repetís las mismas veces.',
+  // Inventa quien va antes en la mesa, así quien acaba de repetir inventa la próxima.
+  handoff: ({ player, players }) => {
+    const inventor = player === 1 ? players : player - 1;
+    return { player: inventor, title: `Jugador ${inventor} inventa una melodía`, note: `Para que la repita Jugador ${player}` };
+  },
+  onTurn: () => tool.startInventing(),
+  onTimeout: () => { tool.phase = 'done'; },
+  onEnd: () => tool.finalize(),
+  onCancel: () => tool.abortAndReset(),
+  onRepeat: () => tool.togglePlay()
+});
 
 if (window.KinesisConfig) {
   KinesisConfig.bind('ritmo-dos', [
     { key: 'modo', selector: '#modeSelect' },
     { key: 'disposicion', selector: '#layoutSelect' },
-    { key: 'ritmo', selector: '#speedSelect' }
+    { key: 'ritmo', selector: '#speedSelect' },
+    ...mesa.configControls
   ]);
 }
 

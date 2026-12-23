@@ -64,24 +64,54 @@ class MimicaTool {
         'Llevar una bandeja de camarero',
         'Saltar charcos después de llover',
         'Sacudir el mantel por la ventana'
+      ],
+      caras: [
+        'Susto',
+        'Vergüenza',
+        'Asco',
+        'Sueño',
+        'Enfado',
+        'Alegría',
+        'Aburrimiento',
+        'Envidia',
+        'Orgullo',
+        'Enamoramiento',
+        'Dolor de muelas',
+        'Aguantarse la risa',
+        'Decepción',
+        'Nervios',
+        'Coquetería',
+        'Cara de póker',
+        'Tristeza',
+        'Impaciencia',
+        'Picardía',
+        'No entender nada',
+        'Haberse olvidado de algo',
+        'Ternura',
+        'Agotamiento',
+        'Oler algo raro',
+        'Foto de carné',
+        'Un regalo que no gusta',
+        'Desconfianza',
+        'Alivio',
+        'Disimulo',
+        'Admiración'
       ]
     };
-    this.players = '2';
     this.mode = 'ambos';
-    this.currentPlayer = 1;
     this.groupScore = 0;
     this.turns = 0;
     this.isPlaying = false;
     this.sessionActive = false;
-    this.phase = 'idle'; // idle | hidden | revealed | acting
+    this.phase = 'idle'; // idle | hidden | revealed | acting | who | done
     this.currentScene = '';
     this.usedScenes = new Set();
+    this.hideTimer = null;
   }
 
   getPool() {
-    if (this.mode === 'sentado') return this.scenes.sentado;
-    if (this.mode === 'pie') return this.scenes.pie;
-    return [...this.scenes.sentado, ...this.scenes.pie];
+    if (this.mode === 'ambos') return [...this.scenes.sentado, ...this.scenes.pie];
+    return this.scenes[this.mode];
   }
 
   pickScene() {
@@ -96,20 +126,21 @@ class MimicaTool {
     return chosen;
   }
 
-  changePlayers(val) {
-    this.players = ['2', '3', '4', 'group'].includes(val) ? val : '2';
-    this.currentPlayer = 1;
-    this.updateTurnLabel();
+  changeMode(val) {
+    this.mode = ['ambos', 'sentado', 'pie', 'caras'].includes(val) ? val : 'ambos';
+    this.usedScenes.clear();
+    if (['hidden', 'revealed', 'acting', 'who'].includes(this.phase)) this.dealCard();
   }
 
-  changeMode(val) {
-    this.mode = ['ambos', 'sentado', 'pie'].includes(val) ? val : 'ambos';
-    this.usedScenes.clear();
-    if (this.isPlaying) {
-      this.currentScene = this.pickScene();
-      this.phase = 'hidden';
-      this.renderState();
-    }
+  dealCard() {
+    this.currentScene = this.pickScene();
+    this.setPhase('hidden');
+  }
+
+  setPhase(phase) {
+    clearTimeout(this.hideTimer);
+    this.phase = phase;
+    this.renderState();
   }
 
   togglePlay() {
@@ -118,79 +149,111 @@ class MimicaTool {
       this.isPlaying = true;
       this.groupScore = 0;
       this.turns = 0;
-      this.currentPlayer = 1;
       this.usedScenes.clear();
-      this.currentScene = this.pickScene();
-      this.phase = 'hidden';
       if (window.KinesisSession) KinesisSession.set('running');
       if (window.ScreenWakeLock) ScreenWakeLock.request();
-      if (window.SessionStats) {
-        SessionStats.session.start('mimica', { players: this.players, mode: this.mode });
+      if (window.SessionStats && !mesa.active) {
+        SessionStats.session.start('mimica', { players: 'group', mode: this.mode });
       }
       this.setPlayButton('pause', 'PAUSA');
       this.setFinalizeVisible(true);
+      if (mesa.active) mesa.start();
+      else this.dealCard();
     } else if (this.isPlaying) {
       this.isPlaying = false;
       if (window.KinesisSession) KinesisSession.set('paused');
       if (window.ScreenWakeLock) ScreenWakeLock.release();
       this.setPlayButton('play_arrow', 'REANUDAR');
+      mesa.pause();
+      if (this.phase === 'revealed') this.setPhase('acting');
     } else {
       this.isPlaying = true;
       if (window.KinesisSession) KinesisSession.set('running');
       if (window.ScreenWakeLock) ScreenWakeLock.request();
       this.setPlayButton('pause', 'PAUSA');
+      if (mesa.match) mesa.resume();
     }
-    this.renderState();
     this.updateStats();
   }
 
   finalize() {
     if (!this.sessionActive) return;
-    this.isPlaying = false;
-    this.sessionActive = false;
-    this.phase = 'idle';
-    if (window.KinesisSession) KinesisSession.set('idle');
-    if (window.ScreenWakeLock) ScreenWakeLock.release();
-    this.setFinalizeVisible(false);
-    this.setPlayButton('play_arrow', 'INICIAR');
+    if (mesa.match) {
+      mesa.finish();
+      return;
+    }
+    this.closeSession();
     let result = null;
     if (window.SessionStats) {
       result = SessionStats.session.end({ minTrials: 1 });
     }
-    this.renderState();
     if (result && result.summary && result.summary.total >= 1 && window.SessionStatsUI) {
       SessionStatsUI.showResults(result.summary, result.comparison);
     }
   }
 
+  closeSession() {
+    this.isPlaying = false;
+    this.sessionActive = false;
+    if (window.KinesisSession) KinesisSession.set('idle');
+    if (window.ScreenWakeLock) ScreenWakeLock.release();
+    this.setFinalizeVisible(false);
+    this.setPlayButton('play_arrow', 'INICIAR');
+    this.setPhase('idle');
+  }
+
+  abortSessionIfRunning() {
+    if (!this.sessionActive) return;
+    mesa.stop();
+    if (window.SessionStats) SessionStats.session.abort();
+    this.closeSession();
+  }
+
+  // Se tapa sola por si la pantalla queda a la vista de todos.
   revealCard() {
     if (!this.isPlaying) return;
-    this.phase = 'revealed';
-    this.renderState();
+    this.setPhase('revealed');
+    this.hideTimer = setTimeout(() => this.setPhase('acting'), MimicaTool.PEEK_MS);
   }
 
   hideAndAct() {
     if (!this.isPlaying) return;
-    this.phase = 'acting';
-    this.renderState();
+    this.setPhase('acting');
   }
 
   swapCard() {
     if (!this.isPlaying) return;
-    this.currentScene = this.pickScene();
-    this.phase = 'hidden';
-    this.renderState();
+    this.dealCard();
   }
 
   markSolved() {
     if (!this.isPlaying) return;
-    this.groupScore++;
-    this.endTurn(true);
+    if (!mesa.match) {
+      this.groupScore++;
+      this.endTurn(true);
+    } else if (mesa.players === 2) {
+      this.resolveTurn(null);
+    } else {
+      this.setPhase('who');
+    }
+  }
+
+  // Con dos jugadores cada uno es un equipo y adivinan los suyos, así que solo
+  // suma quien actúa.
+  resolveTurn(guesser) {
+    if (!this.isPlaying) return;
+    this.setPhase('done');
+    mesa.resolve(1, '', undefined, guesser);
   }
 
   passTurn() {
     if (!this.isPlaying) return;
-    this.endTurn(false);
+    if (!mesa.match) {
+      this.endTurn(false);
+      return;
+    }
+    this.setPhase('done');
+    mesa.resolve(0, 'Esta se ha resistido');
   }
 
   endTurn(solved) {
@@ -198,76 +261,33 @@ class MimicaTool {
     if (window.SessionStats && this.sessionActive) {
       SessionStats.session.recordTrial({ stimulus: this.currentScene, correct: solved });
     }
-    if (this.players !== 'group') {
-      const total = parseInt(this.players, 10) || 2;
-      this.currentPlayer = (this.currentPlayer % total) + 1;
-    }
-    this.currentScene = this.pickScene();
-    this.phase = 'hidden';
-    this.updateTurnLabel();
     this.updateStats();
-    this.renderState();
-  }
-
-  updateTurnLabel() {
-    const el = document.getElementById('turnLabel');
-    if (!el) return;
-    el.textContent = this.players === 'group'
-      ? 'Turno del grupo'
-      : `Turno de Jugador ${this.currentPlayer}`;
+    this.dealCard();
   }
 
   renderState() {
     const card = document.getElementById('mimicaCard');
-    const icon = document.getElementById('mimicaIcon');
-    const text = document.getElementById('mimicaText');
-    const sub = document.getElementById('mimicaSub');
-    const actions = document.getElementById('mimicaActions');
-    const btnReveal = document.getElementById('btnReveal');
-    const btnHideAct = document.getElementById('btnHideAct');
-    const btnSolved = document.getElementById('btnSolved');
-    const btnSwap = document.getElementById('btnSwap');
-    const btnPass = document.getElementById('btnPass');
-
-    if (!card || !text) return;
-    card.classList.remove('is-revealed', 'is-acting');
-
-    if (this.phase === 'idle') {
-      icon.textContent = 'style';
-      text.textContent = 'Pulsa INICIAR para repartir la primera tarjeta';
-      sub.textContent = 'Sin reloj ni eliminaciones';
-      actions.style.display = 'none';
-      return;
-    }
-
-    actions.style.display = 'flex';
-    btnSwap.style.display = this.phase === 'acting' ? 'none' : 'inline-flex';
-    btnPass.style.display = this.phase === 'acting' ? 'inline-flex' : 'none';
-    if (this.phase === 'hidden') {
-      icon.textContent = 'lock';
-      text.textContent = 'Tarjeta lista en secreto';
-      sub.textContent = 'Solo quien actúa debe pulsar Ver mi tarjeta';
-      btnReveal.style.display = 'inline-flex';
-      btnHideAct.style.display = 'none';
-      btnSolved.style.display = 'none';
-    } else if (this.phase === 'revealed') {
-      card.classList.add('is-revealed');
-      icon.textContent = 'theater_comedy';
-      text.textContent = this.currentScene;
-      sub.textContent = 'Léela en silencio y pulsa Ocultar y actuar';
-      btnReveal.style.display = 'none';
-      btnHideAct.style.display = 'inline-flex';
-      btnSolved.style.display = 'inline-flex';
-    } else if (this.phase === 'acting') {
-      card.classList.add('is-acting');
-      icon.textContent = 'front_hand';
-      text.textContent = '¡A actuar!';
-      sub.textContent = 'Sin hablar. Pulsad ¡Acertado! cuando salga, o Pasar turno si se resiste';
-      btnReveal.style.display = 'inline-flex';
-      btnHideAct.style.display = 'none';
-      btnSolved.style.display = 'inline-flex';
-    }
-    this.updateTurnLabel();
+    const view = {
+      idle: ['style', 'Pulsa INICIAR para repartir la primera tarjeta', 'Sin reloj ni eliminaciones', []],
+      hidden: ['lock', 'Tarjeta lista en secreto', 'Solo quien actúa debe pulsar Ver mi tarjeta', ['btnReveal', 'btnSwap']],
+      revealed: ['theater_comedy', this.currentScene, 'Léela en silencio, que se tapa sola a los 5 segundos', ['btnHideAct', 'btnSwap']],
+      acting: ['front_hand', '¡A actuar!', 'Sin hablar. Pulsad ¡Acertado! cuando salga, o Pasar turno si se resiste', ['btnSolved', 'btnReveal', 'btnPass']],
+      who: ['emoji_people', '¿Quién lo ha acertado?', 'Suma un punto, y otro para quien actuaba', ['btnBack']],
+      done: ['theater_comedy', this.currentScene, 'Esta era la tarjeta', []]
+    }[this.phase];
+    const [icon, text, sub, buttons] = view;
+    card.classList.toggle('is-revealed', this.phase === 'revealed');
+    card.classList.toggle('is-acting', this.phase === 'acting');
+    document.getElementById('mimicaIcon').textContent = icon;
+    document.getElementById('mimicaText').textContent = text;
+    document.getElementById('mimicaSub').textContent = sub;
+    document.getElementById('mimicaActions').hidden = !buttons.length;
+    document.querySelectorAll('#mimicaActions .mimica-btn').forEach(btn => {
+      const player = Number(btn.dataset.player);
+      btn.hidden = player
+        ? this.phase !== 'who' || player > mesa.players || player === mesa.match.current
+        : !buttons.includes(btn.id);
+    });
   }
 
   setPlayButton(icon, text) {
@@ -286,12 +306,23 @@ class MimicaTool {
   }
 }
 
+MimicaTool.PEEK_MS = 5000;
+
 const tool = new MimicaTool();
+
+const mesa = LudovitaMesaUI.create({
+  soloLabel: 'En grupo',
+  scoring: 'Cuando se acierta, suman un punto quien actuaba y quien lo ha adivinado. Con 2 jugadores cada uno es un equipo, adivinan los suyos y solo suma el equipo que actúa. Si sois dos personas, jugad <strong>En grupo</strong>.',
+  onTurn: () => tool.dealCard(),
+  onEnd: () => tool.finalize(),
+  onCancel: () => tool.abortSessionIfRunning(),
+  onRepeat: () => tool.togglePlay()
+});
 
 if (window.KinesisConfig) {
   KinesisConfig.bind('mimica', [
-    { key: 'jugadores', selector: '#playersSelect' },
-    { key: 'modo', selector: '#modeSelect' }
+    { key: 'modo', selector: '#modeSelect' },
+    ...mesa.configControls
   ]);
 }
 

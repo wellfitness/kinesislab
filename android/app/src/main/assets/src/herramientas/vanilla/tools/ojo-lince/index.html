@@ -7,7 +7,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#00bec8">
   <title>Ojo de Lince en Mesa · Ludovita</title>
-  <link rel="stylesheet" href="../../css/tool-base.css?v=2.2.0">
+  <link rel="stylesheet" href="../../css/tool-base.css?v=2.3.0">
+  <link rel="stylesheet" href="../../css/mesa.css?v=2.3.0">
   <style>
     .lince-status {
       font-family: var(--font-display);
@@ -107,8 +108,6 @@
     }
     @media (orientation: landscape) and (max-height: 500px) {
       .lince-status { font-size: 0.88rem; min-height: 1.1rem; }
-      .duel-bar { gap: 4px; }
-      .duel-claim-btn { min-height: 44px; padding: 0 10px; font-size: 0.82rem; }
       .lince-boards { grid-template-columns: 1fr 1fr; gap: 8px; padding: 2px; }
       .lince-card { max-width: none; padding: 6px; gap: 4px; border-radius: 14px; }
       .lince-card-label { font-size: 0.875rem; line-height: 1.1; }
@@ -124,36 +123,18 @@
       border-color: var(--tulip-tree-400);
       background: rgba(234, 179, 8, 0.18);
     }
-    .duel-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      width: 100%;
+    /* Entre varios quedan las dos tarjetas en el hueco del centro. */
+    body[data-mesa="on"] .stimulus-area { justify-content: center; }
+    body[data-mesa="on"] .lince-boards { flex: 0 1 auto; }
+    @container (max-height: 460px) {
+      body[data-mesa="on"] .lince-status { font-size: clamp(1rem, 2.2cqw, 1.5rem); line-height: 1.2; }
+      body[data-mesa="on"] .lince-boards { gap: 6px; padding: 0; }
+      body[data-mesa="on"] .lince-card { padding: 6px; gap: 4px; }
+      body[data-mesa="on"] .lince-grid { gap: 4px; }
+      body[data-mesa="on"] .lince-item-btn { min-height: 48px; }
     }
-    .duel-claim-btn {
-      min-height: 46px;
-      padding: 0 14px;
-      border-radius: 12px;
-      border: 2px solid var(--gris-600);
-      background: var(--gris-800);
-      color: white;
-      font-family: var(--font-display);
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-    .duel-claim-btn.is-active {
-      border-color: var(--turquesa-400);
-      background: rgba(6, 214, 224, 0.18);
-      color: var(--turquesa-100);
-    }
-    .duel-claim-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-    .duel-claim-btn:focus-visible {
-      outline: 3px solid var(--turquesa-400);
-      outline-offset: 2px;
+    @container (max-height: 460px) and (min-width: 700px) {
+      body[data-mesa="on"] .lince-boards { grid-template-columns: 1fr 1fr; }
     }
   </style>
 </head>
@@ -182,13 +163,6 @@
           <option value="10">10 por tarjeta</option>
         </select>
       </div>
-      <div id="playersGroup" class="control-group" data-session-hide data-prefix="Personas" style="display: none;">
-        <select aria-label="Jugadores" id="playersSelect" class="speed-select" onchange="tool.changePlayers(this.value)">
-          <option value="2" selected>2 jugadores</option>
-          <option value="3">3 jugadores</option>
-          <option value="4">4 jugadores</option>
-        </select>
-      </div>
       <button id="btnPlayPause" class="btn-primary" onclick="tool.togglePlay()">
         <span id="playIcon" class="material-symbols-sharp">play_arrow</span><span id="playText">INICIAR</span>
       </button>
@@ -199,7 +173,6 @@
 
     <div id="stimulusContainer" class="stimulus-area" style="flex-direction: column; gap: 8px;">
       <p id="linceStatus" class="lince-status">Entre las dos tarjetas hay un solo dibujo repetido. &iexcl;Encu&eacute;ntralo!</p>
-      <div id="duelBar" class="duel-bar" style="display: none;"></div>
       <div class="lince-boards">
         <div class="lince-card">
           <div class="lince-card-label">TARJETA A</div>
@@ -231,17 +204,20 @@
         </div>
         <div class="info-section">
           <h4><span class="material-symbols-sharp">tune</span> Duelo amable</h4>
-          <p>En modo <strong>Duelo amable</strong>, quien ve el dibujo toca primero su bot&oacute;n y despu&eacute;s el dibujo. Si alguien saca dos o m&aacute;s puntos de ventaja, el juego le invita con cari&ntilde;o a descansar una ronda para dar emoci&oacute;n al resto.</p>
+          <p>En modo <strong>Duelo amable</strong>, quien ve el dibujo toca primero su esquina y despu&eacute;s el dibujo. Si alguien saca dos o m&aacute;s puntos de ventaja, el juego le invita con cari&ntilde;o a descansar una ronda para dar emoci&oacute;n al resto.</p>
         </div>
       </div>
     </div>
   </div>
 
   <script src="../../../../../assets/js/wake-lock.js?v=2.0.5"></script>
-  <script src="../../../../../assets/js/session-stats.js?v=2.2.0"></script>
-  <script src="../../../../../assets/js/session-stats-ui.js?v=2.2.0"></script>
-  <script src="../../../../../assets/js/session-mode.js?v=2.2.0"></script>
-  <script src="../../../../../assets/js/tool-config.js?v=2.2.0"></script>
-  <script src="ojo-lince.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/session-stats.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/session-stats-ui.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/session-mode.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/tap.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/tool-config.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/mesa.js?v=2.3.0"></script>
+  <script src="../../../../../assets/js/mesa-ui.js?v=2.3.0"></script>
+  <script src="ojo-lince.js?v=2.3.0"></script>
 </body>
 </html>

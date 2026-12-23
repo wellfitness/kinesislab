@@ -49,9 +49,12 @@ function blend(fg, bg) {
   return fg.rgb.map((v, i) => v * fg.a + bg[i] * (1 - fg.a));
 }
 
-const TOOLS = ['colores', 'd50', 'director-orquesta', 'estatua-son', 'flechas', 'fluency', 'go-nogo',
-  'list-sorting', 'maleta', 'manos-compas', 'matrix', 'memoria', 'mimica', 'mini-coreografia', 'ojo-lince', 'ritmo-dos',
-  'search', 'semaforo-mesa', 'simon', 'sonidos', 'trace'];
+const TOOLS = [
+  'bomba', 'clava-el-tiempo', 'colores', 'cuantos-hay', 'd50', 'dibuja', 'director-orquesta',
+  'estatua-son', 'flechas', 'go-nogo', 'list-sorting', 'maleta', 'matrix', 'memoria',
+  'mimica', 'ojo-lince', 'palabra-prohibida', 'quien-soy', 'ritmo-dos', 'semaforo-mesa', 'simon',
+  'sin-vocales', 'sonidos', 'verdad-o-trola'
+];
 
 // Las 25 pantallas de la auditoría, más legal y privacy, que verify-ui ya
 // revisaba antes.

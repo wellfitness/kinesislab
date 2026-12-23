@@ -2,9 +2,10 @@ import { test, expect } from '@playwright/test';
 import { spawn } from 'node:child_process';
 
 const TOOLS = [
-  'bomba', 'clava-el-tiempo', 'colores', 'cuantos-hay', 'd50', 'dibuja', 'director-orquesta', 'estatua-son', 'flechas', 'fluency', 'go-nogo',
-  'list-sorting', 'maleta', 'manos-compas', 'matrix', 'memoria', 'mimica', 'mini-coreografia',
-  'ojo-lince', 'ritmo-dos', 'search', 'semaforo-mesa', 'simon', 'sin-vocales', 'sonidos', 'palabra-prohibida', 'quien-soy', 'verdad-o-trola', 'trace'
+  'bomba', 'clava-el-tiempo', 'colores', 'cuantos-hay', 'd50', 'dibuja', 'director-orquesta',
+  'estatua-son', 'flechas', 'go-nogo', 'list-sorting', 'maleta', 'matrix', 'memoria',
+  'mimica', 'ojo-lince', 'palabra-prohibida', 'quien-soy', 'ritmo-dos', 'semaforo-mesa', 'simon',
+  'sin-vocales', 'sonidos', 'verdad-o-trola'
 ];
 
 const PAGES = [
