@@ -80,17 +80,48 @@ for (const [ancho, alto] of [[360, 640], [360, 740], [390, 844], [430, 932]]) {
   });
 }
 
-for (const [w, h] of [[1280, 800], [1280, 720], [1366, 768], [1024, 768], [800, 1280], [768, 1024], [360, 640], [740, 360]]) {
-  test(`simon a solas a ${w}x${h}: los botones caben sin tapar el texto`, async ({ page }) => {
-    await page.setViewportSize({ width: w, height: h });
-    await abrir(page, 'simon');
-    const { zona, rejilla, texto, lado } = await page.evaluate(() => {
-      const caja = s => document.querySelector(s).getBoundingClientRect().toJSON();
-      return { zona: caja('#stimulusContainer'), rejilla: caja('.simon-grid'), texto: caja('#simonInstruction'), lado: caja('#simon-0').width };
+const SIMON = [[1280, 800, 145], [1280, 720, 120], [1366, 768, 135], [1024, 768, 135], [800, 1280, 280], [768, 1024, 220], [360, 640, 140], [740, 360, 90], [667, 375, 90]];
+for (const [w, h, minimo] of SIMON) {
+  for (const jugadores of ['1', '4']) {
+    test(`simon a ${w}x${h} con ${jugadores}: los botones caben, no se pisan ni tapan el texto`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await abrir(page, 'simon', { playersSelect: jugadores });
+      const { zona, texto, botones } = await page.evaluate(() => {
+        const caja = el => el.getBoundingClientRect().toJSON();
+        return {
+          zona: caja(document.querySelector('#stimulusContainer')),
+          texto: caja(document.querySelector('#simonInstruction')),
+          botones: [...document.querySelectorAll('.simon-btn')].map(caja)
+        };
+      });
+      botones.forEach((a, i) => {
+        expect(a.bottom).toBeLessThanOrEqual(zona.bottom);
+        expect(a.top).toBeGreaterThanOrEqual(texto.bottom);
+        expect(a.right).toBeLessThanOrEqual(zona.right);
+        expect(a.width).toBeGreaterThan(jugadores === '1' ? minimo : 60);
+        botones.slice(i + 1).forEach(b => {
+          expect(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top).toBe(true);
+        });
+      });
     });
-    expect(rejilla.bottom).toBeLessThanOrEqual(zona.bottom);
-    expect(rejilla.top).toBeGreaterThanOrEqual(texto.bottom);
-    expect(rejilla.right).toBeLessThanOrEqual(w);
-    expect(lado).toBeGreaterThan(70);
-  });
+  }
 }
+
+test('simon a 360 px: en pausa ningún control pisa a otro', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await abrir(page, 'simon');
+  await page.click('#btnPlayPause');
+  await page.click('#btnPlayPause');
+  const pisados = await page.evaluate(() => {
+    const cajas = [...document.querySelectorAll('.exec-toolbar select, .exec-toolbar button')].filter(e => e.offsetWidth).map(e => [e.id || e.name || e.textContent.trim(), e.getBoundingClientRect()]);
+    return cajas.flatMap(([n, a], i) => cajas.slice(i + 1).filter(([, b]) => a.right > b.left + 1 && b.right > a.left + 1 && a.bottom > b.top && b.bottom > a.top).map(([m]) => `${n}/${m}`));
+  });
+  expect(pisados).toEqual([]);
+});
+
+test('legal a 360 px: la tabla de datos no se sale', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/legal.html');
+  const sale = await page.evaluate(() => [...document.querySelectorAll('td, th, table')].filter(e => e.offsetWidth && e.getBoundingClientRect().right > innerWidth - 8).map(e => e.textContent.trim().slice(0, 30)));
+  expect(sale).toEqual([]);
+});
