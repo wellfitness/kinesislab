@@ -748,6 +748,10 @@ h1 {
   justify-content: center;
 }
 
+.hero-cta[hidden] {
+  display: none;
+}
+
 .hero-cta--android {
   background: #3ddc84;
   color: #0a0a0a;
