@@ -16,6 +16,16 @@ async function abrir(page, juego) {
   await page.goto(`/src/herramientas/vanilla/tools/${juego}/index.html`);
 }
 
+// La escena descarta los toques justo después de cambiar de botones, así que se
+// pulsa al ritmo de una persona.
+async function conCalma(page) {
+  const pulsar = page.click.bind(page);
+  page.click = async (...args) => {
+    await pulsar(...args);
+    await page.waitForTimeout(400);
+  };
+}
+
 async function centro(page, selector) {
   const box = await page.locator(selector).boundingBox();
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -253,6 +263,7 @@ test('ritmo-dos: en «Inventamos juntos» se puede seguir tras pausar la repetic
 
 test('mimica: cambiar la tarjeta no la enseña y se puede pasar turno sin acertar', async ({ page }) => {
   await abrir(page, 'mimica');
+  await conCalma(page);
   await page.click('#btnPlayPause');
   await page.click('#btnSwap');
   await expect(page.locator('#mimicaText')).toHaveText('Tarjeta lista en secreto');
@@ -418,6 +429,7 @@ test('memoria: con varios jugadores cuenta las parejas de cada uno', async ({ pa
 
 test('ojo-lince: en duelo hay que decir quién lo vio y quien va ganando descansa', async ({ page }) => {
   await abrir(page, 'ojo-lince');
+  await conCalma(page);
   await page.selectOption('#modeSelect', 'duelo');
   await page.click('#btnPlayPause');
   await page.click('#btnMesaReady');

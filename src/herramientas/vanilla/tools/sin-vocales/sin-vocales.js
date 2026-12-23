@@ -87,6 +87,7 @@ class SinVocalesGame extends LudovitaJuego {
   }
 
   setPhase(phase) {
+    if (this.mesa && phase !== this.phase) this.mesa.guard();
     this.phase = phase;
     const solo = !this.mesa || !this.mesa.active;
     const showsPhrase = ['solution', 'done'].includes(phase);

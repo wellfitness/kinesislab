@@ -139,6 +139,7 @@ class MimicaTool {
 
   setPhase(phase) {
     clearTimeout(this.hideTimer);
+    if (phase !== this.phase) mesa.guard();
     this.phase = phase;
     this.renderState();
   }

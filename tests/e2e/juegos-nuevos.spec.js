@@ -171,12 +171,13 @@ test('sin-vocales: tiene la palabra quien toca antes y el grupo decide', async (
   await tocar(page, 1);
   await expect(page.locator('.sv-status').last()).toContainText('Jugador 3');
   await expect(page.locator('#btnRight')).toBeHidden();
-  await page.clock.runFor(5200);
+  await page.clock.runFor(5500);
   await expect(page.locator('.sv-clue').last()).toHaveText(solucion);
   await page.click('#btnRight');
   expect(await puntos(page)).toEqual(['0', '0', '1']);
   await page.clock.runFor(1300);
   await tocar(page, 1);
+  await page.clock.runFor(400);
   await page.click('#btnSolution');
   await page.click('#btnWrong');
   expect(await puntos(page)).toEqual(['0', '0', '1']);

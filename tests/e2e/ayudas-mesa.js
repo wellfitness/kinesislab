@@ -7,6 +7,13 @@ async function abrir(page, juego, ajustes = {}) {
   }
   await page.clock.install();
   await page.goto(`/src/herramientas/vanilla/tools/${juego}/index.html`);
+  // Quien juega mira antes de volver a tocar. Sin esta espera, la protección
+  // contra el doble toque descarta los clics seguidos de la prueba.
+  const pulsar = page.click.bind(page);
+  page.click = async (...args) => {
+    await pulsar(...args);
+    await page.clock.runFor(360);
+  };
   for (const [id, valor] of Object.entries(ajustes)) await page.selectOption(`#${id}`, valor);
 }
 

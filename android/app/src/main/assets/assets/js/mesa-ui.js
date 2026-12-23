@@ -24,6 +24,7 @@
 const LudovitaMesaUI = (() => {
   const WARNING_MS = 3000;
   const RESULT_MS = 1700;
+  const GUARD_MS = 350;
 
   const SELECTS = [
     { id: 'playersSelect', key: 'jugadores', label: 'Jugadores', options: [['1', '1 jugador'], ['2', '2 jugadores'], ['3', '3 jugadores'], ['4', '4 jugadores']], initial: '1' },
@@ -86,12 +87,36 @@ const LudovitaMesaUI = (() => {
       this.out = new Map();
       this.choiceValues = null;
       this.minNow = this.options.minPlayers;
+      this.guardUntil = 0;
+      this.partial = false;
       this.clock = new LudovitaMesa.TurnClock({});
       this.buildSetup();
       this.buildTable();
       this.buildPodium();
       this.addHelp();
+      this.guardStage();
       this.refresh();
+    }
+
+    // Al cambiar los botones, el nuevo ocupa el sitio del anterior y un doble
+    // toque lo pulsaría sin querer. La escena no atiende toques durante un
+    // instante, y el click de un toque descartado se descarta también.
+    guard() {
+      this.guardUntil = performance.now() + GUARD_MS;
+    }
+
+    guardStage() {
+      let dropped = false;
+      const filter = ev => {
+        const early = performance.now() < this.guardUntil;
+        const drop = early || (ev.type === 'click' && dropped);
+        dropped = ev.type === 'pointerdown' && early;
+        if (!drop) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+      };
+      this.stage.addEventListener('pointerdown', filter, true);
+      this.stage.addEventListener('click', filter, true);
     }
 
     // ---------- Construcción ----------
@@ -292,6 +317,7 @@ const LudovitaMesaUI = (() => {
         }
       });
       this.lastResult = '';
+      this.partial = false;
       if (this.options.freeTurns) {
         this.state = 'playing';
         this.refresh();
@@ -302,6 +328,7 @@ const LudovitaMesaUI = (() => {
 
     award(points) {
       this.match.addPoints(this.match.current, points);
+      this.partial = true;
       this.refresh();
     }
 
@@ -357,6 +384,7 @@ const LudovitaMesaUI = (() => {
       if (this.state !== 'handoff' || this.paused) return;
       this.state = 'playing';
       this.handoff.hidden = true;
+      this.guard();
       this.onReady();
     }
 
@@ -448,12 +476,21 @@ const LudovitaMesaUI = (() => {
     scheduleNext() {
       clearTimeout(this.resultTimer);
       this.resultTimer = setTimeout(() => {
-        if (this.race) this.match.nextRound();
-        else this.match.nextTurn();
+        this.closeTurn();
         if (this.match.isOver()) this.finish();
         else if (this.race) this.startRound();
         else this.showHandoff();
       }, this.holdMs);
+    }
+
+    // Un turno resuelto cuenta como jugado aunque se finalice antes de que
+    // acabe de verse el resultado.
+    closeTurn() {
+      if (this.state !== 'resolved') return;
+      this.state = 'idle';
+      this.partial = false;
+      if (this.race) this.match.nextRound();
+      else this.match.nextTurn();
     }
 
     pause() {
@@ -480,9 +517,11 @@ const LudovitaMesaUI = (() => {
 
     finish() {
       const match = this.match;
+      if (match) this.closeTurn();
+      const uneven = this.partial || Boolean(match && !match.isEven());
       this.stop();
       this.options.onEnd();
-      if (match && [...match.turns, ...match.scores].some(n => n > 0)) this.showPodium(match);
+      if (match && [...match.turns, ...match.scores].some(n => n > 0)) this.showPodium(match, uneven);
     }
 
     stop() {
@@ -534,7 +573,7 @@ const LudovitaMesaUI = (() => {
       });
     }
 
-    showPodium(match) {
+    showPodium(match, uneven) {
       const ranking = match.ranking();
       const winners = ranking.filter(r => r.position === 1).map(r => r.player);
       this.winnerText.textContent = winners.length === 1
@@ -549,7 +588,7 @@ const LudovitaMesaUI = (() => {
         );
         return row;
       }));
-      this.unevenText.hidden = this.options.freeTurns || match.isEven();
+      this.unevenText.hidden = this.options.freeTurns || !uneven;
       this.podium.classList.add('active');
       this.repeatBtn.focus();
     }

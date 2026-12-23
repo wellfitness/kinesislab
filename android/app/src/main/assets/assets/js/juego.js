@@ -98,7 +98,9 @@ class LudovitaJuego {
   }
 
   showButtons(ids) {
-    document.querySelectorAll('.reto-actions .mesa-btn').forEach(btn => { btn.hidden = !ids.includes(btn.id); });
+    const buttons = [...document.querySelectorAll('.reto-actions .mesa-btn')];
+    if (this.mesa && buttons.some(btn => btn.hidden === ids.includes(btn.id))) this.mesa.guard();
+    buttons.forEach(btn => { btn.hidden = !ids.includes(btn.id); });
   }
 
   togglePlay() {

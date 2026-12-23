@@ -165,8 +165,8 @@ test('palabra-prohibida: suma, resta sin bajar de cero y pasar no cuenta', async
   await pulsar('#btnSkip');
   await pulsar('#btnFoul');
   expect(await puntos(page)).toEqual(['1', '0']);
-  await pulsar('#btnHit');
-  await page.click('#btnHit');
+  await page.clock.runFor(400);
+  await page.locator('#btnHit').evaluate(btn => { btn.click(); btn.click(); });
   expect(await puntos(page)).toEqual(['2', '0']);
   await page.clock.runFor(30000);
   await expect(page.locator('#bannedBox')).toBeHidden();

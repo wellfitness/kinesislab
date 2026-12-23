@@ -37,6 +37,8 @@ for (const [ancho, alto] of [[360, 740], [800, 1280], [1280, 800]]) {
     await page.setViewportSize({ width: ancho, height: alto });
     for (const [nombre, ruta] of [['menu', MENU], ['portada', '/index.html']]) {
       await page.goto(ruta);
+      // Sin la fuente, el nombre del icono ocupa más que el icono.
+      if (!process.env.CAPTURAS) await page.addStyleTag({ content: '.material-symbols-sharp { width: 1em; height: 1em; overflow: hidden; }' });
       await page.evaluate(() => document.fonts.ready);
       if (process.env.CAPTURAS) await page.screenshot({ path: `${process.env.CAPTURAS}/${nombre}-${ancho}.png`, fullPage: true });
       expect(await page.evaluate(() => {
