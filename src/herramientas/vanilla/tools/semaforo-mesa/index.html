@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Righteous&family=ABeeZee&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../css/tool-base.css?v=2.2.0">
+  <link rel="stylesheet" href="../../css/mesa.css?v=2.2.0">
   <style>
     .semaforo-banner {
       min-height: 2.2rem;
@@ -133,6 +134,15 @@
       .semaforo-tap .material-symbols-sharp { font-size: 1.85rem; }
       .semaforo-time-btn { min-height: 44px; font-size: 0.875rem; padding: 0 10px; }
     }
+    /* En Duelo las esquinas son el semáforo, así que se quedan con casi todo el sitio. */
+    body[data-mesa="on"] .mesa { grid-template-rows: 1fr minmax(96px, 26%) 1fr; }
+    body[data-mesa="on"] .mesa-corner { flex-direction: column; justify-content: center; }
+    body[data-mesa="on"] .stimulus-area { justify-content: center; }
+    body[data-mesa="on"] .semaforo-banner { font-size: clamp(1.2rem, 6cqw, 2.4rem); line-height: 1.25; }
+    body[data-light="on"] .mesa-corner:not(.is-out) { background: var(--player); color: var(--gris-900); }
+    @media (orientation: landscape) and (max-height: 500px) {
+      body[data-mesa="on"] .mesa { grid-template-rows: 1fr 1fr; grid-template-columns: 1fr minmax(170px, 28%) 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -147,21 +157,20 @@
       </div>
     </header>
     <div class="exec-toolbar">
-      <div class="control-group" data-session-hide data-prefix="Personas">
-        <select aria-label="Participantes" id="playersSelect" class="speed-select" onchange="tool.changePlayers(this.value)">
-          <option value="2" selected>2 zonas</option>
-          <option value="3">3 zonas</option>
-          <option value="4">4 zonas</option>
+      <div class="control-group" data-session-hide data-prefix="Modo">
+        <select aria-label="Modo" id="modeSelect" class="speed-select" onchange="tool.changeMode(this.value)">
+          <option value="equipo" selected>En equipo</option>
+          <option value="duelo">Duelo</option>
         </select>
       </div>
-      <div class="control-group" data-session-hide data-prefix="Ritmo">
+      <div class="control-group" data-session-hide data-solo-only data-prefix="Ritmo">
         <select aria-label="Ritmo" id="speedSelect" class="speed-select" onchange="tool.changeSpeed(this.value)">
           <option value="4000">Tranquilo (4 s)</option>
           <option value="2800" selected>C&oacute;modo (2,8 s)</option>
           <option value="1800">Vivo (1,8 s)</option>
         </select>
       </div>
-      <label class="toolbar-check" data-session-hide>
+      <label class="toolbar-check" data-session-hide data-solo-only>
         <input type="checkbox" id="voiceToggle" checked onchange="tool.setVoiceEnabled(this.checked)">
         <span>Voz</span>
       </label>
@@ -175,7 +184,7 @@
 
     <div id="stimulusContainer" class="stimulus-area" style="flex-direction: column; padding: 6px;">
       <p id="semaforoBanner" class="semaforo-banner">Cada persona cuida su esquina y sum&aacute;is armon&iacute;a juntos</p>
-      <div id="semaforoGrid" class="semaforo-grid semaforo-grid--2"></div>
+      <div id="semaforoGrid" class="semaforo-grid semaforo-grid--2" data-solo-only></div>
     </div>
 
     <div class="stats-bar" aria-live="polite" role="status">
@@ -193,7 +202,7 @@
       <div class="info-modal-body">
         <div class="info-section">
           <h4><span class="material-symbols-sharp">info</span> En qu&eacute; consiste</h4>
-          <p>La pantalla se divide en 2, 3 o 4 esquinas. Cuando se ilumina la tuya, la tocas. Cada 3 o 4 rondas se encienden <strong>dos esquinas a la vez</strong> para hacer un gesto de conexi&oacute;n juntos.</p>
+          <p>En <strong>En equipo</strong> la pantalla se divide en 2, 3 o 4 esquinas. Cuando se ilumina la tuya, la tocas. Cada 3 o 4 rondas se encienden <strong>dos esquinas a la vez</strong> para hacer un gesto de conexi&oacute;n juntos.</p>
         </div>
         <div class="info-section">
           <h4><span class="material-symbols-sharp">lightbulb</span> A tu ritmo</h4>
@@ -210,6 +219,8 @@
   <script src="../../../../../assets/js/session-mode.js?v=2.2.0"></script>
   <script src="../../../../../assets/js/tap.js?v=2.2.0"></script>
   <script src="../../../../../assets/js/tool-config.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/mesa.js?v=2.2.0"></script>
+  <script src="../../../../../assets/js/mesa-ui.js?v=2.2.0"></script>
   <script src="semaforo-mesa.js?v=2.2.0"></script>
 </body>
 </html>

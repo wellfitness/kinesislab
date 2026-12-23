@@ -67,6 +67,21 @@ describe('Match · turnos y puntos', () => {
   });
 });
 
+describe('Match cara a cara', () => {
+  it('cada ronda cuenta para todos y la partida acaba en la última', () => {
+    const m = new LudovitaMesa.Match({ players: 3, turnsPerPlayer: 2 });
+    expect(m.round).toBe(1);
+    m.nextRound();
+    expect(m.round).toBe(2);
+    expect(m.isOver()).toBe(false);
+    m.nextRound();
+    m.nextRound();
+    expect(m.turns).toEqual([2, 2, 2]);
+    expect(m.isOver()).toBe(true);
+    expect(m.isEven()).toBe(true);
+  });
+});
+
 describe('TurnClock · tiempo del turno', () => {
   beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'performance'] }));
   afterEach(() => vi.useRealTimers());

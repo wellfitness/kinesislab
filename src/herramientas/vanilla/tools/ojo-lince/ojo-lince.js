@@ -75,10 +75,7 @@ class OjoLinceTool {
   constructor() {
     this.mode = 'cooperativo';
     this.size = 6;
-    this.playerCount = 2;
-    this.selectedPlayer = 0;
-    this.scores = [0, 0, 0, 0];
-    this.restingPlayer = 0;
+    this.claimedBy = 0;
     this.lastWinner = 0;
     this.isPlaying = false;
     this.sessionActive = false;
@@ -91,11 +88,39 @@ class OjoLinceTool {
 
   changeMode(val) {
     this.mode = val === 'duelo' ? 'duelo' : 'cooperativo';
-    const pg = document.getElementById('playersGroup');
-    if (pg) pg.style.display = this.mode === 'duelo' ? '' : 'none';
-    this.scores = [0, 0, 0, 0];
-    this.selectedPlayer = 0;
-    this.renderDuelBar();
+    this.abortSessionIfRunning();
+    mesa.onSetupChange();
+    this.showIntro();
+  }
+
+  abortSessionIfRunning() {
+    if (!this.sessionActive) return;
+    clearTimeout(this.nextTimer);
+    if (window.SessionStats) SessionStats.session.abort();
+    mesa.stop();
+    this.isPlaying = false;
+    this.sessionActive = false;
+    this.clearBoard();
+    if (window.KinesisSession) KinesisSession.set('idle');
+    if (window.ScreenWakeLock) ScreenWakeLock.release();
+    this.setPlayButton('play_arrow', 'INICIAR');
+    this.setFinalizeVisible(false);
+    this.showIntro();
+  }
+
+  clearBoard() {
+    this.pair = null;
+    ['linceCardA', 'linceCardB'].forEach(id => document.getElementById(id).replaceChildren());
+  }
+
+  showIntro() {
+    this.setStatus(this.mode === 'duelo'
+      ? 'Quien vea primero el dibujo repetido toca su esquina'
+      : 'Entre las dos tarjetas hay un solo dibujo repetido. ¡Encuéntralo!');
+  }
+
+  setStatus(text) {
+    document.getElementById('linceStatus').textContent = text;
   }
 
   changeSize(val) {
@@ -104,48 +129,46 @@ class OjoLinceTool {
     if (this.isPlaying) this.newRound();
   }
 
-  changePlayers(val) {
-    const n = parseInt(val, 10);
-    this.playerCount = [2, 3, 4].includes(n) ? n : 2;
-    this.scores = [0, 0, 0, 0];
-    this.selectedPlayer = 0;
-    this.renderDuelBar();
-  }
-
   togglePlay() {
     if (!this.sessionActive) {
       this.sessionActive = true;
       this.isPlaying = true;
       this.hits = 0;
       this.rounds = 0;
-      this.scores = [0, 0, 0, 0];
       this.lastWinner = 0;
       if (window.KinesisSession) KinesisSession.set('running');
       if (window.ScreenWakeLock) ScreenWakeLock.request();
-      if (window.SessionStats) {
+      if (window.SessionStats && !mesa.active) {
         SessionStats.session.start('ojo-lince', { mode: this.mode, size: this.size });
       }
       this.setPlayButton('pause', 'PAUSA');
       this.setFinalizeVisible(true);
-      this.newRound();
+      if (mesa.active) mesa.start();
+      else this.newRound();
     } else if (this.isPlaying) {
       this.isPlaying = false;
       clearTimeout(this.nextTimer);
       if (window.KinesisSession) KinesisSession.set('paused');
       if (window.ScreenWakeLock) ScreenWakeLock.release();
       this.setPlayButton('play_arrow', 'REANUDAR');
+      mesa.pause();
     } else {
       this.isPlaying = true;
       if (window.KinesisSession) KinesisSession.set('running');
       if (window.ScreenWakeLock) ScreenWakeLock.request();
       this.setPlayButton('pause', 'PAUSA');
-      if (this.roundLocked) this.newRound();
+      if (mesa.match) mesa.resume();
+      else if (this.roundLocked) this.newRound();
     }
     this.updateStats();
   }
 
   finalize() {
     if (!this.sessionActive) return;
+    if (mesa.match) {
+      mesa.finish();
+      return;
+    }
     clearTimeout(this.nextTimer);
     this.isPlaying = false;
     this.sessionActive = false;
@@ -165,22 +188,46 @@ class OjoLinceTool {
     clearTimeout(this.nextTimer);
     this.roundLocked = false;
     this.rounds++;
-    this.restingPlayer = this.playerToRest();
+    const resting = this.playerToRest();
     this.lastWinner = 0;
-    this.selectedPlayer = 0;
-    this.renderDuelBar();
+    this.claimedBy = 0;
+    if (resting) mesa.block(resting, 'Descansa');
     this.pair = generateLincePair(OjoLincePool, this.size);
     this.renderCard('linceCardA', this.pair.cardA);
     this.renderCard('linceCardB', this.pair.cardB);
-    this.updateStatus();
+    this.setStatus(this.roundStatus(resting));
     this.updateStats();
   }
 
   // Descansa una ronda quien acaba de ganar si ya saca dos puntos o más.
   playerToRest() {
-    if (this.mode !== 'duelo' || !this.lastWinner) return 0;
-    const lowest = Math.min(...this.scores.slice(0, this.playerCount));
-    return this.scores[this.lastWinner - 1] - lowest >= 2 ? this.lastWinner : 0;
+    if (!mesa.match || !this.lastWinner) return 0;
+    const { scores } = mesa.match;
+    return scores[this.lastWinner - 1] - Math.min(...scores) >= 2 ? this.lastWinner : 0;
+  }
+
+  roundStatus(resting) {
+    if (!mesa.match) return 'Buscad juntos el único dibujo que sale en las dos tarjetas';
+    if (resting) return `Jugador ${resting} lleva ventaja y descansa esta ronda. ¿Quién lo ve ahora?`;
+    return `${mesa.roundLabel}. Quien lo vea toca su esquina`;
+  }
+
+  // Tiene la palabra quien toca antes. Si vuelve a tocar su esquina, la suelta.
+  handleCorner(player) {
+    if (this.roundLocked) return;
+    if (this.claimedBy === player) {
+      this.releaseClaim(`Jugador ${player} lo deja. ¿Quién lo ve?`);
+    } else if (!this.claimedBy) {
+      this.claimedBy = player;
+      mesa.hold(player);
+      this.setStatus(`Jugador ${player}, toca el dibujo repetido`);
+    }
+  }
+
+  releaseClaim(text) {
+    this.claimedBy = 0;
+    mesa.hold(null);
+    this.setStatus(text);
   }
 
   renderCard(containerId, items) {
@@ -205,75 +252,35 @@ class OjoLinceTool {
     });
   }
 
-  renderDuelBar() {
-    const bar = document.getElementById('duelBar');
-    if (!bar) return;
-    if (this.mode !== 'duelo') {
-      bar.style.display = 'none';
-      bar.innerHTML = '';
-      return;
-    }
-    bar.style.display = 'flex';
-    bar.innerHTML = '';
-    for (let i = 1; i <= this.playerCount; i++) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'duel-claim-btn' + (this.selectedPlayer === i ? ' is-active' : '');
-      btn.textContent = `J${i} · ${this.scores[i - 1]}`;
-      btn.setAttribute('aria-pressed', String(this.selectedPlayer === i));
-      btn.disabled = this.restingPlayer === i;
-      btn.onclick = () => {
-        this.selectedPlayer = i;
-        this.renderDuelBar();
-      };
-      bar.appendChild(btn);
-    }
-  }
-
-  updateStatus() {
-    const el = document.getElementById('linceStatus');
-    if (!el) return;
-    if (this.mode === 'duelo') {
-      if (this.restingPlayer) {
-        el.textContent = `J${this.restingPlayer} lleva ventaja y descansa esta ronda. ¿Quién lo ve ahora?`;
-        return;
-      }
-      el.textContent = 'Quien lo vea primero toca su botón y después el dibujo repetido';
-      return;
-    }
-    el.textContent = 'Buscad juntos el único dibujo que sale en las dos tarjetas';
-  }
-
   handleTap(itemId, btn) {
     if (!this.isPlaying || !this.pair || this.roundLocked) return;
-    if (this.mode === 'duelo' && !this.selectedPlayer) {
-      const status = document.getElementById('linceStatus');
-      if (status) status.textContent = 'Primero toca el botón de quien lo ha visto';
+    if (mesa.match && !this.claimedBy) {
+      this.setStatus('Primero toca su esquina quien lo ha visto');
       return;
     }
     if (itemId === this.pair.matchId) {
       this.roundLocked = true;
       this.hits++;
-      if (this.mode === 'duelo') {
-        this.scores[this.selectedPlayer - 1]++;
-        this.lastWinner = this.selectedPlayer;
-        this.renderDuelBar();
-      }
       document.querySelectorAll(`.lince-item-btn[data-item-id="${itemId}"]`).forEach(b => b.classList.add('is-match'));
       if (window.SessionStats && this.sessionActive) {
         SessionStats.session.recordTrial({ stimulus: itemId, correct: true });
       }
-      const el = document.getElementById('linceStatus');
-      if (el) el.textContent = '¡Encontrado! Vamos con el siguiente par';
       this.updateStats();
+      if (mesa.match) {
+        this.lastWinner = this.claimedBy;
+        this.setStatus(`¡Encontrado! Punto para Jugador ${this.claimedBy}`);
+        mesa.resolveRound(this.claimedBy);
+        return;
+      }
+      this.setStatus('¡Encontrado! Vamos con el siguiente par');
       this.nextTimer = setTimeout(() => {
         if (this.isPlaying) this.newRound();
       }, 950);
     } else {
       btn.classList.add('is-nope');
       setTimeout(() => btn.classList.remove('is-nope'), 450);
-      const el = document.getElementById('linceStatus');
-      if (el) el.textContent = 'Ese no coincide. Seguid mirando con calma';
+      if (mesa.match) this.releaseClaim('Ese no se repite. Puede probar cualquiera');
+      else this.setStatus('Ese no coincide. Seguid mirando con calma');
     }
   }
 
@@ -297,15 +304,29 @@ class OjoLinceTool {
   }
 }
 
+let mesa = null;
+
 if (typeof document !== 'undefined' && document.getElementById('btnPlayPause')) {
   const tool = new OjoLinceTool();
   window.tool = tool;
+
+  mesa = LudovitaMesaUI.create({
+    race: true,
+    minPlayers: 2,
+    enabled: () => tool.mode === 'duelo',
+    scoring: 'Se juega en <strong>Duelo amable</strong>. Quien ve el dibujo toca su esquina y después el dibujo. Si acierta suma un punto, y si falla puede probar cualquiera.',
+    onTurn: () => tool.newRound(),
+    onCorner: player => tool.handleCorner(player),
+    onEnd: () => tool.finalize(),
+    onCancel: () => tool.abortSessionIfRunning(),
+    onRepeat: () => tool.togglePlay()
+  });
 
   if (window.KinesisConfig) {
     KinesisConfig.bind('ojo-lince', [
       { key: 'modo', selector: '#modeSelect' },
       { key: 'tamano', selector: '#sizeSelect' },
-      { key: 'jugadores', selector: '#playersSelect' }
+      ...mesa.configControls
     ]);
   }
 

@@ -248,3 +248,200 @@ test('memoria: quien encuentra todas las parejas de una vez gana la partida', as
   for (let i = 0; i < 3; i++) await voltear(page, true);
   await expect(page.locator('#mesaWinner')).toHaveText('¡Gana Jugador 1!');
 });
+
+// ---------- Cara a cara ----------
+const esquina = (page, n) => page.locator(`.mesa-corner--${n}`);
+const tocar = (page, n) => esquina(page, n).dispatchEvent('pointerdown');
+const alaVez = (page, a, b) => page.evaluate(([a, b]) => {
+  for (const n of [a, b]) document.querySelector(`.mesa-corner--${n}`).dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+}, [a, b]);
+
+async function hasta(page, condicion) {
+  for (let i = 0; i < 40; i++) {
+    if (await page.evaluate(condicion)) return;
+    await page.clock.runFor(200);
+  }
+  throw new Error('No ha llegado a pasar');
+}
+const conLuz = page => hasta(page, () => tool.lit);
+const conColor = page => hasta(page, () => tool.searchColor !== null);
+
+test('semaforo-mesa: en equipo no salen marcadores y todo sigue igual', async ({ page }) => {
+  await abrir(page, 'semaforo-mesa', { playersSelect: '3' });
+  await expect(page.locator('.semaforo-zone')).toHaveCount(3);
+  await expect(page.locator('.mesa-corner:visible')).toHaveCount(0);
+  await expect(page.locator('#turnsSelect')).toBeHidden();
+  await page.click('#btnPlayPause');
+  await expect(page.locator('.mesa-handoff')).toBeHidden();
+  await expect(page.locator('.semaforo-zone.is-lit')).toHaveCount(1);
+});
+
+test('semaforo-mesa: dos toques a la vez dan un solo punto', async ({ page }) => {
+  await abrir(page, 'semaforo-mesa', { modeSelect: 'duelo', playersSelect: '4', turnsSelect: '3' });
+  await page.click('#btnPlayPause');
+  await listo(page);
+  await conLuz(page);
+  await alaVez(page, 3, 2);
+  expect(await puntos(page)).toEqual(['0', '0', '1', '0']);
+});
+
+test('semaforo-mesa: quien toca antes de la luz se queda fuera de esa ronda y solo de esa', async ({ page }) => {
+  await abrir(page, 'semaforo-mesa', { modeSelect: 'duelo', playersSelect: '2', turnsSelect: '3' });
+  await page.click('#btnPlayPause');
+  await listo(page);
+  await tocar(page, 1);
+  await expect(esquina(page, 1)).toHaveText(/Fuera/);
+  // Pausar no perdona.
+  await page.click('#btnPlayPause');
+  await page.click('#btnPlayPause');
+  await conLuz(page);
+  await tocar(page, 1);
+  expect(await puntos(page)).toEqual(['0', '0']);
+  await tocar(page, 2);
+  expect(await puntos(page)).toEqual(['0', '1']);
+  await seguir(page);
+  await conLuz(page);
+  await tocar(page, 1);
+  expect(await puntos(page)).toEqual(['1', '1']);
+});
+
+test('semaforo-mesa: si se adelantan todos nadie puntúa, y la partida acaba en su última ronda', async ({ page }) => {
+  await abrir(page, 'semaforo-mesa', { modeSelect: 'duelo', playersSelect: '2', turnsSelect: '3' });
+  await page.click('#btnPlayPause');
+  await listo(page);
+  await alaVez(page, 1, 2);
+  expect(await puntos(page)).toEqual(['0', '0']);
+  await seguir(page);
+  for (let i = 0; i < 2; i++) {
+    await conLuz(page);
+    await tocar(page, 2);
+    await seguir(page);
+  }
+  await expect(page.locator('#mesaWinner')).toHaveText('¡Gana Jugador 2!');
+  await expect(page.locator('.mesa-uneven')).toBeHidden();
+  expect(await page.evaluate(() => SessionStats.history.getRecent('semaforo-mesa', 9).length)).toBe(0);
+});
+
+test('ojo-lince: tiene la palabra quien toca antes y la pierde si falla', async ({ page }) => {
+  await abrir(page, 'ojo-lince', { modeSelect: 'duelo', playersSelect: '3', turnsSelect: '3' });
+  await page.click('#btnPlayPause');
+  await listo(page);
+  await alaVez(page, 2, 1);
+  await expect(esquina(page, 2)).toHaveClass(/is-current/);
+  await expect(esquina(page, 1)).not.toHaveClass(/is-current/);
+  // El tablero no se gira. Si se girase, el dibujo encontrado cambiaría de sitio.
+  await expect(page.locator('#stimulusContainer')).not.toHaveAttribute('data-mesa-flip');
+  const dibujo = bien => page.evaluate(bien => {
+    const id = tool.pair.matchId;
+    [...document.querySelectorAll('.lince-item-btn')].find(b => (b.dataset.itemId === id) === bien).click();
+  }, bien);
+  await dibujo(false);
+  await expect(page.locator('.mesa-corner.is-current')).toHaveCount(0);
+  await tocar(page, 1);
+  await dibujo(true);
+  expect(await puntos(page)).toEqual(['1', '0', '0']);
+});
+
+test('colores: en Busca el color puntúa la primera esquina y no vale tocarla antes', async ({ page }) => {
+  await abrir(page, 'colores', { modeSelect: 'busca', playersSelect: '2', turnsSelect: '3' });
+  await expect(page.locator('#coloresLegend')).toBeHidden();
+  await expect(page.locator('select[name="speed"]')).toBeHidden();
+  await page.click('#btnPlayPause');
+  await listo(page);
+  await tocar(page, 1);
+  expect(await puntos(page)).toEqual(['0', '0']);
+  await conColor(page);
+  const primero = await page.locator('#coloresText').textContent();
+  await page.click('#btnOtherColor');
+  await expect(page.locator('#coloresText')).not.toHaveText(primero);
+  await alaVez(page, 2, 1);
+  expect(await puntos(page)).toEqual(['0', '1']);
+  await expect(page.locator('#btnOtherColor')).toBeHidden();
+  await page.clock.runFor(2700);
+  await conColor(page);
+  await page.click('#btnFinalize');
+  await expect(page.locator('#mesaWinner')).toHaveText('¡Gana Jugador 2!');
+  await expect(page.locator('#btnOtherColor')).toBeHidden();
+});
+
+test('colores: al pausar en solitario el color se queda en pantalla', async ({ page }) => {
+  await abrir(page, 'colores');
+  await page.click('#btnPlayPause');
+  await page.click('#btnPlayPause');
+  expect(await page.evaluate(() => document.getElementById('stimulus-colores').style.backgroundColor)).not.toBe('');
+});
+
+async function inventar(page, notas) {
+  for (const id of notas) await page.locator(`#rpad-${id}`).dispatchEvent('pointerdown');
+}
+const notaRepetible = page => hasta(page, () => tool.phase === 'input');
+
+test('ritmo-dos: en Duelo una persona inventa, la siguiente repite y solo suma si la clava', async ({ page }) => {
+  await abrir(page, 'ritmo-dos', { modeSelect: 'duelo', playersSelect: '2', turnsSelect: '3' });
+  await page.click('#btnPlayPause');
+  await expect(page.locator('#mesaTurn')).toHaveText('Jugador 2 inventa una melodía');
+  await expect(esquina(page, 2)).toHaveClass(/is-current/);
+  await listo(page);
+  await inventar(page, [0, 3]);
+  await expect(page.locator('#btnInventDone')).toBeDisabled();
+  await inventar(page, [1]);
+  await page.click('#btnInventDone');
+  await expect(page.locator('#mesaTurn')).toHaveText('Le toca a Jugador 1');
+  await listo(page);
+  await notaRepetible(page);
+  await inventar(page, [0, 3, 1]);
+  expect(await puntos(page)).toEqual(['1', '0']);
+  await seguir(page);
+
+  // Quien acaba de repetir inventa la siguiente. Con seis notas se cierra sola.
+  await expect(page.locator('#mesaTurn')).toHaveText('Jugador 1 inventa una melodía');
+  await listo(page);
+  await inventar(page, [2, 2, 2, 2, 2, 2]);
+  await expect(page.locator('#mesaTurn')).toHaveText('Le toca a Jugador 2');
+  await listo(page);
+  await notaRepetible(page);
+  await inventar(page, [2, 1, 2]);
+  expect(await puntos(page)).toEqual(['1', '0']);
+});
+
+test('ritmo-dos: pausar en Duelo no deja oír otra vez la melodía ni borra lo inventado', async ({ page }) => {
+  await abrir(page, 'ritmo-dos', { modeSelect: 'duelo', playersSelect: '3' });
+  await page.click('#btnPlayPause');
+  await listo(page);
+  await inventar(page, [0, 1]);
+  await page.click('#btnPlayPause');
+  await page.click('#btnPlayPause');
+  await inventar(page, [2]);
+  expect(await page.evaluate(() => tool.sequence)).toEqual([0, 1, 2]);
+  await page.click('#btnInventDone');
+  await listo(page);
+  await notaRepetible(page);
+  await inventar(page, [0]);
+  await page.click('#btnPlayPause');
+  await page.click('#btnPlayPause');
+  expect(await page.evaluate(() => tool.phase)).toBe('input');
+  await inventar(page, [1, 2]);
+  expect(await puntos(page)).toEqual(['1', '0', '0']);
+});
+
+for (const [juego, otro] of [['semaforo-mesa', 'equipo'], ['ojo-lince', 'cooperativo'], ['colores', 'visual'], ['ritmo-dos', 'guiada']]) {
+  test(`${juego}: cambiar de modo con la partida en pausa la da por terminada`, async ({ page }) => {
+    const duelo = juego === 'colores' ? 'busca' : 'duelo';
+    await abrir(page, juego, { modeSelect: duelo, playersSelect: '3' });
+    await page.click('#btnPlayPause');
+    await listo(page);
+    await page.click('#btnPlayPause');
+    await page.selectOption('#modeSelect', otro);
+    await expect(page.locator('#playText')).toHaveText('INICIAR');
+    await expect(page.locator('.mesa-corner:visible')).toHaveCount(0);
+    await expect(page.locator('.mesa-handoff')).toBeHidden();
+    await page.click('#btnPlayPause');
+    await expect(page.locator('#playText')).toHaveText('PAUSA');
+    // Al volver a entrar se recuerda todo.
+    await page.click('#btnPlayPause');
+    await page.selectOption('#modeSelect', duelo);
+    await page.reload();
+    await expect(page.locator('#modeSelect')).toHaveValue(duelo);
+    await expect(page.locator('.mesa-corner:visible')).toHaveCount(3);
+  });
+}

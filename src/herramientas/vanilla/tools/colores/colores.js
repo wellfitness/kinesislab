@@ -10,6 +10,18 @@ class ColoresTool {
       { name: 'AZUL', hex: '#2563eb', icon: 'circle', action: 'TOCA MESA', freq: 523.25 },
       { name: 'ROJO', hex: '#e11d48', icon: 'favorite', action: 'PAUSA', freq: 329.63 }
     ];
+    this.searchDeck = new LudovitaMesa.Deck([
+      { name: 'ROJO', hex: '#e11d48', ink: 'white' },
+      { name: 'AZUL', hex: '#2563eb', ink: 'white' },
+      { name: 'VERDE', hex: '#10b981', ink: 'var(--gris-900)' },
+      { name: 'AMARILLO', hex: '#eab308', ink: 'var(--gris-900)' },
+      { name: 'BLANCO', hex: '#ffffff', ink: 'var(--gris-900)' },
+      { name: 'NEGRO', hex: '#000000', ink: 'white' },
+      { name: 'MARRÓN', hex: '#78350f', ink: 'white' },
+      { name: 'ROSA', hex: '#f472b6', ink: 'var(--gris-900)' }
+    ]);
+    this.searchColor = null;
+    this.searchTimer = null;
     this.scheduler = null;
     this.isPlaying = false;
     this.sessionActive = false;
@@ -71,7 +83,7 @@ class ColoresTool {
       this.colorCounts = [0, 0, 0, 0];
       this.learningDone = false;
       document.getElementById('statRounds').textContent = '0';
-      if (window.SessionStats) {
+      if (window.SessionStats && !mesa.active) {
         SessionStats.session.start('colores', {
           level: this.level,
           cadence: this.currentSpeed,
@@ -86,13 +98,20 @@ class ColoresTool {
       if (btn) btn.classList.add('active');
       this.setPlayButton('pause', 'PAUSA');
       this.updateIntro();
-      this.startEngine();
+      if (mesa.active) {
+        ScreenWakeLock.request();
+        mesa.start();
+      } else {
+        this.startEngine();
+      }
     } else if (this.isPlaying) {
       this.isPlaying = false;
       if (window.KinesisSession) KinesisSession.set('paused');
       if (btn) btn.classList.remove('active');
       this.setPlayButton('play_arrow', 'REANUDAR');
       this.stopEngine();
+      if (mesa.match) this.resetStimulusVisual();
+      mesa.pause();
       this.updateIntro();
     } else {
       this.isPlaying = true;
@@ -100,12 +119,67 @@ class ColoresTool {
       if (btn) btn.classList.add('active');
       this.setPlayButton('pause', 'PAUSA');
       this.updateIntro();
-      this.startEngine();
+      if (!mesa.match) {
+        this.startEngine();
+        return;
+      }
+      ScreenWakeLock.request();
+      if (!mesa.resume()) this.nextSearch();
     }
+  }
+
+  // ---------- Busca el color ----------
+  // La espera cambia cada vez para que las manos salgan todas a la vez.
+  nextSearch() {
+    this.clearSearch();
+    this.setIntro(`${mesa.roundLabel}. Atentos al color`);
+    this.searchTimer = setTimeout(() => this.showSearchColor(), 1800 + Math.random() * 2200);
+  }
+
+  clearSearch() {
+    clearTimeout(this.searchTimer);
+    this.searchColor = null;
+    this.resetStimulusVisual();
+    document.getElementById('btnOtherColor').hidden = true;
+  }
+
+  showSearchColor() {
+    const color = this.searchDeck.draw();
+    this.searchColor = color;
+    this.tick();
+    document.getElementById('stimulus-colores').style.backgroundColor = color.hex;
+    const textEl = document.getElementById('coloresText');
+    textEl.style.display = '';
+    textEl.style.color = color.ink;
+    textEl.style.textShadow = 'none';
+    textEl.textContent = color.name;
+    this.setIntro('Toca algo de este color y después tu esquina', color.ink);
+    document.getElementById('btnOtherColor').hidden = false;
+  }
+
+  handleCorner(player) {
+    if (!this.searchColor) return;
+    this.searchColor = null;
+    document.getElementById('btnOtherColor').hidden = true;
+    this.playWarmChime(true);
+    document.getElementById('coloresText').textContent = '¡Punto!';
+    document.getElementById('coloresIntro').textContent = `Jugador ${player} ha llegado antes`;
+    mesa.resolveRound(player, 2600);
+  }
+
+  setIntro(text, ink = '') {
+    const intro = document.getElementById('coloresIntro');
+    intro.textContent = text;
+    intro.style.color = ink;
+    intro.style.display = '';
   }
 
   finalize() {
     if (!this.sessionActive) return;
+    if (mesa.match) {
+      mesa.finish();
+      return;
+    }
     const btn = document.getElementById('btnPlayPause');
     this.isPlaying = false;
     this.sessionActive = false;
@@ -139,7 +213,7 @@ class ColoresTool {
       textEl.textContent = 'Color';
       textEl.style.color = 'white';
       textEl.style.textShadow = '0px 4px 10px rgba(0,0,0,0.5)';
-      textEl.style.display = this.level === 'color-action' ? 'none' : '';
+      textEl.style.display = this.level === 'color-action' || mesa.active ? 'none' : '';
     }
     if (actionEl) {
       actionEl.textContent = '';
@@ -160,6 +234,7 @@ class ColoresTool {
 
   abortSessionIfRunning() {
     if (this.isPlaying || this.sessionActive) {
+      mesa.stop();
       this.stopEngine();
       if (window.SessionStats) SessionStats.session.abort();
       this.isPlaying = false;
@@ -175,8 +250,11 @@ class ColoresTool {
   }
 
   changeMode(val) {
-    this.currentMode = val === 'voice' ? 'voice' : 'visual';
+    this.currentMode = ['voice', 'busca'].includes(val) ? val : 'visual';
     this.abortSessionIfRunning();
+    mesa.onSetupChange();
+    this.resetStimulusVisual();
+    this.updateIntro();
   }
 
   startEngine() {
@@ -205,6 +283,9 @@ class ColoresTool {
 
   stopEngine() {
     if (this.scheduler) this.scheduler.stop();
+    clearTimeout(this.searchTimer);
+    this.searchColor = null;
+    document.getElementById('btnOtherColor').hidden = true;
     if (this.signalResetTimer) {
       clearTimeout(this.signalResetTimer);
       this.signalResetTimer = null;
@@ -234,6 +315,11 @@ class ColoresTool {
   updateIntro() {
     const intro = document.getElementById('coloresIntro');
     if (!intro) return;
+    if (mesa.active) {
+      this.setIntro('Saldrá un color. Toca algo que lo tenga y después tu esquina');
+      return;
+    }
+    intro.style.color = '';
     if (this.level === 'stroop') {
       intro.innerHTML = 'Ignora la palabra y di en voz alta el color del fondo';
       intro.style.display = '';
@@ -366,6 +452,18 @@ class ColoresTool {
 
 const tool = new ColoresTool();
 
+const mesa = LudovitaMesaUI.create({
+  race: true,
+  minPlayers: 2,
+  enabled: () => tool.currentMode === 'busca',
+  scoring: 'Se juega en <strong>Busca el color</strong>. Sale un color, tocas algo que lo tenga y después tu esquina. Puntúa la primera esquina que se toca.',
+  onTurn: () => tool.nextSearch(),
+  onCorner: player => tool.handleCorner(player),
+  onEnd: () => tool.finalize(),
+  onCancel: () => tool.abortSessionIfRunning(),
+  onRepeat: () => tool.togglePlay()
+});
+
 if (window.KinesisConfig) {
   KinesisConfig.bind('colores', [
     { key: 'modo', selector: '#modeSelect' },
@@ -375,7 +473,8 @@ if (window.KinesisConfig) {
     { key: 'gesto-rojo', selector: 'input[name="action-rojo"]' },
     { key: 'gesto-azul', selector: 'input[name="action-azul"]' },
     { key: 'gesto-verde', selector: 'input[name="action-verde"]' },
-    { key: 'gesto-amarillo', selector: 'input[name="action-amarillo"]' }
+    { key: 'gesto-amarillo', selector: 'input[name="action-amarillo"]' },
+    ...mesa.configControls
   ]);
 }
 

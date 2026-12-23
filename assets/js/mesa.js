@@ -34,6 +34,11 @@ const LudovitaMesa = (() => {
       this.current = (this.current % this.players) + 1;
     }
 
+    // Cara a cara todos juegan la misma ronda a la vez.
+    nextRound() {
+      if (!this.isOver()) this.turns = this.turns.map(t => t + 1);
+    }
+
     isOver() {
       return this.turns.every(t => t >= this.turnsPerPlayer);
     }

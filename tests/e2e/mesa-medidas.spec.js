@@ -5,17 +5,28 @@ import { JUEGO, abrir, listo, hastaResponder, responder, seguir } from './ayudas
 const PREPARAR = {
   matrix: page => page.selectOption('select[name="level"]', '5'),
   memoria: page => page.selectOption('select[name="level"]', 'hard'),
-  'list-sorting': page => page.selectOption('select[name="level"]', 'challenge')
+  'list-sorting': page => page.selectOption('select[name="level"]', 'challenge'),
+  'ojo-lince': page => page.selectOption('#sizeSelect', '10')
+};
+const MODO = { 'semaforo-mesa': 'duelo', 'ojo-lince': 'duelo', colores: 'busca', 'ritmo-dos': 'duelo' };
+
+// Lo que se ve en los juegos cara a cara y en los que no se responden con un botón.
+const PASOS = {
+  'semaforo-mesa': { luz: () => { clearTimeout(tool.roundTimer); tool.setLight(true); tool.setBanner('¡Ya!'); }, punto: () => tool.handleCorner(2) },
+  'ojo-lince': { pista: () => tool.handleCorner(3) },
+  colores: { color: () => { clearTimeout(tool.searchTimer); do tool.showSearchColor(); while (tool.searchColor.name !== 'AMARILLO'); }, punto: () => tool.handleCorner(2) },
+  'ritmo-dos': { inventa: () => { for (let i = 0; i < 4; i++) tool.handlePad(i); } }
 };
 const PIEZAS = '.simon-btn, .matrix-cell, .ordered-toggle, .d50-answer-btn, #d50Text, .answer-btn, .present-item, .correct-items, '
-  + '.ident-choice-btn, .ident-feedback, .preview-btn, .go-circle, .go-label, .memoria-card, #btnMesaReady, .stimulus-instruction';
-const JUEGOS = [...Object.keys(JUEGO), 'go-nogo', 'memoria'];
+  + '.ident-choice-btn, .ident-feedback, .preview-btn, .go-circle, .go-label, .memoria-card, #btnMesaReady, .stimulus-instruction, '
+  + '.semaforo-banner, .lince-item-btn, .lince-status, #coloresText, #btnOtherColor, .ritmo-pad, #ritmoStatus, #btnInventDone';
+const JUEGOS = [...Object.keys(JUEGO), 'go-nogo', 'memoria', ...Object.keys(PASOS)];
 
 for (const [ancho, alto] of [[360, 640], [360, 740], [740, 360], [800, 1280], [1280, 800]]) {
   for (const juego of JUEGOS) {
     test(`${juego} a ${ancho}x${alto}: cabe todo con 4 jugadores y sin solaparse`, async ({ page }) => {
       await page.setViewportSize({ width: ancho, height: alto });
-      await abrir(page, juego, { playersSelect: '4' });
+      await abrir(page, juego, { ...(MODO[juego] && { modeSelect: MODO[juego] }), playersSelect: '4' });
       if (PREPARAR[juego]) await PREPARAR[juego](page);
       const fuera = () => page.evaluate(piezas => {
         const escena = document.getElementById('stimulusContainer').getBoundingClientRect();
@@ -60,6 +71,12 @@ for (const [ancho, alto] of [[360, 640], [360, 740], [740, 360], [800, 1280], [1
         expect(await fuera(), 'fallo').toEqual([]);
         await seguir(page);
       } else {
+        for (const [nombre, paso] of Object.entries(PASOS[juego] || {})) {
+          await page.evaluate(paso);
+          await page.waitForTimeout(300);
+          await foto(nombre);
+          expect(await fuera(), nombre).toEqual([]);
+        }
         await page.evaluate(() => mesa.match.addPoints(1, 2));
       }
       await page.click('#btnFinalize');

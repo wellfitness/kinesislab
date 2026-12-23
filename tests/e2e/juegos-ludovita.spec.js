@@ -342,22 +342,27 @@ test('ojo-lince: en duelo hay que decir quién lo vio y quien va ganando descans
   await abrir(page, 'ojo-lince');
   await page.selectOption('#modeSelect', 'duelo');
   await page.click('#btnPlayPause');
+  await page.click('#btnMesaReady');
   const acertar = () => page.evaluate(() => {
     document.querySelector(`#linceCardA [data-item-id="${tool.pair.matchId}"]`).click();
   });
+  const esquina = n => page.locator(`.mesa-corner--${n}`);
   await acertar();
   expect(await page.evaluate(() => tool.hits)).toBe(0);
   for (let i = 0; i < 2; i++) {
-    await page.locator('.duel-claim-btn').first().click();
+    await esquina(1).click();
+    await expect(esquina(1)).toHaveClass(/is-current/);
     await acertar();
-    await page.evaluate(() => tool.newRound());
-    await expect(page.locator('.duel-claim-btn.is-active')).toHaveCount(0);
+    await expect(page.locator('.mesa-corner.is-current')).toHaveCount(0, { timeout: 4000 });
   }
-  await expect(page.locator('.duel-claim-btn').first()).toBeDisabled();
-  await expect(page.locator('.duel-claim-btn').nth(1)).toBeEnabled();
+  await expect(esquina(1)).toHaveText(/Descansa/);
+  await expect(esquina(2)).not.toHaveClass(/is-out/);
+  await esquina(1).click();
+  await expect(esquina(1)).not.toHaveClass(/is-current/);
   // Descansa una sola ronda.
-  await page.evaluate(() => tool.newRound());
-  await expect(page.locator('.duel-claim-btn').first()).toBeEnabled();
+  await esquina(2).click();
+  await acertar();
+  await expect(esquina(1)).toHaveText(/Jugador 1/, { timeout: 4000 });
 });
 
 test('resultados: a quien juega como Invitado no se le dice que se ha guardado', async ({ page }) => {
