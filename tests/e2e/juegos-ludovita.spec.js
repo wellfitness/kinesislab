@@ -88,6 +88,118 @@ for (const modo of ['sorpresa', 'cambio']) {
   });
 }
 
+const DIRECTOR = {
+  compas: { control: '#speedSelect', valor: '1200' },
+  coreografia: { control: '#styleSpeedSelect', valor: '2000' },
+  manos: { control: '#handsSpeedSelect', valor: '1800' }
+};
+
+for (const [modo, { control, valor }] of Object.entries(DIRECTOR)) {
+  test(`director-orquesta: en ${modo} se anuncia el gesto que se enseña`, async ({ page }) => {
+    await abrir(page, 'director-orquesta');
+    await page.selectOption('#gameSelect', modo);
+    await page.click('#btnPlayPause');
+    const pulsos = await page.evaluate(() => Array.from({ length: 30 }, () => {
+      tool.stopTimer();
+      tool.tick();
+      const aviso = document.getElementById('dirPrompt').textContent;
+      const tarjetas = [...document.querySelectorAll('.dir-beat.is-active .dir-beat__label')].map(e => e.textContent);
+      const manos = [...document.querySelectorAll('.man-label')].map(e => e.textContent);
+      return { aviso, tarjetas, manos };
+    }));
+    for (const { aviso, tarjetas, manos } of pulsos) {
+      if (modo === 'manos') manos.forEach(m => expect(aviso).toContain(m));
+      else {
+        expect(tarjetas).toHaveLength(1);
+        expect(aviso).toContain(tarjetas[0]);
+      }
+    }
+    await page.click('#btnFinalize');
+    await expect(page.locator('#resultsOverlay')).toHaveClass(/active/);
+  });
+
+  test(`director-orquesta: ${modo} recuerda sus ajustes aunque se cambie de modo`, async ({ page }) => {
+    await abrir(page, 'director-orquesta');
+    await page.selectOption('#gameSelect', modo);
+    await page.selectOption(control, valor);
+    await page.selectOption('#gameSelect', modo === 'manos' ? 'compas' : 'manos');
+    await page.reload();
+    await page.selectOption('#gameSelect', modo);
+    await expect(page.locator(control)).toBeVisible();
+    await expect(page.locator(control)).toHaveValue(valor);
+    expect(await page.evaluate(() => tool.beatMs)).toBe(Number(valor));
+  });
+}
+
+test('director-orquesta: cambiar de modo en pausa empieza de cero', async ({ page }) => {
+  await abrir(page, 'director-orquesta');
+  await page.click('#btnPlayPause');
+  await page.evaluate(() => { for (let i = 0; i < 9; i++) { tool.stopTimer(); tool.tick(); } });
+  await expect(page.locator('#statExtra')).toHaveText('10');
+  await page.click('#btnPlayPause');
+  await page.selectOption('#gameSelect', 'coreografia');
+  await expect(page.locator('#playText')).toHaveText('INICIAR');
+  await expect(page.locator('#btnFinalize')).toBeHidden();
+  await expect(page.locator('#statExtra')).toHaveText('0');
+  await expect(page.locator('#dirPrompt')).toHaveText('Pulsa INICIAR para seguir la coreografía');
+  await expect(page.locator('.dir-beat.is-active')).toHaveCount(0);
+  await page.click('#btnPlayPause');
+  await expect(page.locator('#statExtra')).toHaveText('1');
+  expect(await page.evaluate(() => games.compas.isPlaying || games.compas.timerId !== null)).toBe(false);
+});
+
+for (const [ancho, alto] of [[360, 640], [360, 740], [740, 360], [800, 1280], [1280, 800]]) {
+  test(`director-orquesta a ${ancho}x${alto}: los tres modos caben enteros`, async ({ page }) => {
+    await page.setViewportSize({ width: ancho, height: alto });
+    await abrir(page, 'director-orquesta');
+    await page.selectOption('#styleSelect', 'cadena', { force: true });
+    const fuera = () => page.evaluate(() => {
+      const escena = document.getElementById('stimulusContainer').getBoundingClientRect();
+      const malos = document.documentElement.scrollWidth > innerWidth ? ['desborde horizontal'] : [];
+      document.querySelectorAll('.dir-beat, .man-card, #btnNewPattern, #dirPrompt, .dir-hint').forEach(e => {
+        const r = e.getBoundingClientRect();
+        if (r.width && (r.top < escena.top - 1 || r.bottom > escena.bottom + 1 || r.left < -1 || r.right > innerWidth + 1)) malos.push(`${e.id || e.className} ${Math.round(r.top)}-${Math.round(r.bottom)} en ${Math.round(escena.top)}-${Math.round(escena.bottom)}`);
+      });
+      document.querySelectorAll('.dir-beat__label, .man-label').forEach(e => {
+        const r = e.parentElement;
+        if (r.offsetWidth && (e.scrollWidth > r.clientWidth || r.scrollHeight > r.clientHeight + 1)) malos.push(`${e.textContent} cortado`);
+      });
+      document.querySelectorAll('.exec-toolbar button, .exec-toolbar select, .dir-setup select, .dir-check').forEach(e => {
+        const r = e.getBoundingClientRect();
+        if (r.width && (r.right > innerWidth + 1 || r.height < 43.5)) malos.push(e.id || e.className);
+      });
+      return malos;
+    });
+    const foto = n => process.env.CAPTURAS && page.screenshot({ path: `${process.env.CAPTURAS}/director-${ancho}-${alto}-${n}.png` });
+    for (const modo of Object.keys(DIRECTOR)) {
+      await page.selectOption('#gameSelect', modo);
+      await foto(`${modo}-inicio`);
+      expect(await fuera(), `${modo} al empezar`).toEqual([]);
+      await page.click('#btnPlayPause');
+      await page.evaluate(() => { for (let i = 0; i < 40; i++) { tool.stopTimer(); tool.tick(); } tool.stopTimer(); });
+      await page.waitForTimeout(300);
+      await foto(`${modo}-juego`);
+      expect(await fuera(), `${modo} jugando`).toEqual([]);
+      await page.click('#btnPlayPause');
+    }
+  });
+}
+
+test('director-orquesta: en Coreografía la voz no se acumula y se calla al pausar', async ({ page }) => {
+  await abrir(page, 'director-orquesta');
+  await page.selectOption('#gameSelect', 'coreografia');
+  await page.evaluate(() => {
+    window.__cancel = 0;
+    const original = KinesisTTS.cancel;
+    KinesisTTS.cancel = () => { window.__cancel++; original(); };
+  });
+  await page.click('#btnPlayPause');
+  await page.evaluate(() => { tool.stopTimer(); tool.tick(); });
+  expect(await page.evaluate(() => window.__cancel)).toBe(2);
+  await page.click('#btnPlayPause');
+  expect(await page.evaluate(() => window.__cancel)).toBe(3);
+});
+
 test('mini-coreografia: la voz no se acumula y se calla al pausar', async ({ page }) => {
   await abrir(page, 'mini-coreografia');
   await page.evaluate(() => {
